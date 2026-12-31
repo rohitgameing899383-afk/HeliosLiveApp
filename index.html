@@ -80,7 +80,26 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .rts-day-tag{font-size:10px;font-weight:700;color:var(--gold);min-height:1.2em;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .rts-detail-row{background:#181818;border:1px solid var(--line);border-radius:6px;padding:9px 0}
 .rts-detail-row .rts-day-tag{font-size:10.5px}
-@media(max-width:420px){.rts-col{padding:0 2px}.rts-col .metric-val{font-size:.78rem}.rts-day-tag{font-size:10px;letter-spacing:0}}
+.rts-dual-stack{display:flex;flex-direction:column;gap:8px}
+.rts-cycle-card{background:#181818;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0}
+.rts-cycle-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.07)}
+.rts-cycle-title{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap}
+.rts-cycle-date{font-size:.68rem;font-weight:500;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rts-cycle-card .rts-row{border-block:0;padding:8px 0}
+.rts-cycle-card .rts-detail-row{background:transparent;border:0;border-radius:0;padding:8px 0}
+.rts-cycle-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);flex-wrap:wrap}
+.rts-foot-label{font-size:.68rem;color:var(--text-muted);white-space:nowrap}
+.rts-foot-group{display:flex;align-items:baseline;gap:5px;min-width:0;margin-left:auto}
+.rts-foot-val{font-size:.79rem;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rts-foot-note{font-size:.66rem;color:var(--text-muted);white-space:nowrap}
+.rts-col.is-passed .metric-val{color:var(--text-muted);opacity:.78}
+.rts-col.is-upcoming .metric-val{color:var(--gold);font-weight:600}
+.rts-col.is-none .metric-val{color:var(--text-muted);opacity:.55}
+.rts-status-tag{font-size:9.5px;font-weight:700;letter-spacing:.02em;min-height:1.2em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rts-status-tag.passed{color:var(--text-muted);opacity:.78}
+.rts-status-tag.upcoming{color:var(--gold)}
+.rts-status-tag.none{color:var(--text-muted);opacity:.62;font-weight:600}
+@media(max-width:420px){.rts-col{padding:0 2px}.rts-col .metric-val{font-size:.76rem}.rts-day-tag{font-size:9.5px;letter-spacing:0}.rts-status-tag{font-size:9px;letter-spacing:0}.rts-cycle-head,.rts-cycle-foot{padding:5px 8px}.rts-foot-val{font-size:.75rem}}
 .card-telemetry{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1d1d1d;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
 .card-telemetry .metric-col{align-items:center;gap:1px;min-width:0}
 .card-telemetry .metric-col+.metric-col{border-left:1px solid rgba(255,255,255,.08)}
@@ -787,27 +806,66 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         <canvas id="altGraph" style="width:100%;height:180px;display:block;" aria-label="24 hour altitude graph"></canvas>
       </div>
 
-      <div class="rts-row rts-detail-row" aria-label="Next Rise, Transit, and Set">
-        <div class="rts-col">
-          <span class="metric-label">Next Rise</span>
-          <span class="metric-val mono" id="detailRise">--</span>
-          <span class="rts-day-tag" id="detailRiseDay"></span>
+      <div class="rts-dual-stack">
+        <div class="rts-cycle-card" id="detailTodayCard" aria-label="Today's Cycle Rise, Transit, Set, and Max Altitude">
+          <div class="rts-cycle-head">
+            <span class="rts-cycle-title">Today's Cycle</span>
+            <span class="rts-cycle-date" id="detailTodayDate">Local Date</span>
+          </div>
+          <div class="rts-row">
+            <div class="rts-col is-none" id="detailTodayRiseCol">
+              <span class="metric-label">Rise</span>
+              <span class="metric-val mono" id="detailTodayRise">—</span>
+              <span class="rts-status-tag none" id="detailTodayRiseTag">None Today</span>
+            </div>
+            <div class="rts-col is-none" id="detailTodayTransitCol">
+              <span class="metric-label">Transit</span>
+              <span class="metric-val mono" id="detailTodayTransit">—</span>
+              <span class="rts-status-tag none" id="detailTodayTransitTag">None Today</span>
+            </div>
+            <div class="rts-col is-none" id="detailTodaySetCol">
+              <span class="metric-label">Set</span>
+              <span class="metric-val mono" id="detailTodaySet">—</span>
+              <span class="rts-status-tag none" id="detailTodaySetTag">None Today</span>
+            </div>
+          </div>
+          <div class="rts-cycle-foot">
+            <span class="rts-foot-label">Today's Max Alt</span>
+            <div class="rts-foot-group">
+              <span class="rts-foot-val mono" id="detailTodayMaxAlt">—</span>
+              <span class="rts-foot-note" id="detailTodayMaxAltNote"></span>
+            </div>
+          </div>
         </div>
-        <div class="rts-col">
-          <span class="metric-label">Next Transit</span>
-          <span class="metric-val mono" id="detailTransit">--</span>
-          <span class="rts-day-tag" id="detailTransitDay"></span>
-        </div>
-        <div class="rts-col">
-          <span class="metric-label">Next Set</span>
-          <span class="metric-val mono" id="detailSet">--</span>
-          <span class="rts-day-tag" id="detailSetDay"></span>
+
+        <div class="rts-cycle-card" aria-label="Next Rise, Transit, and Set">
+          <div class="rts-cycle-head">
+            <span class="rts-cycle-title">Upcoming / Next</span>
+            <span class="rts-cycle-date">Next 48h</span>
+          </div>
+          <div class="rts-row rts-detail-row">
+            <div class="rts-col">
+              <span class="metric-label">Next Rise</span>
+              <span class="metric-val mono" id="detailRise">--</span>
+              <span class="rts-day-tag" id="detailRiseDay"></span>
+            </div>
+            <div class="rts-col">
+              <span class="metric-label">Next Transit</span>
+              <span class="metric-val mono" id="detailTransit">--</span>
+              <span class="rts-day-tag" id="detailTransitDay"></span>
+            </div>
+            <div class="rts-col">
+              <span class="metric-label">Next Set</span>
+              <span class="metric-val mono" id="detailSet">--</span>
+              <span class="rts-day-tag" id="detailSetDay"></span>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="detail-metrics">
         <div class="detail-box">
-          <span class="metric-label">Max Transit Altitude</span>
+          <span class="metric-label">Next Max Alt</span>
           <span class="val mono" id="detailMaxTransitAlt">--</span>
         </div>
         <div class="detail-box">
@@ -4018,6 +4076,98 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return entry;
       }
 
+      const todayRtsCache = {};
+
+      function getTodayRts(key, date) {
+        const y = date.getFullYear();
+        const m = date.getMonth();
+        const d = date.getDate();
+        const obs = state.observer;
+        const refMode = getRefractionMode();
+        const obsKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${state.location.elev || 0}_${refMode}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}_${y}-${m}-${d}`;
+        const cached = todayRtsCache[key];
+        if (cached && cached.obsKey === obsKey) return cached;
+
+        const b = BODIES.find(q => q.key === key);
+        if (!b || !obs || !state.engineReady) {
+          return { obsKey, rise: null, transit: null, set: null, maxAlt: null, maxAltTime: null, maxAltSource: "none" };
+        }
+
+        const dayStart = new Date(y, m, d, 0, 0, 0, 0);
+        const dayStartMs = dayStart.getTime();
+        const nextDayStartMs = new Date(y, m, d + 1, 0, 0, 0, 0).getTime();
+        const inToday = (dt) => (dt && dt.getTime() >= dayStartMs && dt.getTime() < nextDayStartMs) ? dt : null;
+
+        let rise = null;
+        let transit = null;
+        let set = null;
+        let maxAlt = null;
+        let maxAltTime = null;
+        let maxAltSource = "none";
+
+        const st = state.staticData[key];
+        const hasMatchingStatic = Boolean(st && st.dayStart && st.dayStart.getTime() === dayStartMs);
+
+        if (b.orbit) {
+          if (hasMatchingStatic) {
+            rise = inToday(st.riseDate);
+            transit = inToday(st.transitDate);
+            set = inToday(st.setDate);
+          } else {
+            const curve = dayCurve(b, dayStart);
+            const peak = findPeak(b, curve);
+            rise = inToday(crossing(b, curve, 1));
+            set = inToday(crossing(b, curve, -1));
+            const inner = peak && peak.time &&
+              (peak.time.getTime() - curve[0][0] > 60000) &&
+              (curve[curve.length - 1][0] - peak.time.getTime() > 60000);
+            transit = inner ? inToday(peak.time) : null;
+          }
+        } else {
+          if (b.star) equatorOf(b, dayStart);
+          const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
+          try { rise = inToday(extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, +1, dayStart, 1.5))); } catch (_e) { rise = null; }
+          try { transit = inToday(extractAstroDate(Astronomy.SearchHourAngle(bodyId, obs, 0, dayStart, +1))); } catch (_e) { transit = null; }
+          try { set = inToday(extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, -1, dayStart, 1.5))); } catch (_e) { set = null; }
+        }
+
+        if (transit) {
+          try {
+            const eqT = equatorOf(b, transit);
+            const horT = calibratedHorizon(transit, obs, eqT.ra, eqT.dec, refMode);
+            if (typeof horT.altitude === "number") {
+              maxAlt = horT.altitude;
+              maxAltTime = transit;
+              maxAltSource = "transit";
+            }
+          } catch (_e) {
+            maxAlt = null;
+          }
+        }
+
+        if (typeof maxAlt !== "number") {
+          try {
+            const curve = dayCurve(b, dayStart);
+            const dayPeak = findPeak(b, curve);
+            if (dayPeak && typeof dayPeak.alt === "number") {
+              maxAlt = dayPeak.alt;
+              maxAltTime = dayPeak.time || null;
+              maxAltSource = "window";
+            }
+          } catch (_e) {
+            if (hasMatchingStatic && st.peak && typeof st.peak.alt === "number") {
+              maxAlt = st.peak.alt;
+              maxAltTime = st.peak.time || null;
+              maxAltSource = "window";
+            }
+          }
+        }
+
+        const entry = { obsKey, rise, transit, set, maxAlt, maxAltTime, maxAltSource };
+        todayRtsCache[key] = entry;
+        return entry;
+      }
+
       function getNextEventText(rts, nowMs) {
         const list = [];
         if (rts.rise && rts.rise.getTime() > nowMs) list.push({ label: "Rise", ms: rts.rise.getTime() });
@@ -4485,7 +4635,55 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         document.getElementById("detailModalSubtitle").textContent = `${meta.type} · Topocentric JNow`;
 
         const nowMs = now.getTime();
+        const todayRts = getTodayRts(meta.key, now);
         const rts = getNextRts(meta.key, now);
+
+        const todayDateEl = document.getElementById("detailTodayDate");
+        if (todayDateEl) {
+          todayDateEl.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        }
+        const applyTodayCell = (colId, valId, tagId, dt) => {
+          const colEl = document.getElementById(colId);
+          const valEl = document.getElementById(valId);
+          const tagEl = document.getElementById(tagId);
+          if (!colEl || !valEl || !tagEl) return;
+          if (!dt) {
+            colEl.className = "rts-col is-none";
+            valEl.textContent = "—";
+            tagEl.textContent = "None Today";
+            tagEl.className = "rts-status-tag none";
+          } else if (dt.getTime() <= nowMs) {
+            colEl.className = "rts-col is-passed";
+            valEl.textContent = formatTime12h(dt);
+            tagEl.textContent = "Passed";
+            tagEl.className = "rts-status-tag passed";
+          } else {
+            colEl.className = "rts-col is-upcoming";
+            valEl.textContent = formatTime12h(dt);
+            tagEl.textContent = "Upcoming";
+            tagEl.className = "rts-status-tag upcoming";
+          }
+        };
+        applyTodayCell("detailTodayRiseCol", "detailTodayRise", "detailTodayRiseTag", todayRts.rise);
+        applyTodayCell("detailTodayTransitCol", "detailTodayTransit", "detailTodayTransitTag", todayRts.transit);
+        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set);
+        const tMaxEl = document.getElementById("detailTodayMaxAlt");
+        const tMaxNoteEl = document.getElementById("detailTodayMaxAltNote");
+        if (tMaxEl && tMaxNoteEl) {
+          if (typeof todayRts.maxAlt === "number") {
+            tMaxEl.textContent = `${formatAltDegMin(todayRts.maxAlt)} (${todayRts.maxAlt.toFixed(1)}°)`;
+            if (todayRts.maxAltSource === "transit") {
+              tMaxNoteEl.textContent = "· at transit";
+            } else if (todayRts.maxAltTime) {
+              tMaxNoteEl.textContent = `· peak ${formatTime12h(todayRts.maxAltTime)}`;
+            } else {
+              tMaxNoteEl.textContent = "· day peak";
+            }
+          } else {
+            tMaxEl.textContent = "—";
+            tMaxNoteEl.textContent = "None Today";
+          }
+        }
 
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
@@ -5242,6 +5440,8 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         saveLocation(state.location);
         state.hasSavedLocation = true;
         state.staticCacheKey = "";
+        Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
+        Object.keys(todayRtsCache).forEach(k => { delete todayRtsCache[k]; });
         state.jplCache = {};
         state.forceSlowUpdate = true;
         buildObserver();
@@ -5269,6 +5469,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         saveAtmosPref(state.atmosTempC, state.atmosPressHpa);
         state.staticCacheKey = "";
         Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
+        Object.keys(todayRtsCache).forEach(k => { delete todayRtsCache[k]; });
         state.forceSlowUpdate = true;
         renderHeaderLocation();
         updateRefractionScaleBadge();
@@ -5669,6 +5870,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           state.atmosPressHpa = pRaw;
           saveAtmosPref(tRaw, pRaw);
           Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
+          Object.keys(todayRtsCache).forEach(k => { delete todayRtsCache[k]; });
           applyNewLocation({
             name: customLabel || formatDecimalCoords(parsed.lat, parsed.lon),
             lat: parsed.lat,
