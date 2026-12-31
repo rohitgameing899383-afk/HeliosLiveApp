@@ -200,8 +200,8 @@ body[data-page="tonight"] .watchlist-section{display:block}
 .jup-moons-toggle.active{background:rgba(229,169,59,.18);border-color:var(--gold);color:#ffd275}
 .jup-moons-panel{display:none;margin-top:8px;background:#0a0b10;border:1px solid var(--line);border-radius:6px;padding:8px;text-align:left}
 .jup-moons-panel.open{display:block}
-.jup-moons-canvas{width:100%!important;height:112px!important;display:block;border-radius:4px;background:#05060a;margin:0!important}
-.jup-moons-canvas.detail{height:136px!important}
+.jup-moons-canvas{width:100%!important;height:132px!important;display:block;border-radius:4px;background:#05060a;margin:0!important}
+.jup-moons-canvas.detail{height:148px!important}
 .jup-moons-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px;font-size:.7rem;font-variant-numeric:tabular-nums}
 .jup-moon-chip{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#16171d;border:1px solid #2c2f3a;border-radius:4px;padding:3px 6px;min-width:0}
 .jup-moon-left{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2721,16 +2721,53 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           sy: cy - m.ry * pxPerR * 0.9
         }));
 
-        // Smart staggered label heights to prevent overlap
-        const sortedByX = [...projMoons].sort((a, b) => a.sx - b.sx);
-        const labelOffsets = {};
-        sortedByX.forEach((m, idx) => {
-          const prev = idx > 0 ? sortedByX[idx - 1] : null;
-          if (prev && Math.abs(m.sx - prev.sx) < 38) {
-            labelOffsets[m.key] = labelOffsets[prev.key] < 0 ? 18 : -16;
-          } else {
-            labelOffsets[m.key] = idx % 2 === 0 ? -15 : 17;
+        // Smart 4-lane alternating top/bottom label layout (collision-free)
+        g.font = `600 9.5px "Roboto", sans-serif`;
+        const labelGapX = 6;
+        const pillPadX = 4;
+        const pillH = 13;
+        const minLaneY = 26;
+        const maxLaneY = h - 23;
+        const innerOff = Math.max(20, Math.round(h * 0.16));
+        const outerOff = Math.max(innerOff + 17, Math.round(h * 0.29));
+        const laneYs = [
+          Math.max(minLaneY, cy - innerOff), // lane 0: inner top
+          Math.min(maxLaneY, cy + innerOff), // lane 1: inner bottom
+          Math.max(minLaneY, cy - outerOff), // lane 2: outer top
+          Math.min(maxLaneY, cy + outerOff)  // lane 3: outer bottom
+        ];
+        const laneBoxes = laneYs.map(() => []);
+
+        const labelItems = projMoons.map(m => {
+          const tag = m.status === "Transit" ? " (TR)" : m.status === "Occulted" ? " (OCC)" : m.status === "Eclipsed" ? " (ECL)" : "";
+          const text = `${m.name}${tag}`;
+          const tw = g.measureText(text).width;
+          const boxW = tw + pillPadX * 2;
+          const halfW = boxW / 2;
+          const lx = Math.max(halfW + 4, Math.min(w - halfW - 4, m.sx));
+          return { m, text, boxW, halfW, lx, x0: lx - halfW, x1: lx + halfW };
+        }).sort((a, b) => a.m.sx - b.m.sx || a.m.key.localeCompare(b.m.key));
+
+        const placements = [];
+        labelItems.forEach((item, idx) => {
+          const tryOrder = idx % 2 === 0 ? [0, 1, 2, 3] : [1, 0, 3, 2];
+          let chosenLane = -1;
+          for (const li of tryOrder) {
+            const collides = laneBoxes[li].some(b => !(item.x1 + labelGapX <= b.x0 || item.x0 - labelGapX >= b.x1));
+            if (!collides) {
+              chosenLane = li;
+              break;
+            }
           }
+          if (chosenLane === -1) {
+            let bestOverlap = Infinity;
+            for (const li of tryOrder) {
+              const ov = laneBoxes[li].reduce((sum, b) => sum + Math.max(0, Math.min(item.x1 + labelGapX, b.x1) - Math.max(item.x0 - labelGapX, b.x0)), 0);
+              if (ov < bestOverlap) { bestOverlap = ov; chosenLane = li; }
+            }
+          }
+          laneBoxes[chosenLane].push({ x0: item.x0, x1: item.x1 });
+          placements.push({ ...item, ly: laneYs[chosenLane] });
         });
 
         const drawMoonDot = (m) => {
@@ -2767,19 +2804,35 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         drawJupiterDisk();
         projMoons.filter(m => m.rz < 0).forEach(drawMoonDot);
 
-        // Labels on top with guide ticks
-        projMoons.forEach(m => {
-          const dy = labelOffsets[m.key];
-          const ly = Math.max(20, Math.min(h - 18, m.sy + dy));
-          g.strokeStyle = "rgba(180, 190, 210, 0.25)";
-          g.lineWidth = 0.8;
-          g.beginPath(); g.moveTo(m.sx, m.sy + (dy < 0 ? -4 : 4)); g.lineTo(m.sx, ly + (dy < 0 ? 5 : -5)); g.stroke();
-          g.font = `600 9.5px "Roboto", sans-serif`;
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          const tag = m.status === "Transit" ? " (TR)" : m.status === "Occulted" ? " (OCC)" : m.status === "Eclipsed" ? " (ECL)" : "";
+        // Leader lines drawn beneath label pills so stems never cross text
+        g.strokeStyle = "rgba(180, 190, 210, 0.32)";
+        g.lineWidth = 0.85;
+        placements.forEach(p => {
+          const isTop = p.ly < p.m.sy;
+          const startY = p.m.sy + (isTop ? -4.5 : 4.5);
+          const endY = p.ly + (isTop ? pillH / 2 : -pillH / 2);
+          g.beginPath();
+          g.moveTo(p.m.sx, startY);
+          g.lineTo(p.lx, endY);
+          g.stroke();
+        });
+
+        // Label pills and text on top
+        g.font = `600 9.5px "Roboto", sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        placements.forEach(p => {
+          const m = p.m;
+          g.fillStyle = "rgba(5, 6, 10, 0.84)";
+          const px = p.lx - p.halfW;
+          const py = p.ly - pillH / 2;
+          if (g.roundRect) {
+            g.beginPath(); g.roundRect(px, py, p.boxW, pillH, 3); g.fill();
+          } else {
+            g.fillRect(px, py, p.boxW, pillH);
+          }
           g.fillStyle = m.status === "Transit" ? "#2ecc71" : m.status === "Occulted" ? "#fca5a5" : m.eclipsed ? "#ffd275" : m.color;
-          g.fillText(`${m.name}${tag}`, Math.max(24, Math.min(w - 24, m.sx)), ly);
+          g.fillText(p.text, p.lx, p.ly + 0.5);
         });
 
         g.restore();
