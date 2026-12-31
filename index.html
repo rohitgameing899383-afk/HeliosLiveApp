@@ -77,7 +77,9 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .nav-btn{background:none;border:0;border-top:2px solid transparent;color:var(--gold);min-height:58px;font-size:.56rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .nav-btn.active{border-color:var(--gold);background:#0004}
 .nav-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-#nightBtn{position:fixed;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:70;width:48px;height:48px;border-radius:50%;background:#111;border:1px solid #ff2a2a;box-shadow:0 0 12px #ff2a2a88}
+#nightBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#000a;border:1px solid rgba(255,42,42,.55);flex-shrink:0;padding:0;transition:border-color .15s,background-color .15s,box-shadow .15s}
+#nightBtn:hover{border-color:#ff4d4d;background:rgba(255,42,42,.12)}
+#nightBtn[aria-pressed="true"]{border-color:#ff2a2a;background:rgba(255,42,42,.22);box-shadow:0 0 10px rgba(255,42,42,.6)}
 #nightLayer{display:none;position:fixed;inset:0;background:#f00;mix-blend-mode:multiply;pointer-events:none;z-index:999}
 .night #nightLayer{display:block}
 .modal-backdrop{position:fixed;inset:0;z-index:60;background:#000c;display:none;justify-content:center;align-items:center;padding:12px}
@@ -140,7 +142,33 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .tw-steps{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .tw-step-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.72rem;font-weight:500;color:var(--text-primary);min-height:30px;white-space:nowrap;transition:border-color .15s,background-color .15s}
 .tw-step-btn:hover{border-color:var(--gold);background:#2e2e2e}
-@media(max-width:600px){.tw-pill-text{display:none}.tw-pill{padding:5px 8px}.location-btn{max-width:38%}.tw-slider-wrap{min-width:100%;order:3}.tw-sim-readout{font-size:.76rem}}
+@media(max-width:600px){.tw-pill-text{display:none}.tw-pill{padding:5px 8px}.location-btn{max-width:34%}.tw-slider-wrap{min-width:100%;order:3}.tw-sim-readout{font-size:.76rem}}
+/* Jump to Date & Time Inline Picker */
+.tw-jump-panel{display:none;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tw-jump-panel.open{display:flex}
+.tw-jump-input{background:#000;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:.78rem;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--text-primary);min-height:32px;color-scheme:dark}
+.tw-jump-input:focus{border-color:var(--gold);outline:none}
+/* Radar Header Controls & Legend Lines */
+.radar-controls{display:flex;flex-wrap:wrap;gap:6px}
+.radar-toggle-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(229,169,59,.12)}
+.legend-line{display:inline-block;width:16px;height:0;border-top:1.5px dashed rgba(251,191,36,.75);vertical-align:middle;margin-right:4px}
+.legend-line-const{display:inline-block;width:16px;height:0;border-top:1.5px solid rgba(147,197,253,.55);vertical-align:middle;margin-right:4px}
+/* Watchlist / Favorites Pin Button & Tonight Section */
+.card-title-bar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.pin-btn{appearance:none;background:none;border:1px solid transparent;border-radius:4px;padding:1px 5px;font-size:1.1rem;line-height:1;color:var(--text-muted);cursor:pointer;transition:color .15s,border-color .15s,transform .15s}
+.pin-btn:hover{color:var(--gold);border-color:rgba(229,169,59,.4)}
+.pin-btn.pinned{color:var(--gold);text-shadow:0 0 8px rgba(229,169,59,.45)}
+.watchlist-section{display:none;background:var(--card);border:1px solid rgba(229,169,59,.4);border-radius:8px;padding:12px;margin-bottom:12px}
+body[data-page="tonight"] .watchlist-section{display:block}
+.watchlist-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:1rem;font-weight:700;color:var(--gold)}
+.watchlist-count{font-size:.74rem;font-weight:500;color:var(--text-muted)}
+.watchlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:8px 10px;transition:border-color .15s}
+.watchlist-item:hover{border-color:var(--gold)}
+.watchlist-item-main{display:flex;flex-direction:column;min-width:0;text-align:left;cursor:pointer;background:none;border:0;padding:0;flex:1}
+.watchlist-item-name{font-size:.86rem;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watchlist-item-meta{font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watchlist-empty{font-size:.8rem;color:var(--text-muted);padding:4px 0}
 </style>
 </head>
 <body data-page="home">
@@ -148,6 +176,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 <div class="banner"><button type="button" id="menuBtn" aria-label="Menu">☰</button>
 <div class="logo">Heli<svg viewBox="0 0 24 24" fill="none" stroke="#e5a93b" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5" fill="#e5a93b"/><ellipse cx="12" cy="12" rx="12" ry="4" stroke-width="1.4" transform="rotate(-28 12 12)"/></svg>s Live<small>by Helios Space Labs</small></div>
 <button type="button" class="tw-pill" id="twToggleBtn" aria-expanded="true" aria-controls="timeWarpBar" aria-label="Toggle Time-Warp Simulation Controller"><span class="tw-pill-dot"></span><span aria-hidden="true">⏱</span><span class="tw-pill-text">Time Warp</span></button>
+<button type="button" id="nightBtn" aria-label="Toggle red night-vision mode" title="Red night-vision mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff2a2a" aria-hidden="true"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/></svg></button>
 <button type="button" class="location-btn" id="openLocationBtn" aria-label="Change location"><span class="location-name" id="headerLocName"></span><span class="location-coords" id="headerLocCoords"></span><span class="clock-local" id="clockLocal">--:--:--</span><span class="clock-utc" id="clockUtc"></span></button></div>
 <nav class="subnav"><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a></nav><nav id="drawer"><a data-go="home">Home</a><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a><a data-go="settings">Export / Settings</a></nav>
 </header>
@@ -161,9 +190,18 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
       <span class="tw-speed-label mono" id="twSpeedReadout">1x real-time</span>
     </div>
     <div class="tw-actions-top">
+      <button type="button" class="tw-btn" id="twJumpToggleBtn" aria-expanded="false" aria-controls="twJumpPanel">📅 Set Date/Time</button>
       <button type="button" class="tw-btn play-btn" id="twPlayPauseBtn" aria-label="Pause or resume simulation">⏸ Pause</button>
       <button type="button" class="tw-btn reset-btn at-live" id="twLiveNowBtn" aria-label="Reset to live current time">⟲ Live Now</button>
     </div>
+  </div>
+  <div class="tw-jump-panel" id="twJumpPanel" role="group" aria-label="Jump to date and time">
+    <label class="metric-label" for="twJumpDate">Date</label>
+    <input type="date" class="tw-jump-input" id="twJumpDate" aria-label="Target date (YYYY-MM-DD)" />
+    <label class="metric-label" for="twJumpTime">Time</label>
+    <input type="time" step="1" class="tw-jump-input" id="twJumpTime" aria-label="Target local time (HH:MM:SS)" />
+    <button type="button" class="tw-btn play-btn" id="twJumpApplyBtn">Jump</button>
+    <button type="button" class="tw-btn" id="twJumpCancelBtn">Cancel</button>
   </div>
   <div class="tw-row-controls">
     <div class="tw-presets" role="group" aria-label="Speed presets">
@@ -241,7 +279,17 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
       <div class="summary-cell"><div class="summary-label">Astronomical dusk</div><div class="summary-value" id="twDusk">—</div><div class="summary-sub" id="twDuskEnd">Sun at −18°, setting</div></div>
       </section>
 
-    <section id="viewEphemeris" class="view-panel active"><p class="section-meta" id="observerMetaLine"></p><div class="cards-grid" id="cardsGrid"></div></section>
+    <section id="viewEphemeris" class="view-panel active">
+      <section class="watchlist-section" id="watchlistSection" aria-label="My Watchlist">
+        <div class="watchlist-head">
+          <span>★ My Watchlist</span>
+          <span class="watchlist-count" id="watchlistCount">0 pinned</span>
+        </div>
+        <div id="watchlistContent"></div>
+      </section>
+      <p class="section-meta" id="observerMetaLine"></p>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
 <section id="viewSolar" class="view-panel" aria-label="Solar System map">
 <div class="tools"><button class="radar-toggle-btn" id="zInner">Inner</button><button class="radar-toggle-btn" id="zOuter">Outer</button><button class="radar-toggle-btn" id="zIn" aria-label="Zoom in">+</button><button class="radar-toggle-btn" id="zOut" aria-label="Zoom out">−</button><button class="radar-toggle-btn" id="play">Play</button><button class="radar-toggle-btn" id="today">Now</button></div>
 <canvas id="orrery"></canvas><input type="range" id="scrub" min="-30" max="365" value="0" aria-label="Days from today"><p class="section-meta" id="scrubLabel"></p></section>
@@ -254,9 +302,14 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
               <h2 class="radar-title">360° Sky Dome Radar</h2>
               <p class="radar-sub">Stereographic zenith projection · Click any body to inspect</p>
             </div>
-            <button type="button" class="radar-toggle-btn" id="toggleBelowBtn">
-              Show Below Horizon
-            </button>
+            <div class="radar-controls">
+              <button type="button" class="radar-toggle-btn active" id="toggleConstBtn" aria-pressed="true">
+                Show Constellations
+              </button>
+              <button type="button" class="radar-toggle-btn" id="toggleBelowBtn">
+                Show Below Horizon
+              </button>
+            </div>
           </div>
 
           <div class="radar-stage">
@@ -275,6 +328,10 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
             <span class="legend-item">
               <span class="legend-line"></span>
               Ecliptic Path
+            </span>
+            <span class="legend-item">
+              <span class="legend-line-const"></span>
+              Constellations
             </span>
             <span class="legend-item">
               Center: Zenith (90°) · Edge: Horizon (0°)
@@ -332,7 +389,6 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
     </section>
   </main>
 <nav class="bottom-nav"><button type="button" class="nav-btn" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9H3z"/></svg>Home</button><button type="button" class="nav-btn" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Search</button><button type="button" class="nav-btn" data-go="planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg>Planets</button><button type="button" class="nav-btn" data-go="comets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><path d="M9 13L20 3M12 16l9-7M7 11l7-7"/></svg>Comets</button><button type="button" class="nav-btn" data-go="starsdeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3zM18 4v4M16 6h4"/></svg>Stars &amp; Deep Sky</button><button type="button" class="nav-btn" data-go="radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7"/></svg>Sky Dome Radar</button><button type="button" class="nav-btn" data-go="tonight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M6 18a6 6 0 0 1 12 0M12 4v4M4 9l3 3M20 9l-3 3"/></svg>Tonight’s Sky</button><button type="button" class="nav-btn" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>Export / Settings</button></nav>
-<button type="button" id="nightBtn" aria-label="Toggle red night-vision mode" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="#ff2a2a"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/></svg></button>
 <div id="nightLayer"></div>
 <div class="modal-backdrop" id="searchModal" role="dialog" aria-label="Search objects"><div class="modal"><div class="modal-header"><input class="text-input" id="searchInput" placeholder="Search: Mars, Vega, M31…" autocomplete="off"><button type="button" class="icon-close-btn" id="searchClose" aria-label="Close search">✕</button></div><div id="searchList"></div></div></div>
 <!-- Location Modal (GPS + Manual Decimal/DMS) -->
@@ -687,6 +743,8 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         filter: "all",
         view: "ephemeris",
         showBelowRadar: false,
+        showConstellations: true,
+        watchlist: loadWatchlist(),
         selectedBody: "Sun",
         detailBody: null,
         liveData: {},
@@ -817,6 +875,130 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         syncSpeedControls();
         tick();
       }
+
+      /* Watchlist / Favorites (localStorage) */
+      const WATCHLIST_KEY = "helios_watchlist_v1";
+      function loadWatchlist() {
+        try {
+          const raw = localStorage.getItem(WATCHLIST_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.filter(k => typeof k === "string") : [];
+        } catch (_e) {
+          return [];
+        }
+      }
+      function saveWatchlist() {
+        try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(state.watchlist)); } catch (_e) {}
+      }
+      function isPinned(key) {
+        return state.watchlist.includes(key);
+      }
+      function togglePin(key) {
+        const idx = state.watchlist.indexOf(key);
+        if (idx >= 0) state.watchlist.splice(idx, 1);
+        else state.watchlist.push(key);
+        saveWatchlist();
+        updateCardsUI();
+        renderWatchlist();
+      }
+      function renderWatchlist() {
+        const container = document.getElementById("watchlistContent");
+        const countEl = document.getElementById("watchlistCount");
+        if (!container || !countEl) return;
+        const valid = state.watchlist.filter(k => BODIES.some(b => b.key === k));
+        countEl.textContent = `${valid.length} pinned`;
+        const sig = valid.join(",");
+        if (!valid.length) {
+          if (container.dataset.sig !== "__empty__") {
+            container.dataset.sig = "__empty__";
+            container.innerHTML = `<div class="watchlist-empty">No targets pinned yet. Tap ☆ on any object card to add it to your watchlist.</div>`;
+          }
+          return;
+        }
+        if (container.dataset.sig !== sig) {
+          container.dataset.sig = sig;
+          container.innerHTML = `<div class="watchlist-grid">${valid.map(k => {
+            const b = BODIES.find(x => x.key === k);
+            return `<div class="watchlist-item" data-body="${k}">
+              <button type="button" class="watchlist-item-main" data-act="details">
+                <span class="watchlist-item-name">${b.name}</span>
+                <span class="watchlist-item-meta"><span class="wl-alt" style="font-weight:700;">--</span><span class="wl-tr"></span></span>
+              </button>
+              <button type="button" class="pin-btn pinned" data-act="pin" aria-label="Remove ${b.name} from watchlist" aria-pressed="true">★</button>
+            </div>`;
+          }).join("")}</div>`;
+        }
+        valid.forEach(k => {
+          const item = container.querySelector(`.watchlist-item[data-body="${k}"]`);
+          if (!item) return;
+          const live = state.liveData[k];
+          const st = state.staticData[k];
+          const altEl = item.querySelector(".wl-alt");
+          const trEl = item.querySelector(".wl-tr");
+          if (altEl) {
+            altEl.textContent = live ? `${live.altitude >= 0 ? "+" : ""}${live.altitude.toFixed(1)}° ${getCompassDir(live.azimuth)}` : "--";
+            altEl.style.color = live ? (live.isAbove ? "var(--above-green)" : "var(--below-red)") : "var(--text-muted)";
+          }
+          if (trEl) {
+            trEl.textContent = st && st.transitDate ? ` · Transit ${formatTime12h(st.transitDate, st.dayStart)}` : "";
+          }
+        });
+      }
+
+      /* Major Constellations (J2000 RA in hours, Dec in degrees) */
+      const CONSTELLATIONS = [
+        {
+          name: "ORION",
+          stars: {
+            Bet: [5.9195, 7.4071], Bel: [5.4189, 6.3497], Min: [5.5334, -0.2991],
+            Aln: [5.6036, -1.2019], Alt: [5.6793, -1.9426], Sai: [5.7959, -9.6696], Rig: [5.2423, -8.2016]
+          },
+          lines: [["Bet","Bel"],["Bet","Alt"],["Bel","Min"],["Min","Aln"],["Aln","Alt"],["Min","Rig"],["Alt","Sai"],["Rig","Sai"]]
+        },
+        {
+          name: "URSA MAJOR",
+          stars: {
+            Dub: [11.0621, 61.7510], Mer: [11.0307, 56.3824], Phe: [11.8972, 53.6948],
+            Meg: [12.2570, 57.0326], Ali: [12.9005, 55.9598], Miz: [13.3988, 54.9254], Alk: [13.7923, 49.3133]
+          },
+          lines: [["Dub","Mer"],["Mer","Phe"],["Phe","Meg"],["Meg","Dub"],["Meg","Ali"],["Ali","Miz"],["Miz","Alk"]]
+        },
+        {
+          name: "CASSIOPEIA",
+          stars: {
+            Caph: [0.1529, 59.1498], Sch: [0.6751, 56.5373], Gam: [0.9451, 60.7167],
+            Ruc: [1.4303, 60.2353], Seg: [1.9066, 63.6701]
+          },
+          lines: [["Caph","Sch"],["Sch","Gam"],["Gam","Ruc"],["Ruc","Seg"]]
+        },
+        {
+          name: "LEO",
+          stars: {
+            Reg: [10.1395, 11.9672], Eta: [10.1228, 16.7627], Gam: [10.3329, 19.8415],
+            Zet: [10.2782, 23.4173], Mu: [9.8792, 26.0070], Eps: [9.7642, 23.7743],
+            Del: [11.2351, 20.5237], The: [11.2373, 15.4296], Den: [11.8177, 14.5721]
+          },
+          lines: [["Reg","Eta"],["Eta","Gam"],["Gam","Zet"],["Zet","Mu"],["Mu","Eps"],["Gam","Del"],["Del","Den"],["Den","The"],["The","Reg"],["Del","The"]]
+        },
+        {
+          name: "SCORPIUS",
+          stars: {
+            Gra: [16.0906, -19.8055], Dsc: [16.0056, -22.6217], Ant: [16.4901, -26.4320],
+            Eps: [16.8361, -34.2933], Mu1: [16.8647, -38.0474], Zet: [16.9098, -42.3612],
+            Eta: [17.2025, -43.2392], The: [17.6219, -42.9978], Iot: [17.7931, -40.1270],
+            Kap: [17.7082, -39.0299], Sha: [17.5601, -37.1038]
+          },
+          lines: [["Gra","Dsc"],["Dsc","Ant"],["Ant","Eps"],["Eps","Mu1"],["Mu1","Zet"],["Zet","Eta"],["Eta","The"],["The","Iot"],["Iot","Kap"],["Kap","Sha"]]
+        },
+        {
+          name: "CYGNUS",
+          stars: {
+            Den: [20.6905, 45.2803], Sad: [20.3705, 40.2567], Alb: [19.5120, 27.9597],
+            Gie: [20.7702, 33.9703], Del: [19.7496, 45.1308]
+          },
+          lines: [["Den","Sad"],["Sad","Alb"],["Gie","Sad"],["Sad","Del"]]
+        }
+      ];
 
       /* =========================================================
        * Persistence & Helpers
@@ -1670,7 +1852,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
             const el = document.createElement("article");
             el.className = "body-card"; el.dataset.body = b.key;
             const r = k => `<span class="metric-val" data-role="${k}">—</span>`;
-            el.innerHTML = `<h2><a data-act="details">${b.name}</a><span class="sym">${SYM[b.key] || SYM[cat]}\uFE0E</span></h2>
+            el.innerHTML = `<h2 class="card-title-bar"><a data-act="details">${b.name}</a><span class="sym">${SYM[b.key] || SYM[cat]}\uFE0E</span><button type="button" class="pin-btn" data-act="pin" aria-label="Pin ${b.name} to watchlist" aria-pressed="false" title="Pin to Watchlist">☆</button></h2>
               <div class="body-type">${b.type}</div>
               <div class="vis"><canvas></canvas><div class="metric-label" data-role="info"></div></div>
               <div>Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
@@ -1681,7 +1863,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
               <div><span class="metric-label">Today’s max altitude</span> ${r("peak")}</div>
               <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
             grid.appendChild(el);
-            const ref = { el, canvas: el.querySelector("canvas"), pill: el.querySelector(".horizon-pill") };
+            const ref = { el, canvas: el.querySelector("canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
             el.querySelectorAll("[data-role]").forEach(n => ref[n.dataset.role] = n);
             state.cardRefs[b.key] = ref;
           });
@@ -1789,9 +1971,17 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           ref.peak.textContent = `${st.peak.alt.toFixed(1)}° at ${time(st.peak.time)}`;
           const lit = (b.isPlanet || b.key === "Moon") && typeof live.phaseFraction === "number" ? `, ${(live.phaseFraction*100).toFixed(0)}% lit` : "";
           ref.info.textContent = `Distance ${formatDistance(b.key, live.geoDist)}${lit}`;
+          if (ref.pin) {
+            const pinned = isPinned(b.key);
+            ref.pin.classList.toggle("pinned", pinned);
+            ref.pin.textContent = pinned ? "★" : "☆";
+            ref.pin.setAttribute("aria-pressed", pinned ? "true" : "false");
+            ref.pin.setAttribute("aria-label", pinned ? `Unpin ${b.name} from watchlist` : `Pin ${b.name} to watchlist`);
+          }
         });
         Object.keys(CATS).forEach(c => state.heads[c].style.display = seen[c] ? "" : "none");
         document.getElementById("cardsEmptyState").style.display = Object.keys(seen).length ? "none" : "";
+        if (page === "tonight") renderWatchlist();
       }
 
       function updateInspectorPanel() {
@@ -2007,11 +2197,66 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           ctx.arc(cx, cy, R, 0, Math.PI * 2);
           ctx.clip();
 
-          ctx.strokeStyle = "rgba(251, 191, 36, 0.32)";
+          // Constellation stick-figure lines & vertices
+          if (state.showConstellations) {
+            ctx.setLineDash([]);
+            CONSTELLATIONS.forEach((con) => {
+              const proj = {};
+              let sumX = 0, sumY = 0, visCount = 0;
+              Object.entries(con.stars).forEach(([id, [raH, decD]]) => {
+                const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+                if (hor.altitude >= -2) {
+                  const pr = R * (1 - Math.max(0, hor.altitude) / 90);
+                  const pa = (-hor.azimuth - 90) * Math.PI / 180;
+                  const px = cx + Math.cos(pa) * pr;
+                  const py = cy + Math.sin(pa) * pr;
+                  proj[id] = { x: px, y: py, alt: hor.altitude };
+                  if (hor.altitude > 0) { sumX += px; sumY += py; visCount++; }
+                }
+              });
+
+              // Draw faint stick-figure segments
+              ctx.strokeStyle = "rgba(147, 197, 253, 0.28)";
+              ctx.lineWidth = 1.05;
+              ctx.beginPath();
+              let drawnAny = false;
+              con.lines.forEach(([a, b]) => {
+                if (proj[a] && proj[b]) {
+                  ctx.moveTo(proj[a].x, proj[a].y);
+                  ctx.lineTo(proj[b].x, proj[b].y);
+                  drawnAny = true;
+                }
+              });
+              if (drawnAny) ctx.stroke();
+
+              // Draw subtle star vertices
+              ctx.fillStyle = "rgba(219, 234, 254, 0.65)";
+              Object.values(proj).forEach((p) => {
+                if (p.alt > 0) {
+                  ctx.beginPath();
+                  ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              });
+
+              // Quiet constellation label when at least 2 stars are above horizon
+              if (visCount >= 2) {
+                ctx.font = `500 9px "Roboto", sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = "rgba(147, 197, 253, 0.55)";
+                ctx.fillText(con.name, sumX / visCount, sumY / visCount);
+              }
+            });
+          }
+
+          // Dashed gold Ecliptic arc
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.44)";
           ctx.setLineDash([4, 5]);
-          ctx.lineWidth = 1.25;
+          ctx.lineWidth = 1.35;
           ctx.beginPath();
           let started = false;
+          let peakEcl = null;
           // Sample 72 points along ecliptic longitude using current obliquity approx 23.439°
           const eps = 23.43929 * Math.PI / 180;
           for (let i = 0; i <= 72; i++) {
@@ -2026,6 +2271,9 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
               const pa = (-hor.azimuth - 90) * Math.PI / 180;
               const px = cx + Math.cos(pa) * pr;
               const py = cy + Math.sin(pa) * pr;
+              if (!peakEcl || hor.altitude > peakEcl.alt) {
+                peakEcl = { x: px, y: py, alt: hor.altitude };
+              }
               if (!started) {
                 ctx.moveTo(px, py);
                 started = true;
@@ -2037,9 +2285,17 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
             }
           }
           ctx.stroke();
+          ctx.setLineDash([]);
+          if (peakEcl && peakEcl.alt > 6) {
+            ctx.font = `500 9px "Roboto", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            ctx.fillStyle = "rgba(251, 191, 36, 0.7)";
+            ctx.fillText("Ecliptic", peakEcl.x, peakEcl.y - 5);
+          }
           ctx.restore();
         } catch (_e) {
-          // Ignore ecliptic draw errors
+          // Ignore ecliptic/constellation draw errors
         }
 
         // Plot celestial bodies
@@ -2282,6 +2538,10 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           if (goto === "search") { $("searchModal").classList.add("open"); search(); return $("searchInput").focus(); }
           if (goto) return go(goto);
           const key = t.closest("[data-body]").dataset.body;
+          if (act === "pin") {
+            e.stopPropagation();
+            return togglePin(key);
+          }
           if (act === "map") {
             state.selectedBody = key;
             if (state.liveData[key] && !state.liveData[key].isAbove && !state.showBelowRadar) $("toggleBelowBtn").click();
@@ -2541,6 +2801,74 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           btn.addEventListener("click", () => {
             stepSimTime(Number(btn.dataset.step));
           });
+        });
+
+        /* Jump to Date & Time Picker bindings */
+        const twJumpToggleBtn = document.getElementById("twJumpToggleBtn");
+        const twJumpPanel = document.getElementById("twJumpPanel");
+        const twJumpDate = document.getElementById("twJumpDate");
+        const twJumpTime = document.getElementById("twJumpTime");
+
+        function fillJumpInputs(d) {
+          const yy = String(d.getFullYear()).padStart(4, "0");
+          const mm = String(d.getMonth() + 1).padStart(2, "0");
+          const dd = String(d.getDate()).padStart(2, "0");
+          twJumpDate.value = `${yy}-${mm}-${dd}`;
+          twJumpTime.value = formatClockTime(d, false);
+        }
+
+        function applyJumpDateTime() {
+          const dVal = twJumpDate.value;
+          const tVal = twJumpTime.value || "00:00:00";
+          if (!dVal) return;
+          const dParts = dVal.split("-").map(Number);
+          const tParts = tVal.split(":").map(Number);
+          if (dParts.length !== 3 || dParts.some(Number.isNaN)) return;
+          const target = new Date(
+            dParts[0], dParts[1] - 1, dParts[2],
+            tParts[0] || 0, tParts[1] || 0, tParts[2] || 0, 0
+          );
+          if (isNaN(target.getTime())) return;
+          state.simTimeMs = target.getTime();
+          state.lastWallMs = Date.now();
+          state.simOffsetActive = true;
+          state.staticCacheKey = "";
+          twJumpPanel.classList.remove("open");
+          twJumpToggleBtn.setAttribute("aria-expanded", "false");
+          tick();
+        }
+
+        twJumpToggleBtn.addEventListener("click", () => {
+          const isOpen = twJumpPanel.classList.toggle("open");
+          twJumpToggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          if (isOpen) {
+            fillJumpInputs(getSimTime());
+            twJumpDate.focus();
+          }
+        });
+        document.getElementById("twJumpCancelBtn").addEventListener("click", () => {
+          twJumpPanel.classList.remove("open");
+          twJumpToggleBtn.setAttribute("aria-expanded", "false");
+        });
+        document.getElementById("twJumpApplyBtn").addEventListener("click", applyJumpDateTime);
+        [twJumpDate, twJumpTime].forEach((inp) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") applyJumpDateTime();
+            else if (e.key === "Escape") {
+              twJumpPanel.classList.remove("open");
+              twJumpToggleBtn.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
+
+        /* Show Constellations Toggle */
+        const toggleConstBtn = document.getElementById("toggleConstBtn");
+        toggleConstBtn.addEventListener("click", () => {
+          state.showConstellations = !state.showConstellations;
+          toggleConstBtn.classList.toggle("active", state.showConstellations);
+          toggleConstBtn.setAttribute("aria-pressed", state.showConstellations ? "true" : "false");
+          toggleConstBtn.textContent = state.showConstellations ? "Show Constellations" : "Constellations Off";
+          drawSkyDome();
         });
       }
 
