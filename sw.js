@@ -1,4 +1,5 @@
-const CACHE_NAME = 'helios-live-v1.1.0';
+const CACHE_NAME = 'helios-live-v1.1.1';
+
 
 const ASSETS_TO_CACHE = [
   './',
