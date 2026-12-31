@@ -808,9 +808,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       </div>
 
       <div class="rts-dual-stack">
-        <div class="rts-cycle-card" id="detailTodayCard" aria-label="Today's Cycle Rise, Transit, Set, and Max Altitude">
+        <div class="rts-cycle-card" id="detailTodayCard" aria-label="Today's Cycle (Local) Rise, Transit, Set, and Max Altitude">
           <div class="rts-cycle-head">
-            <span class="rts-cycle-title">Today's Cycle</span>
+            <span class="rts-cycle-title">Today's Cycle (Local)</span>
             <span class="rts-cycle-date" id="detailTodayDate">Local Date</span>
           </div>
           <div class="rts-row">
@@ -3904,11 +3904,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
               <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
               <span class="horizon-pill"></span>
-              <div class="rts-cycle-card" aria-label="Today's cycle, local time">
-                <div class="rts-cycle-head"><span class="rts-cycle-title">Today's Cycle (Local)</span><span class="rts-cycle-date" data-role="tDate"></span></div>
-                <div class="rts-row">${["Rise","Transit","Set"].map(k => `<div class="rts-col is-none" data-role="t${k}Col"><span class="metric-label">Today ${k}</span><span class="metric-val mono" data-role="t${k}">—</span><span class="rts-status-tag" data-role="t${k}Tag"></span></div>`).join("")}</div>
-                <div class="rts-cycle-foot"><span class="rts-foot-label">Today Max Alt</span><span class="rts-foot-val mono" data-role="tMax">—</span></div>
-              </div>
               <div class="rts-row">${[["Rise","rise"],["Transit","transit"],["Set","set"]].map(([lbl,k]) => `<div class="rts-col"><span class="metric-label">Next ${lbl}</span>${r(k)}<span class="rts-day-tag" data-role="${k}Day"></span></div>`).join("")}</div>
               <div class="vis-note" data-role="visnote"></div>
               <div class="card-telemetry">
@@ -4197,31 +4192,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return setMs - nowMs;
       }
 
-      function updateCardToday(ref, key, now, live, rts) {
-        const t = getTodayRts(key, now), nowMs = now.getTime();
-        const setsSoonMs = getPendingSetCountdownMs(live, t.set, rts, nowMs);
-        const events = [["Rise", t.rise], ["Transit", t.transit], ["Set", t.set]];
-        let sig = t.obsKey + events.map(([, dt]) => !dt ? "n" : dt.getTime() <= nowMs ? "p" : "u").join("");
-        if (setsSoonMs !== null) sig += "|s" + Math.floor(setsSoonMs / 60000);
-        if (ref.todaySig === sig) return;
-        ref.todaySig = sig;
-        ref.tDate.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-        events.forEach(([name, dt]) => {
-          const passed = Boolean(dt) && dt.getTime() <= nowMs;
-          ref[`t${name}Col`].className = "rts-col " + (!dt ? "is-none" : passed ? "is-passed" : "is-upcoming");
-          ref[`t${name}`].textContent = dt ? formatTime12h(dt) : "—";
-          ref[`t${name}Tag`].textContent = !dt ? "" : passed ? "Passed" : "Today";
-          ref[`t${name}Tag`].className = "rts-status-tag " + (!dt ? "none" : passed ? "passed" : "upcoming");
-        });
-        if (setsSoonMs !== null) {
-          ref.tSetCol.className = "rts-col is-upcoming";
-          ref.tSet.textContent = formatTime12h(rts.set, now);
-          ref.tSetTag.textContent = `Sets in ${formatCountdown(setsSoonMs)}`;
-          ref.tSetTag.className = "rts-status-tag sets-soon";
-        }
-        ref.tMax.textContent = t.maxAltSource === "transit" ? formatAltDegMin(t.maxAlt) : "—";
-      }
-
       function updateCardsUI() {
         const page = state.page, seen = {};
         const now = getSimTime();
@@ -4235,7 +4205,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           if (!show) return;
           seen[b.cat] = true;
           const rts = getNextRts(b.key, now);
-          updateCardToday(ref, b.key, now, live, rts);
           const arrow = (el, up, title) => { el.textContent = up ? "▲" : "▼"; el.className = up ? "up" : "down"; el.title = title; };
           ref.el.classList.toggle("is-above", live.isAbove);
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
@@ -4688,7 +4657,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           todayDateEl.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
         }
         const detailSetsSoonMs = getPendingSetCountdownMs(live, todayRts.set, rts, nowMs);
-        const applyTodayCell = (colId, valId, tagId, dt, setsSoonMs) => {
+        const applyTodayCell = (colId, valId, tagId, dt, label, setsSoonMs) => {
           const colEl = document.getElementById(colId);
           const valEl = document.getElementById(valId);
           const tagEl = document.getElementById(tagId);
@@ -4706,7 +4675,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           } else {
             colEl.className = "rts-col is-upcoming";
             valEl.textContent = formatTime12h(dt);
-            tagEl.textContent = "Upcoming";
+            tagEl.textContent = `${label} in ${formatCountdown(dt.getTime() - nowMs)}`;
             tagEl.className = "rts-status-tag upcoming";
           }
           if (typeof setsSoonMs === "number") {
@@ -4716,9 +4685,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             tagEl.className = "rts-status-tag sets-soon";
           }
         };
-        applyTodayCell("detailTodayRiseCol", "detailTodayRise", "detailTodayRiseTag", todayRts.rise);
-        applyTodayCell("detailTodayTransitCol", "detailTodayTransit", "detailTodayTransitTag", todayRts.transit);
-        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set, detailSetsSoonMs);
+        applyTodayCell("detailTodayRiseCol", "detailTodayRise", "detailTodayRiseTag", todayRts.rise, "Rise");
+        applyTodayCell("detailTodayTransitCol", "detailTodayTransit", "detailTodayTransitTag", todayRts.transit, "Transit");
+        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set, "Sets", detailSetsSoonMs);
         const tMaxEl = document.getElementById("detailTodayMaxAlt");
         const tMaxNoteEl = document.getElementById("detailTodayMaxAltNote");
         if (tMaxEl && tMaxNoteEl) {
