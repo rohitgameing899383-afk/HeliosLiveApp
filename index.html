@@ -1270,6 +1270,8 @@
         </span>
       </button>
 
+      <button type="button" class="radar-toggle-btn" id="exportBtn" aria-label="Export HTML">⬇<span class="brand-label">Export HTML</span></button>
+
       <div class="clock-readout" aria-live="off">
         <span class="clock-local" id="clockLocal">--:--:--</span>
         <span class="clock-utc" id="clockUtc">--:--:-- UTC</span>
@@ -1329,11 +1331,18 @@
       </div>
     </section>
 
+    <section class="summary-strip" aria-label="Twilight and golden hour">
+      <div class="summary-cell"><div class="summary-label">Astronomical dawn</div><div class="summary-value" id="twDawn">—</div><div class="summary-sub" id="twDawnEnd">Sun at −18°, rising</div></div>
+      <div class="summary-cell"><div class="summary-label">Morning golden hour</div><div class="summary-value" id="twAm">—</div><div class="summary-sub" id="twAmEnd"></div></div>
+      <div class="summary-cell"><div class="summary-label">Evening golden hour</div><div class="summary-value" id="twPm">—</div><div class="summary-sub" id="twPmEnd"></div></div>
+      <div class="summary-cell"><div class="summary-label">Astronomical dusk</div><div class="summary-value" id="twDusk">—</div><div class="summary-sub" id="twDuskEnd">Sun at −18°, setting</div></div>
+      </section>
+
     <!-- VIEW 1: Live Ephemeris -->
     <section id="viewEphemeris" class="view-panel active" aria-label="Live Ephemeris">
       <div class="toolbar">
         <div class="section-heading">
-          <h1 class="section-title">Live Solar System Ephemeris</h1>
+          <h1 class="section-title">Live Sky Ephemeris</h1>
           <p class="section-meta" id="observerMetaLine">
             28.6139° N, 77.2090° E · Atmospheric refraction enabled · Live 200ms topocentric DMS
           </p>
@@ -1341,7 +1350,7 @@
 
         <div class="filter-tabs" role="tablist" aria-label="Object filters">
           <button type="button" class="filter-tab active" role="tab" aria-selected="true" data-filter="all">
-            All Objects <span class="tab-count" id="countAll">9</span>
+            All Objects <span class="tab-count" id="countAll">25</span>
           </button>
           <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="above">
             Above Horizon <span class="tab-count" id="countAbove">0</span>
@@ -1349,6 +1358,8 @@
           <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="planets">
             Planets Only <span class="tab-count" id="countPlanets">7</span>
           </button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="stars">Bright Stars <span class="tab-count">12</span></button>
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="comets">Comets <span class="tab-count">4</span></button>
         </div>
       </div>
 
@@ -1524,17 +1535,22 @@
         />
       </div>
 
+      <div class="field-group">
+        <label class="field-label" for="manualElevInput">Elevation (meters above sea level)</label>
+        <input type="number" id="manualElevInput" class="text-input" min="-500" max="9000" step="1" />
+      </div>
+
       <div class="parse-feedback" id="manualFeedback" role="status"></div>
 
       <div class="field-group">
         <span class="field-label">Quick Sites</span>
         <div class="presets-grid">
-          <button type="button" class="preset-btn" data-preset="New Delhi|28.6139|77.2090">New Delhi</button>
-          <button type="button" class="preset-btn" data-preset="Greenwich|51.4769|-0.0005">Greenwich</button>
-          <button type="button" class="preset-btn" data-preset="New York|40.7128|-74.0060">New York</button>
-          <button type="button" class="preset-btn" data-preset="Tokyo|35.6762|139.6503">Tokyo</button>
-          <button type="button" class="preset-btn" data-preset="Sydney|-33.8688|151.2093">Sydney</button>
-          <button type="button" class="preset-btn" data-preset="Mauna Kea|19.8207|-155.4681">Mauna Kea</button>
+          <button type="button" class="preset-btn" data-preset="New Delhi|28.6139|77.2090|216">New Delhi</button>
+          <button type="button" class="preset-btn" data-preset="Greenwich|51.4769|-0.0005|46">Greenwich</button>
+          <button type="button" class="preset-btn" data-preset="New York|40.7128|-74.0060|10">New York</button>
+          <button type="button" class="preset-btn" data-preset="Tokyo|35.6762|139.6503|40">Tokyo</button>
+          <button type="button" class="preset-btn" data-preset="Sydney|-33.8688|151.2093|58">Sydney</button>
+          <button type="button" class="preset-btn" data-preset="Mauna Kea|19.8207|-155.4681|4205">Mauna Kea</button>
         </div>
       </div>
 
@@ -1576,6 +1592,11 @@
           <div class="dms-label"><span>Azimuth (Live)</span><span class="compass-tag" id="detailCompass">--</span></div>
           <div class="dms-value az-value" id="detailAz">--</div>
         </div>
+      </div>
+
+      <div>
+        <span class="metric-label">Altitude over today (hours in device time; shading shows day and twilight)</span>
+        <canvas id="altGraph" style="width:100%;height:180px;display:block;" aria-label="24 hour altitude graph"></canvas>
       </div>
 
       <div class="detail-metrics">
@@ -1623,6 +1644,7 @@
   <script>
     (function () {
       "use strict";
+      const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML; // captured before any DOM changes
 
       /* =========================================================
        * Constants & Catalog
@@ -1633,7 +1655,8 @@
         name: "New Delhi",
         lat: 28.6139,
         lon: 77.2090,
-        source: "default"
+        source: "default",
+        elev: 216
       };
 
       const BODIES = [
@@ -1651,6 +1674,134 @@
       /* =========================================================
        * Application State
        * ========================================================= */
+      /* Extra catalog: stars are J2000 [name, RA h, Dec deg, mag, ly, pmRA*, pmDec (mas/yr)] */
+      [["Sirius",6.752481,-16.716116,-1.46,8.6,-546,-1223],["Canopus",6.399197,-52.695661,-0.74,310,20,23],["Alpha Centauri",14.660137,-60.833976,-0.27,4.37,-3679,474],["Arcturus",14.261021,19.18241,-0.05,36.7,-1093,-2000],["Vega",18.615649,38.78369,0.03,25,201,286],["Capella",5.278155,45.997991,0.08,42.9,76,-427],["Rigel",5.242298,-8.201638,0.13,860,1,0],["Procyon",7.655033,5.224988,0.34,11.46,-715,-1037],["Achernar",1.628557,-57.236753,0.46,139,87,-38],["Betelgeuse",5.919529,7.407064,0.5,550,28,11],["Hadar",14.063723,-60.373035,0.61,390,-33,-23],["Altair",19.846388,8.868321,0.76,16.7,536,385]]
+      .forEach(([name,ra,dec,mag,ly,pmRa,pmDec]) => BODIES.push({ key:name, name, type:"Star", color:"#bfdbfe", radius:4.5, star:{ra,dec,mag,ly,pmRa,pmDec} }));
+      /* Heliocentric J2000 ecliptic osculating elements; tp is perihelion (JD, TT) */
+      [["Halley","1P comet",0.58597811,0.96714291,162.262691,58.420081,111.332486,2446467.39532],
+       ["Encke","2P comet",0.3386646,0.8472982,11.34798,334.01955,187.28403,2461446.72907],
+       ["C/2023 A3","Comet",0.3915872,1.0001493,139.10944,21.59947,308.53212,2460581.25385],
+       ["Ceres","Dwarf planet",2.5451594,0.0796923,10.588028,80.24896,73.294215,2461599.8415]]
+      .forEach(([name,type,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type, color:"#a5f3fc", radius:4.5, orbit:{q,e,i,node,peri,tp} }));
+
+      function cometHelio(o, jd) {
+        const D = Math.PI/180, e = o.e, a = o.q/Math.abs(1-e), M = 0.01720209895*(jd-o.tp)/Math.pow(a,1.5);
+        let x, y;
+        if (e < 1) {
+          const m = Math.atan2(Math.sin(M), Math.cos(M));
+          let E = e > 0.8 ? Math.PI*Math.sign(m || 1) : m;
+          for (let k=0;k<40;k++) E -= (E-e*Math.sin(E)-m)/(1-e*Math.cos(E));
+          x = a*(Math.cos(E)-e); y = a*Math.sqrt(1-e*e)*Math.sin(E);
+        } else {
+          let H = Math.cbrt(6*M);
+          for (let k=0;k<40;k++) H -= (e*Math.sinh(H)-H-M)/(e*Math.cosh(H)-1);
+          x = a*(e-Math.cosh(H)); y = a*Math.sqrt(e*e-1)*Math.sinh(H);
+        }
+        const u = x*Math.cos(o.peri*D)-y*Math.sin(o.peri*D), v = x*Math.sin(o.peri*D)+y*Math.cos(o.peri*D);
+        const cn = Math.cos(o.node*D), sn = Math.sin(o.node*D), ci = Math.cos(o.i*D);
+        const X = u*cn-v*sn*ci, Y = u*sn+v*cn*ci, Z = v*Math.sin(o.i*D), ob = 23.4392911*D;
+        return [X, Y*Math.cos(ob)-Z*Math.sin(ob), Y*Math.sin(ob)+Z*Math.cos(ob)];
+      }
+
+      function equatorOf(b, date) {
+        const A = Astronomy;
+        if (b.orbit) {
+          const t = A.MakeTime(date);
+          let lt = 0, h, g;
+          for (let k=0;k<3;k++) {
+            h = cometHelio(b.orbit, t.tt+2451545-lt);
+            const E = A.HelioVector(A.Body.Earth, t.AddDays(-lt));
+            g = [h[0]-E.x, h[1]-E.y, h[2]-E.z];
+            lt = Math.hypot(...g)/173.1446;
+          }
+          const o = A.ObserverVector(t, state.observer, false);
+          const vec = new A.Vector(g[0]-o.x, g[1]-o.y, g[2]-o.z, t);
+          const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), vec));
+          return { ra:eq.ra, dec:eq.dec, dist:eq.dist, helio:Math.hypot(...h) };
+        }
+        if (b.star) {
+          const c = b.star, yr = (date.getTime()-Date.UTC(2000,0,1,12))/3.15576e10;
+          A.DefineStar(A.Body.Star1, c.ra+c.pmRa*yr/5.4e7/Math.cos(c.dec*Math.PI/180), c.dec+c.pmDec*yr/3.6e6, c.ly);
+          return A.Equator(A.Body.Star1, date, state.observer, true, true);
+        }
+        return A.Equator(getBodyEnum(b.key), date, state.observer, true, true);
+      }
+
+      function altAt(b, ms) {
+        const d = new Date(ms), q = equatorOf(b, d);
+        return Astronomy.Horizon(d, state.observer, q.ra, q.dec, "normal").altitude;
+      }
+
+      function dayCurve(b, start) {
+        const end = +new Date(start.getFullYear(), start.getMonth(), start.getDate()+1), pts = [];
+        for (let t=+start; t<end; t+=600000) pts.push([t, altAt(b,t)]);
+        pts.push([end, altAt(b,end)]);
+        return pts;
+      }
+
+      function findPeak(b, pts) {
+        let i = 0;
+        pts.forEach((p,k) => { if (p[1] > pts[i][1]) i = k; });
+        let lo = pts[Math.max(0,i-1)][0], hi = pts[Math.min(pts.length-1,i+1)][0];
+        for (let k=0;k<22;k++) {
+          const m = lo+(hi-lo)/3, n = hi-(hi-lo)/3;
+          if (altAt(b,m) < altAt(b,n)) lo = m; else hi = n;
+        }
+        return { time:new Date(lo), alt:altAt(b,lo) };
+      }
+
+      function crossing(b, pts, dir) {
+        for (let k=1;k<pts.length;k++) {
+          if ((pts[k-1][1] > 0) === (pts[k][1] > 0) || (pts[k][1] > 0) !== (dir > 0)) continue;
+          let lo = pts[k-1][0], hi = pts[k][0];
+          for (let j=0;j<16;j++) { const m = (lo+hi)/2; if ((altAt(b,m) > 0) === (dir > 0)) hi = m; else lo = m; }
+          return new Date(hi);
+        }
+        return null;
+      }
+
+      function renderTwilight(obs, dayStart, noon) {
+        const mid = noon ? +noon : +dayStart+43200000;
+        const find = (dir, alt) => extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, new Date(dir > 0 ? mid-43200000 : mid), 1, alt));
+        const f = d => d ? formatTime12h(d, dayStart) : "None";
+        const set = (id, v) => { document.getElementById(id).textContent = v; };
+        set("twDawn", f(find(1,-18))); set("twDusk", f(find(-1,-18)));
+        set("twAm", f(find(1,-4))); set("twAmEnd", "Until " + f(find(1,6)));
+        set("twPm", f(find(-1,6))); set("twPmEnd", "Until " + f(find(-1,-4)));
+      }
+
+      function drawAltGraph(st) {
+        const c = document.getElementById("altGraph"), pts = st.curve;
+        if (!pts) return;
+        const w = c.clientWidth || 420, h = 180, d = window.devicePixelRatio || 1;
+        c.width = w*d; c.height = h*d;
+        const g = c.getContext("2d"); g.scale(d,d);
+        const t0 = pts[0][0], t1 = pts[pts.length-1][0];
+        const X = t => 34+(t-t0)/(t1-t0)*(w-48), Y = a => 6+(90-a)/180*(h-26);
+        const sun = state.staticData.Sun.curve;
+        for (let k=1;k<sun.length;k++) {
+          const a = sun[k][1];
+          g.fillStyle = a > 0 ? "#1c3254" : a > -6 ? "#172540" : a > -18 ? "#101a30" : "#070b14";
+          g.fillRect(X(sun[k-1][0]), 6, X(sun[k][0])-X(sun[k-1][0])+1, h-26);
+        }
+        g.font = "10px 'IBM Plex Mono', monospace"; g.fillStyle = "#9fb0cc"; g.lineWidth = 1;
+        [90,45,0,-45,-90].forEach(a => {
+          g.fillText(a+"°", 2, Y(a)+3);
+          g.strokeStyle = a ? "#1d2a44" : "#9fb0cc";
+          g.beginPath(); g.moveTo(34,Y(a)); g.lineTo(w-14,Y(a)); g.stroke();
+        });
+        g.textAlign = "center";
+        [0,6,12,18,24].forEach(hr => g.fillText(String(hr).padStart(2,"0"), X(+new Date(st.dayStart.getFullYear(), st.dayStart.getMonth(), st.dayStart.getDate(), hr)), h-5));
+        g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+        pts.forEach((p,k) => k ? g.lineTo(X(p[0]),Y(p[1])) : g.moveTo(X(p[0]),Y(p[1])));
+        g.stroke();
+        const dot = (t,a,col) => { g.fillStyle = col; g.beginPath(); g.arc(X(t),Y(a),4,0,7); g.fill(); };
+        dot(+st.peak.time, st.peak.alt, "#fbbf24");
+        const now = Date.now(), live = state.liveData[state.detailBody];
+        g.strokeStyle = "#e8eef9"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(now),6); g.lineTo(X(now),h-20); g.stroke();
+        dot(now, live.altitude, live.isAbove ? "#4ade80" : "#f87171");
+      }
+
       const state = {
         location: loadSavedLocation(),
         observer: null,
@@ -1689,7 +1840,8 @@
               name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : formatDecimalCoords(parsed.lat, parsed.lon),
               lat: parsed.lat,
               lon: parsed.lon,
-              source: parsed.source || "saved"
+              source: parsed.source || "saved",
+              elev: Number.isFinite(parsed.elev) ? parsed.elev : 0
             };
           }
         } catch (_e) {
@@ -1809,6 +1961,7 @@
       }
 
       function formatDistance(bodyKey, geoAU) {
+        if (geoAU > 1e4) return `${(geoAU / 63241.077).toFixed(1)} ly`;
         if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         if (bodyKey === "Moon") {
           const km = Math.round(geoAU * AU_TO_KM);
@@ -1818,6 +1971,7 @@
       }
 
       function formatDistanceLong(bodyKey, geoAU) {
+        if (geoAU > 1e4) return `${(geoAU / 63241.077).toFixed(1)} ly`;
         if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         const km = geoAU * AU_TO_KM;
         if (bodyKey === "Moon") {
@@ -2478,6 +2632,16 @@
           ctx.ellipse(cx - 4, cy + 4, 4.8, 2.8, 0.1, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
+        } else {
+          if (bodyKey !== "Ceres" && BODIES.some(b => b.key === bodyKey && b.orbit)) {
+            const tail = ctx.createLinearGradient(20,40,52,8);
+            tail.addColorStop(0,"rgba(165,243,252,0.8)"); tail.addColorStop(1,"rgba(165,243,252,0)");
+            ctx.fillStyle = tail; ctx.beginPath(); ctx.moveTo(17,37); ctx.lineTo(52,5); ctx.lineTo(56,18); ctx.lineTo(24,45); ctx.fill();
+          }
+          const r = bodyKey === "Ceres" ? 14 : 9, glow = ctx.createRadialGradient(20,40,1,20,40,r);
+          if (bodyKey === "Ceres") { ctx.translate(10,-10); glow.addColorStop(0,"#d4d4d8"); glow.addColorStop(1,"#52525b"); }
+          else { if (!BODIES.some(b => b.key === bodyKey && b.orbit)) ctx.translate(10,-10); glow.addColorStop(0,"#fff"); glow.addColorStop(0.45,"#bfdbfe"); glow.addColorStop(1,"rgba(191,219,254,0)"); }
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(20,40,r,0,7); ctx.fill();
         }
 
         ctx.restore();
@@ -2487,12 +2651,12 @@
        * Astronomical Calculations
        * ========================================================= */
       function buildObserver() {
-        state.observer = new Astronomy.Observer(state.location.lat, state.location.lon, 0);
+        state.observer = new Astronomy.Observer(state.location.lat, state.location.lon, state.location.elev || 0);
       }
 
       function computeStaticDayData(now) {
         const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}`;
         if (state.staticCacheKey === cacheKey) return;
 
         state.staticCacheKey = cacheKey;
@@ -2500,7 +2664,8 @@
         const nextStatic = {};
 
         BODIES.forEach((b) => {
-          const bodyId = getBodyEnum(b.key);
+          if (b.star) equatorOf(b, now);
+          const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
           let riseDate = null;
           let setDate = null;
           let transitDate = null;
@@ -2552,7 +2717,17 @@
             }
           }
 
+          if (b.star) { equatorOf(b, now); mag = b.star.mag; }
+          const curve = dayCurve(b, dayStart), peak = findPeak(b, curve);
+          if (b.orbit) {
+            riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
+            const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
+            transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
+            if (b.key === "Ceres") { const q = equatorOf(b, now); mag = 3.35 + 5*Math.log10(q.helio*q.dist); }
+          }
+
           nextStatic[b.key] = {
+            curve, peak,
             dayStart,
             riseDate,
             setDate,
@@ -2603,6 +2778,7 @@
         };
 
         renderSummaryStrip();
+        renderTwilight(obs, dayStart, sunStatic.transitDate);
       }
 
       function computeLivePositions(now) {
@@ -2617,7 +2793,7 @@
 
         BODIES.forEach((b) => {
           const bodyId = getBodyEnum(b.key);
-          const equ = Astronomy.Equator(bodyId, now, obs, true, true);
+          const equ = equatorOf(b, now);
           const hor = Astronomy.Horizon(now, obs, equ.ra, equ.dec, "normal");
           const isAbove = hor.altitude > 0;
           if (isAbove) aboveCount++;
@@ -2633,7 +2809,7 @@
             isAbove,
             geoDist,
             mag: st.mag,
-            helioDist: st.helioDist,
+            helioDist: b.orbit ? equ.helio : st.helioDist,
             phaseFraction: b.key === "Moon" ? (1 - Math.cos(moonPhaseDeg * Math.PI / 180)) / 2 : st.phaseFraction,
             phaseAngle: st.phaseAngle,
             ringTilt: st.ringTilt,
@@ -2666,7 +2842,7 @@
         const coordText = formatDecimalCoords(state.location.lat, state.location.lon);
         document.getElementById("headerLocCoords").textContent = coordText;
         document.getElementById("observerMetaLine").textContent =
-          `${coordText} · Atmospheric refraction enabled · Live 200ms topocentric DMS`;
+          `${coordText}, ${state.location.elev} m · Atmospheric refraction enabled · Live 200ms topocentric DMS`;
       }
 
       function renderSummaryStrip() {
@@ -2731,6 +2907,8 @@
               </div>
             </div>
 
+            <div class="physical-row"><div class="physical-pair"><span class="label">Today's max altitude</span><span class="val" data-role="peak">—</span></div></div>
+
             <div class="physical-row">
               <div class="physical-pair">
                 <span class="label">Mag</span>
@@ -2757,7 +2935,8 @@
             transit: btn.querySelector('[data-role="transit"]'),
             set: btn.querySelector('[data-role="set"]'),
             mag: btn.querySelector('[data-role="mag"]'),
-            dist: btn.querySelector('[data-role="dist"]')
+            dist: btn.querySelector('[data-role="dist"]'),
+            peak: btn.querySelector('[data-role="peak"]')
           };
         });
 
@@ -2778,7 +2957,7 @@
         list.innerHTML = "";
         state.radarRowRefs = {};
 
-        BODIES.forEach((b) => {
+        BODIES.slice(0, 9).forEach((b) => {
           const row = document.createElement("button");
           row.type = "button";
           row.className = "inspector-row" + (state.selectedBody === b.key ? " selected" : "");
@@ -2838,6 +3017,8 @@
           let show = true;
           if (state.filter === "above") show = live.isAbove;
           else if (state.filter === "planets") show = b.isPlanet;
+          else if (state.filter === "stars") show = !!b.star;
+          else if (state.filter === "comets") show = !!b.orbit;
 
           ref.el.style.display = show ? "flex" : "none";
           if (show) visibleCount++;
@@ -2864,6 +3045,7 @@
           ref.set.textContent = st.setDate ? formatTime12h(st.setDate, st.dayStart) : "—";
           ref.mag.textContent = formatMagnitude(st.mag);
           ref.dist.textContent = formatDistance(b.key, live.geoDist);
+          ref.peak.textContent = st.peak ? `${st.peak.alt >= 0 ? "+" : ""}${st.peak.alt.toFixed(1)}° at ${formatTime12h(st.peak.time, st.dayStart)}` : "—";
         });
 
         const emptyEl = document.getElementById("cardsEmptyState");
@@ -2959,11 +3141,12 @@
           helioPhase = "0.000 AU (Center)";
         } else if (meta.key === "Moon" && typeof live.phaseFraction === "number") {
           helioPhase = `${(live.phaseFraction * 100).toFixed(1)}% · ${getMoonPhaseName(live.phaseDeg)}`;
-        } else if (typeof st.helioDist === "number") {
+        } else if (typeof live.helioDist === "number") {
           const pPct = typeof st.phaseFraction === "number" ? ` · ${(st.phaseFraction * 100).toFixed(0)}% lit` : "";
-          helioPhase = `${st.helioDist.toFixed(3)} AU${pPct}`;
+          helioPhase = `${live.helioDist.toFixed(3)} AU${pPct}`;
         }
         document.getElementById("detailHelioPhase").textContent = helioPhase;
+        drawAltGraph(st);
       }
 
       /* =========================================================
@@ -3126,6 +3309,7 @@
         BODIES.forEach((b) => {
           const live = state.liveData[b.key];
           if (!live) return;
+          if ((b.star || b.orbit) && b.key !== state.selectedBody) return;
           if (!live.isAbove && !state.showBelowRadar) return;
           if (live.isAbove) aboveShown++;
 
@@ -3240,7 +3424,8 @@
           name: loc.name || formatDecimalCoords(loc.lat, loc.lon),
           lat: loc.lat,
           lon: loc.lon,
-          source: loc.source || "manual"
+          source: loc.source || "manual",
+          elev: Number.isFinite(loc.elev) ? loc.elev : 0
         };
         saveLocation(state.location);
         state.staticCacheKey = "";
@@ -3268,6 +3453,7 @@
         const label = document.getElementById("manualLabelInput");
         input.value = `${state.location.lat.toFixed(4)}, ${state.location.lon.toFixed(4)}`;
         label.value = state.location.name;
+        document.getElementById("manualElevInput").value = state.location.elev;
         state.pendingParsedLoc = { ok: true, lat: state.location.lat, lon: state.location.lon };
         clearFeedback(document.getElementById("gpsFeedback"));
         setFeedback(
@@ -3327,6 +3513,7 @@
               name: "GPS Location",
               lat: pos.coords.latitude,
               lon: pos.coords.longitude,
+              elev: Math.round(pos.coords.altitude || 0),
               source: "gps"
             });
           },
@@ -3349,6 +3536,14 @@
             });
             updateCardsUI();
           });
+        });
+
+        document.getElementById("exportBtn").addEventListener("click", () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([PRISTINE], { type: "text/html" }));
+          a.download = "helios-ephemeris.html";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         });
 
         // Bottom nav switching
@@ -3408,15 +3603,18 @@
               btn.disabled = false;
               const lat = pos.coords.latitude;
               const lon = pos.coords.longitude;
-              setFeedback(fb, "ok", `GPS locked: ${formatDecimalCoords(lat, lon)} (±${Math.round(pos.coords.accuracy)}m)`);
+              const elev = Math.round(pos.coords.altitude || 0);
+              setFeedback(fb, "ok", `GPS locked: ${formatDecimalCoords(lat, lon)} (±${Math.round(pos.coords.accuracy)}m)${pos.coords.altitude == null ? ". No altitude from device, so enter elevation below" : ""}`);
               applyNewLocation({
                 name: "GPS Location",
                 lat,
                 lon,
+                elev,
                 source: "gps"
               });
               document.getElementById("manualCoordsInput").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
               document.getElementById("manualLabelInput").value = "GPS Location";
+              document.getElementById("manualElevInput").value = elev;
               state.pendingParsedLoc = { ok: true, lat, lon };
               setFeedback(document.getElementById("manualFeedback"), "ok", `Parsed: ${formatDecimalCoords(lat, lon)}`);
             },
@@ -3455,6 +3653,7 @@
             const [name, latStr, lonStr] = btn.dataset.preset.split("|");
             const lat = parseFloat(latStr);
             const lon = parseFloat(lonStr);
+            document.getElementById("manualElevInput").value = btn.dataset.preset.split("|")[3];
             manualInput.value = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
             document.getElementById("manualLabelInput").value = name;
             state.pendingParsedLoc = { ok: true, lat, lon };
@@ -3470,11 +3669,17 @@
             manualInput.focus();
             return;
           }
+          const elev = Number(document.getElementById("manualElevInput").value);
+          if (!(elev >= -500 && elev <= 9000)) {
+            setFeedback(manualFeedback, "err", "Elevation must be between -500 and 9000 meters.");
+            return;
+          }
           const customLabel = document.getElementById("manualLabelInput").value.trim();
           applyNewLocation({
             name: customLabel || formatDecimalCoords(parsed.lat, parsed.lon),
             lat: parsed.lat,
             lon: parsed.lon,
+            elev,
             source: "manual"
           });
           closeLocationModal();
