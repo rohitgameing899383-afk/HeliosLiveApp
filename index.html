@@ -3,1288 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Helios Live Ephemeris — Real-Time Astronomy Tracker</title>
+  <title>Helios Live by Helios Space Labs</title>
   <meta name="description" content="Real-time astronomical ephemeris tracker and 360-degree sky dome radar with live DMS coordinates, rise/transit/set times, and procedural NASA-style planet visuals." />
   <meta property="og:title" content="Helios Live Ephemeris — Real-Time Astronomy Tracker" />
   <meta property="og:description" content="Track the Sun, Moon, and all seven planets in real time with live DMS altitude/azimuth coordinates, horizon status, and an interactive 360° sky dome radar." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#141414" />
 
-  <!-- Calibrated Typography: IBM Plex Sans (UI) + IBM Plex Mono (Telemetry/DMS) -->
+  <!-- Calibrated Typography: Roboto (UI) + Roboto (Telemetry/DMS) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- 100% Real-Time Astronomical Engine (jsDelivr CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 
   <style>
-    :root {
-      --bg-canvas: #070b14;
-      --bg-surface: #0d1424;
-      --bg-surface-elev: #111a2e;
-      --bg-surface-hover: #152038;
-      --border-hairline: #1d2a44;
-      --border-strong: #2b3d61;
-      --text-primary: #e8eef9;
-      --text-secondary: #9fb0cc;
-      --text-muted: #6f82a3;
-      --accent-cyan: #38bdf8;
-      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
-      --accent-amber: #fbbf24;
-      --above-green: #4ade80;
-      --above-bg: rgba(74, 222, 128, 0.12);
-      --above-border: rgba(74, 222, 128, 0.34);
-      --below-red: #f87171;
-      --below-bg: rgba(248, 113, 113, 0.11);
-      --below-border: rgba(248, 113, 113, 0.32);
-      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --nav-height: 62px;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      background:
-        radial-gradient(ellipse 90% 50% at 50% -15%, rgba(30, 58, 110, 0.22), transparent 60%),
-        var(--bg-canvas);
-      color: var(--text-primary);
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
-    }
-
-    button, input {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--accent-cyan);
-      outline-offset: 2px;
-    }
-
-    .mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    /* ---------- Top Bar ---------- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(7, 11, 20, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      height: 58px;
-    }
-
-    .brand {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--text-primary);
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-    }
-
-    .location-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      max-width: 440px;
-      padding: 7px 12px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
-      min-height: 38px;
-    }
-
-    .location-btn:hover {
-      background: var(--bg-surface-hover);
-      border-color: var(--border-strong);
-    }
-
-    .location-btn svg {
-      flex-shrink: 0;
-      color: var(--accent-cyan);
-    }
-
-    .location-text {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-
-    .location-name {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .location-coords {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .clock-readout {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      white-space: nowrap;
-      flex-shrink: 0;
-      line-height: 1.25;
-    }
-
-    .clock-local {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .clock-utc {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    /* ---------- Main Content ---------- */
-    .main {
-      padding-top: 20px;
-      padding-bottom: 24px;
-    }
-
-    /* ---------- Summary Strip ---------- */
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1px;
-      background: var(--border-hairline);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      margin-bottom: 22px;
-    }
-
-    .summary-cell {
-      background: var(--bg-surface);
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .summary-label {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .summary-label svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-      color: var(--text-secondary);
-    }
-
-    .summary-value {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 1.28rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .summary-sub {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .summary-value.sun-accent {
-      color: var(--accent-amber);
-    }
-
-    /* ---------- Toolbar / Filter Tabs ---------- */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .section-heading {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .section-title {
-      font-size: 1.12rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text-primary);
-    }
-
-    .section-meta {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .filter-tabs {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
-    .filter-tab {
-      appearance: none;
-      background: transparent;
-      border: none;
-      padding: 7px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .filter-tab:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .filter-tab.active {
-      background: var(--bg-surface-hover);
-      color: var(--accent-cyan);
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
-    }
-
-    .tab-count {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .filter-tab.active .tab-count {
-      color: var(--text-secondary);
-    }
-
-    /* ---------- Ephemeris Grid & Cards ---------- */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .body-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-      transition: border-color 170ms var(--ease-out), background-color 170ms var(--ease-out), transform 170ms var(--ease-out);
-    }
-
-    .body-card:hover {
-      background: var(--bg-surface-elev);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .body-card.is-above {
-      border-color: rgba(74, 222, 128, 0.22);
-    }
-
-    .body-card.is-above:hover {
-      border-color: rgba(74, 222, 128, 0.45);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .planet-canvas-wrap {
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #05080f;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-    }
-
-    .planet-canvas {
-      width: 60px;
-      height: 60px;
-      display: block;
-    }
-
-    .card-title-group {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .card-name-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .body-name {
-      font-size: 1.08rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .body-type {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Requested Green & Red Horizon Pill Badge */
-    .horizon-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      width: fit-content;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      line-height: 1.3;
-    }
-
-    .horizon-pill.above {
-      color: var(--above-green);
-      background: var(--above-bg);
-      border: 1px solid var(--above-border);
-    }
-
-    .horizon-pill.below {
-      color: var(--below-red);
-      background: var(--below-bg);
-      border: 1px solid var(--below-border);
-    }
-
-    /* Live DMS Readout Block */
-    .dms-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding: 12px;
-      background: rgba(7, 11, 20, 0.68);
-      border: 1px solid rgba(29, 42, 68, 0.75);
-      border-radius: var(--radius-md);
-    }
-
-    .dms-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .dms-label {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .dms-value {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.94rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .dms-value.alt-above {
-      color: var(--above-green);
-    }
-
-    .dms-value.alt-below {
-      color: var(--below-red);
-    }
-
-    .dms-value.az-value {
-      color: var(--text-primary);
-    }
-
-    .compass-tag {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--accent-cyan);
-    }
-
-    /* Rise / Transit / Set + Metrics */
-    .rts-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .metric-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .metric-label {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .metric-val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .physical-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.79rem;
-    }
-
-    .physical-pair {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .physical-pair .label {
-      color: var(--text-muted);
-      font-size: 0.74rem;
-    }
-
-    .physical-pair .val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 48px 24px;
-      text-align: center;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      color: var(--text-secondary);
-    }
-
-    .empty-state h3 {
-      font-size: 1rem;
-      color: var(--text-primary);
-      margin-bottom: 6px;
-    }
-
-    /* ---------- Sky Dome Radar View ---------- */
-    .view-panel {
-      display: none;
-    }
-
-    .view-panel.active {
-      display: block;
-    }
-
-    .radar-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .radar-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .radar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .radar-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .radar-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .radar-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      color: var(--text-secondary);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
-      min-height: 36px;
-    }
-
-    .radar-toggle-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .radar-toggle-btn.active {
-      color: var(--accent-cyan);
-      border-color: rgba(56, 189, 248, 0.45);
-      background: var(--accent-cyan-soft);
-    }
-
-    .radar-stage {
-      width: 100%;
-      max-width: 560px;
-      aspect-ratio: 1 / 1;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    #skyDomeCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: manipulation;
-    }
-
-    .radar-legend {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      padding-top: 6px;
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .legend-line {
-      width: 16px;
-      height: 0;
-      border-top: 1.5px dashed rgba(251, 191, 36, 0.65);
-      flex-shrink: 0;
-    }
-
-    /* Radar Sidebar Inspector */
-    .inspector-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .inspector-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .inspector-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .inspector-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      border: 1px solid transparent;
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
-      min-height: 40px;
-    }
-
-    .inspector-row:hover {
-      background: var(--bg-surface-elev);
-    }
-
-    .inspector-row.selected {
-      background: var(--bg-surface-elev);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-
-    .inspector-row-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .inspector-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .inspector-name {
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    .inspector-row-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.78rem;
-      white-space: nowrap;
-    }
-
-    .inspector-kv {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding: 12px;
-      background: rgba(7, 11, 20, 0.65);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-    }
-
-    .inspector-kv .metric-val {
-      font-size: 0.86rem;
-    }
-
-    /* ---------- Bottom Navigation Bar ---------- */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 35;
-      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: rgba(7, 11, 20, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-hairline);
-      display: flex;
-      align-items: stretch;
-      justify-content: center;
-    }
-
-    .bottom-nav-inner {
-      width: 100%;
-      max-width: 520px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .nav-btn {
-      appearance: none;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 0.74rem;
-      font-weight: 500;
-      position: relative;
-      transition: color 160ms var(--ease-out);
-      white-space: nowrap;
-    }
-
-    .nav-btn:hover {
-      color: var(--text-secondary);
-    }
-
-    .nav-btn.active {
-      color: var(--accent-cyan);
-    }
-
-    .nav-btn.active::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 24%;
-      right: 24%;
-      height: 2px;
-      background: var(--accent-cyan);
-      border-radius: 0 0 2px 2px;
-    }
-
-    .nav-btn svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* ---------- Modals ---------- */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(3, 6, 12, 0.76);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 480px;
-      max-height: calc(100vh - 36px);
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .modal-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .modal-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .icon-close-btn {
-      appearance: none;
-      background: transparent;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      width: 34px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
-    }
-
-    .icon-close-btn:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
-
-    .btn-primary {
-      appearance: none;
-      background: var(--accent-cyan);
-      color: #06101d;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 11px 18px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
-    }
-
-    .btn-primary:hover {
-      opacity: 0.92;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      appearance: none;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 10px 16px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 42px;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-surface-hover);
-      border-color: var(--accent-cyan);
-    }
-
-    .divider-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .divider-label::before,
-    .divider-label::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border-hairline);
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .field-label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .text-input {
-      width: 100%;
-      padding: 11px 13px;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 0.86rem;
-      min-height: 44px;
-    }
-
-    .text-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .text-input:focus {
-      outline: none;
-      border-color: var(--accent-cyan);
-    }
-
-    .text-input.sans {
-      font-family: var(--font-sans);
-    }
-
-    .input-hint {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .parse-feedback {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 8px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      display: none;
-    }
-
-    .parse-feedback.show {
-      display: block;
-    }
-
-    .parse-feedback.ok {
-      color: var(--above-green);
-      background: var(--above-bg);
-      border-color: var(--above-border);
-    }
-
-    .parse-feedback.err {
-      color: var(--below-red);
-      background: var(--below-bg);
-      border-color: var(--below-border);
-    }
-
-    .parse-feedback.info {
-      color: var(--accent-cyan);
-      background: var(--accent-cyan-soft);
-      border-color: rgba(56, 189, 248, 0.3);
-    }
-
-    .presets-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .preset-btn {
-      appearance: none;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 7px 8px;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-height: 36px;
-      transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);
-    }
-
-    .preset-btn:hover {
-      border-color: var(--accent-cyan);
-      color: var(--text-primary);
-      background: var(--bg-surface-hover);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-
-    /* Object Detail Modal */
-    .detail-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .detail-box {
-      background: rgba(7, 11, 20, 0.7);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .detail-box .val {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .cdn-error {
-      padding: 18px;
-      border-radius: var(--radius-md);
-      background: var(--below-bg);
-      border: 1px solid var(--below-border);
-      color: var(--below-red);
-      font-size: 0.88rem;
-      margin-bottom: 18px;
-      display: none;
-    }
-
-    /* ---------- Responsive Breakpoints ---------- */
-    @media (max-width: 1040px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .radar-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .topbar-inner {
-        height: 54px;
-        gap: 10px;
-      }
-      .brand-label {
-        display: none;
-      }
-      .location-btn {
-        flex: 1;
-        max-width: none;
-        padding: 6px 10px;
-      }
-      .location-coords {
-        display: none;
-      }
-      .clock-utc {
-        display: none;
-      }
-      .summary-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .summary-cell {
-        padding: 13px 14px;
-      }
-      .summary-value {
-        font-size: 1.12rem;
-      }
-      .cards-grid {
-        grid-template-columns: 1fr;
-      }
-      .presets-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .dms-value {
-        font-size: 0.88rem;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .container {
-        padding: 0 12px;
-      }
-      .filter-tab {
-        padding: 7px 10px;
-        font-size: 0.78rem;
-      }
-      .detail-metrics {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
-    }
-  </style>
+:root{--bg:#141414;--card:#262626;--line:#383838;--gold:#e5a93b;--text-primary:#e8e8e8;--text-muted:#b0b0b0;--above-green:#2ecc71;--below-red:#e74c3c;--navy:#162032}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text-primary);font:14px/1.45 Roboto,system-ui,sans-serif;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.mono{font-variant-numeric:tabular-nums}
+a{color:var(--gold);text-decoration:underline;cursor:pointer}
+.container{max-width:1100px;margin:auto;padding:0 12px}
+.topbar{position:sticky;top:0;z-index:30}
+.banner{display:flex;align-items:center;gap:8px;padding:10px;background:radial-gradient(1px 1px at 12% 30%,#fff,transparent 2px),radial-gradient(1px 1px at 47% 70%,#fff,transparent 2px),radial-gradient(1px 1px at 66% 18%,#fff,transparent 2px),radial-gradient(1px 1px at 88% 62%,#fff,transparent 2px),radial-gradient(ellipse at 25% 0,#3b2a5c,transparent 60%),radial-gradient(ellipse at 80% 100%,#17405a,transparent 60%),#0c0c14}
+#menuBtn{background:none;border:0;font-size:24px;color:var(--gold)}
+.logo{color:var(--gold);font-weight:700;font-size:1.3rem;white-space:nowrap;line-height:1.1;margin-right:auto}
+.logo svg{width:.82em;height:.82em;vertical-align:-.04em}
+.logo small{display:block;font-size:.58rem;font-weight:400;color:var(--text-muted)}
+.location-btn{background:#000a;border:1px solid var(--line);border-radius:20px;padding:4px 10px;min-width:0;max-width:46%;text-align:right;font-size:.74rem}
+.location-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.location-coords,.clock-utc{display:none}.clock-local{color:var(--gold)}
+.subnav{display:flex;gap:18px;overflow-x:auto;background:var(--navy);padding:10px 14px;white-space:nowrap}
+.subnav a.active{font-weight:700;color:#f0b443}
+#drawer{display:none;position:absolute;left:0;top:100%;background:var(--navy);border:1px solid var(--line);padding:8px 24px}
+#drawer.open{display:grid}#drawer a{padding:8px 0}
+.crumb{padding:10px 0;color:var(--text-muted);font-size:.82rem}
+.summary-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+@media(min-width:720px){.summary-strip{grid-template-columns:repeat(4,1fr)}}
+body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
+.summary-cell,.radar-card,.inspector-card,.body-card,.detail-box{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.summary-cell{padding:10px;text-align:center}.summary-label,.summary-sub,.metric-label,.body-type,.input-hint,.modal-subtitle,.radar-sub{color:var(--text-muted);font-size:.76rem}
+.summary-label svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}.summary-value{font-size:1.1rem}
+.section-meta{color:var(--text-muted);font-size:.74rem;margin-bottom:8px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cat-head{grid-column:1/-1;font-size:1.05rem;border-bottom:1px solid var(--line);padding:8px 0 4px}
+.body-card{padding:12px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.body-card h2{font-size:1.25rem}
+.sym{display:inline-block;min-width:26px;line-height:22px;margin-left:8px;border:2px solid var(--below-red);border-radius:50%;font-size:.95rem}
+.is-above .sym{border-color:var(--above-green)}
+.vis{background:#000;border:1px solid var(--line);padding:8px}
+.vis canvas{width:150px;height:150px;display:block;margin:auto}
+.planet-canvas-wrap .planet-canvas{width:60px;height:60px;display:block}
+.horizon-pill{align-self:center;display:inline-block;padding:3px 10px;border:1px solid;border-radius:4px;font-size:.7rem;font-weight:700}
+.above,.alt-above,.up{color:var(--above-green)}.below,.alt-below,.down{color:var(--below-red)}
+.dms-grid,.detail-metrics,.inspector-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dms-value{font-size:1rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dms-label,.compass-tag{font-size:.74rem;color:var(--text-muted)}.compass-tag{margin-left:5px;color:var(--gold)}
+.rts-row{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:6px 0}
+.metric-col{display:flex;flex-direction:column}.metric-val{font-size:.82rem}
+.card-links{display:flex;justify-content:center;gap:10px}
+.empty-state{grid-column:1/-1;text-align:center;padding:30px}
+.view-panel{display:none}.view-panel.active{display:block}
+.radar-layout{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.radar-card,.inspector-card{padding:12px;min-width:0}
+.radar-header,.inspector-header,.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.radar-stage{max-width:560px;aspect-ratio:1;margin:auto}#skyDomeCanvas{width:100%;height:100%}
+.radar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem}.legend-swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.inspector-row{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px}
+.inspector-row.selected{color:var(--gold);background:#333}.inspector-row-right{display:flex;gap:10px}.inspector-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.bottom-nav{position:fixed;inset:auto 0 0;z-index:35;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:var(--navy);padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{background:none;border:0;border-top:2px solid transparent;color:var(--gold);min-height:58px;font-size:.56rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav-btn.active{border-color:var(--gold);background:#0004}
+.nav-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#nightBtn{position:fixed;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:70;width:48px;height:48px;border-radius:50%;background:#111;border:1px solid #ff2a2a;box-shadow:0 0 12px #ff2a2a88}
+#nightLayer{display:none;position:fixed;inset:0;background:#f00;mix-blend-mode:multiply;pointer-events:none;z-index:999}
+.night #nightLayer{display:block}
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:#000c;display:none;justify-content:center;align-items:center;padding:12px}
+.modal-backdrop.open{display:flex}
+.modal{width:100%;max-width:520px;max-height:100%;overflow-y:auto;background:#1b1b1b;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#detailModal{padding:0}#detailModal .modal{max-width:760px;height:100%;border-radius:0;padding-bottom:90px}
+#detailModal .planet-canvas-wrap{background:#000;padding:8px}#detailCanvas.planet-canvas{width:130px;height:130px}
+#detailModal .modal-header>div{flex-wrap:wrap}.modal>*{flex-shrink:0}
+.icon-close-btn,.btn-primary,.btn-secondary,.preset-btn,.radar-toggle-btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+.btn-primary{background:var(--gold);color:#111;font-weight:700}
+.text-input{width:100%;background:#000;border:1px solid var(--line);border-radius:6px;padding:10px}
+.field-group{display:flex;flex-direction:column;gap:5px}
+.presets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+.parse-feedback{display:none;font-size:.8rem}.parse-feedback.show{display:block}.ok{color:var(--above-green)}.err,.cdn-error{color:var(--below-red)}.info{color:var(--gold)}
+.cdn-error{display:none;padding:10px}.detail-box{padding:8px}.detail-box .val{display:block}
+.divider-label{text-align:center;color:var(--text-muted)}
+#searchList a{display:block;padding:9px 0;border-bottom:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--gold)}
+</style>
 </head>
-<body>
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand" aria-label="Helios Ephemeris">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.55" />
-          <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#38bdf8" stroke-width="1.2" transform="rotate(-28 12 12)" />
-          <circle cx="12" cy="12" r="3.2" fill="#fbbf24" />
-        </svg>
-        <span class="brand-label">Helios Ephemeris</span>
-      </div>
-
-      <button type="button" class="location-btn" id="openLocationBtn" aria-label="Change observer location">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-        <span class="location-text">
-          <span class="location-name" id="headerLocName">New Delhi</span>
-          <span class="location-coords" id="headerLocCoords">28.6139° N, 77.2090° E</span>
-        </span>
-      </button>
-
-      <button type="button" class="radar-toggle-btn" id="exportBtn" aria-label="Export HTML">⬇<span class="brand-label">Export HTML</span></button>
-
-      <div class="clock-readout" aria-live="off">
-        <span class="clock-local" id="clockLocal">--:--:--</span>
-        <span class="clock-utc" id="clockUtc">--:--:-- UTC</span>
-      </div>
-    </div>
-  </header>
-
-  <main class="container main">
-    <div id="cdnError" class="cdn-error" role="alert">
-      Unable to load the astronomical calculation engine from jsDelivr CDN. Please check your internet connection and reload this page.
-    </div>
-
-    <!-- Top Summary Strip: Sunrise, Solar Noon, Sunset, Moon Illumination -->
+<body data-page="home">
+<header class="topbar">
+<div class="banner"><button type="button" id="menuBtn" aria-label="Menu">☰</button>
+<div class="logo">Heli<svg viewBox="0 0 24 24" fill="none" stroke="#e5a93b" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5" fill="#e5a93b"/><ellipse cx="12" cy="12" rx="12" ry="4" stroke-width="1.4" transform="rotate(-28 12 12)"/></svg>s Live<small>by Helios Space Labs</small></div>
+<button type="button" class="location-btn" id="openLocationBtn" aria-label="Change location"><span class="location-name" id="headerLocName"></span><span class="location-coords" id="headerLocCoords"></span><span class="clock-local" id="clockLocal">--:--:--</span><span class="clock-utc" id="clockUtc"></span></button></div>
+<nav class="subnav"><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a></nav><nav id="drawer"><a data-go="home">Home</a><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="settings">Export / Settings</a></nav>
+</header>
+<main class="container">
+<nav class="crumb" id="crumb"></nav>
+<div id="cdnError" class="cdn-error" role="alert">The astronomy engine did not load. Check your connection and reload.</div>
+<!-- Top Summary Strip: Sunrise, Solar Noon, Sunset, Moon Illumination -->
     <section class="summary-strip" aria-label="Daily Solar and Lunar Summary">
       <div class="summary-cell">
         <div class="summary-label">
@@ -1338,36 +163,8 @@
       <div class="summary-cell"><div class="summary-label">Astronomical dusk</div><div class="summary-value" id="twDusk">—</div><div class="summary-sub" id="twDuskEnd">Sun at −18°, setting</div></div>
       </section>
 
-    <!-- VIEW 1: Live Ephemeris -->
-    <section id="viewEphemeris" class="view-panel active" aria-label="Live Ephemeris">
-      <div class="toolbar">
-        <div class="section-heading">
-          <h1 class="section-title">Live Sky Ephemeris</h1>
-          <p class="section-meta" id="observerMetaLine">
-            28.6139° N, 77.2090° E · Atmospheric refraction enabled · Live 200ms topocentric DMS
-          </p>
-        </div>
-
-        <div class="filter-tabs" role="tablist" aria-label="Object filters">
-          <button type="button" class="filter-tab active" role="tab" aria-selected="true" data-filter="all">
-            All Objects <span class="tab-count" id="countAll">25</span>
-          </button>
-          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="above">
-            Above Horizon <span class="tab-count" id="countAbove">0</span>
-          </button>
-          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="planets">
-            Planets Only <span class="tab-count" id="countPlanets">7</span>
-          </button>
-          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="stars">Bright Stars <span class="tab-count">12</span></button>
-          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="comets">Comets <span class="tab-count">4</span></button>
-        </div>
-      </div>
-
-      <div class="cards-grid" id="cardsGrid"></div>
-    </section>
-
-    <!-- VIEW 2: 360° Sky Dome Radar -->
-    <section id="viewRadar" class="view-panel" aria-label="360 Degree Sky Dome Radar">
+    <section id="viewEphemeris" class="view-panel active"><p class="section-meta" id="observerMetaLine"></p><div class="cards-grid" id="cardsGrid"></div></section>
+<section id="viewRadar" class="view-panel" aria-label="360 Degree Sky Dome Radar">
       <div class="radar-layout">
         <div class="radar-card">
           <div class="radar-header">
@@ -1386,11 +183,11 @@
 
           <div class="radar-legend">
             <span class="legend-item">
-              <span class="legend-swatch" style="background:#4ade80;"></span>
+              <span class="legend-swatch" style="background:#2ecc71;"></span>
               Above Horizon
             </span>
             <span class="legend-item">
-              <span class="legend-swatch" style="background:#f87171;"></span>
+              <span class="legend-swatch" style="background:#e74c3c;"></span>
               Below Horizon (Projected)
             </span>
             <span class="legend-item">
@@ -1452,39 +249,16 @@
       </div>
     </section>
   </main>
-
-  <!-- Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Primary views">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-btn active" id="navEphemerisBtn" data-view="ephemeris" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-        </svg>
-        Live Ephemeris
-      </button>
-
-      <button type="button" class="nav-btn" id="navRadarBtn" data-view="radar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="3" x2="12" y2="21"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"></circle>
-        </svg>
-        Sky Dome Radar
-      </button>
-    </div>
-  </nav>
-
-  <!-- Location Modal (GPS + Manual Decimal/DMS) -->
+<nav class="bottom-nav"><button type="button" class="nav-btn" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9H3z"/></svg>Home</button><button type="button" class="nav-btn" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Search</button><button type="button" class="nav-btn" data-go="planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg>Planets</button><button type="button" class="nav-btn" data-go="comets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><path d="M9 13L20 3M12 16l9-7M7 11l7-7"/></svg>Comets</button><button type="button" class="nav-btn" data-go="starsdeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3zM18 4v4M16 6h4"/></svg>Stars &amp; Deep Sky</button><button type="button" class="nav-btn" data-go="radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7"/></svg>Sky Dome Radar</button><button type="button" class="nav-btn" data-go="tonight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M6 18a6 6 0 0 1 12 0M12 4v4M4 9l3 3M20 9l-3 3"/></svg>Tonight’s Sky</button><button type="button" class="nav-btn" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>Export / Settings</button></nav>
+<button type="button" id="nightBtn" aria-label="Toggle red night-vision mode" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="#ff2a2a"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/></svg></button>
+<div id="nightLayer"></div>
+<div class="modal-backdrop" id="searchModal" role="dialog" aria-label="Search objects"><div class="modal"><div class="modal-header"><input class="text-input" id="searchInput" placeholder="Search: Mars, Vega, M31…" autocomplete="off"><button type="button" class="icon-close-btn" id="searchClose" aria-label="Close search">✕</button></div><div id="searchList"></div></div></div>
+<!-- Location Modal (GPS + Manual Decimal/DMS) -->
   <div class="modal-backdrop" id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="locModalTitle">Observer Location</h2>
+          <h2 class="modal-title" id="locModalTitle">Export / Settings</h2>
           <p class="modal-subtitle">Use device GPS or enter Decimal / DMS coordinates</p>
         </div>
         <button type="button" class="icon-close-btn" id="closeLocationModalBtn" aria-label="Close location dialog">
@@ -1554,6 +328,7 @@
         </div>
       </div>
 
+      <button type="button" class="btn-secondary" id="exportBtn">⬇ Export HTML</button>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelLocationBtn">Cancel</button>
         <button type="button" class="btn-primary" id="applyLocationBtn">Apply Location</button>
@@ -1583,6 +358,7 @@
         </button>
       </div>
 
+      <nav class="crumb" id="detailCrumb"></nav>
       <div class="dms-grid">
         <div class="dms-cell">
           <div class="dms-label"><span>Altitude (Live)</span></div>
@@ -1684,6 +460,22 @@
        ["Ceres","Dwarf planet",2.5451594,0.0796923,10.588028,80.24896,73.294215,2461599.8415]]
       .forEach(([name,type,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type, color:"#a5f3fc", radius:4.5, orbit:{q,e,i,node,peri,tp} }));
 
+      /* Pluto, deep sky (J2000 RA h, Dec deg, mag, ly), asteroids (H = absolute magnitude) */
+      BODIES.push({ key:"Pluto", name:"Pluto", type:"Dwarf planet", isPlanet:true, color:"#cbb59a", radius:4.5 });
+      [["M31","Andromeda Galaxy","Galaxy",0.712314,41.26875,3.4,2500000],["M42","Orion Nebula","Nebula",5.588139,-5.391111,4,1344],["M45","Pleiades","Cluster",3.79,24.117,1.6,444],["M44","Beehive","Cluster",8.67,19.667,3.7,610],["M13","Hercules Cluster","Cluster",16.694898,36.461319,5.8,22200],["M8","Lagoon Nebula","Nebula",18.060278,-24.386667,6,4100],["M57","Ring Nebula","Nebula",18.893082,33.029134,8.8,2300],["M51","Whirlpool Galaxy","Galaxy",13.497972,47.195258,8.4,23000000],["LMC","Large Magellanic Cloud","Galaxy",5.392917,-69.756111,0.9,163000],["NGC 5139","Omega Centauri","Cluster",13.446128,-47.479,3.9,17000]]
+      .forEach(([key,n,type,ra,dec,mag,ly]) => BODIES.push({ key, name:`${key} ${n}`, type, color:"#c4b5fd", radius:4.5, star:{ra,dec,mag,ly,pmRa:0,pmDec:0} }));
+      [["Vesta",3.25,2.14836191,0.09020374,7.14392555,103.70129,151.46865,2460901.5874],["Pallas",4.11,2.13062147,0.2307001,34.93279322,172.88662,310.96992,2461695.0312],["Juno",5.19,1.98801755,0.25569998,12.98659237,169.81160,247.89507,2461631.2972]]
+      .forEach(([name,H,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type:"Asteroid", color:"#d6d3d1", radius:4.5, orbit:{H,q,e,i,node,peri,tp} }));
+      const CATS = { sun:"Sun & Moon", planets:"Planets", stars:"Bright Stars", deep:"Deep Sky Objects", comets:"Comets", asteroids:"Asteroids" };
+      const PAGES = Object.assign({ home:"Major Bodies", tonight:"Tonight", now:"Now", radar:"Sky Radar", starsdeep:"Stars & Deep Sky" }, CATS);
+      const SYM = { Sun:"☉",Moon:"☽",Mercury:"☿",Venus:"♀",Mars:"♂",Jupiter:"♃",Saturn:"♄",Uranus:"♅",Neptune:"♆",Pluto:"♇",Ceres:"⚳",Pallas:"⚴",Juno:"⚵",Vesta:"⚶", stars:"★", deep:"✦", comets:"☄", asteroids:"•" };
+      BODIES.forEach(b => {
+        if (b.key === "Ceres") { b.type = "Dwarf planet"; b.orbit.H = 3.35; }
+        if (b.key === "Halley") b.name = "1P/Halley";
+        if (b.key === "Encke") b.name = "2P/Encke";
+        b.cat = b.key === "Sun" || b.key === "Moon" ? "sun" : b.isPlanet ? "planets" : b.orbit ? (b.orbit.H ? "asteroids" : "comets") : ["Galaxy","Nebula","Cluster"].includes(b.type) ? "deep" : "stars";
+      });
+
       function cometHelio(o, jd) {
         const D = Math.PI/180, e = o.e, a = o.q/Math.abs(1-e), M = 0.01720209895*(jd-o.tp)/Math.pow(a,1.5);
         let x, y;
@@ -1781,10 +573,10 @@
         const sun = state.staticData.Sun.curve;
         for (let k=1;k<sun.length;k++) {
           const a = sun[k][1];
-          g.fillStyle = a > 0 ? "#1c3254" : a > -6 ? "#172540" : a > -18 ? "#101a30" : "#070b14";
+          g.fillStyle = a > 0 ? "#1c3254" : a > -6 ? "#172540" : a > -18 ? "#101a30" : "#141414";
           g.fillRect(X(sun[k-1][0]), 6, X(sun[k][0])-X(sun[k-1][0])+1, h-26);
         }
-        g.font = "10px 'IBM Plex Mono', monospace"; g.fillStyle = "#9fb0cc"; g.lineWidth = 1;
+        g.font = "10px 'Roboto', monospace"; g.fillStyle = "#9fb0cc"; g.lineWidth = 1;
         [90,45,0,-45,-90].forEach(a => {
           g.fillText(a+"°", 2, Y(a)+3);
           g.strokeStyle = a ? "#1d2a44" : "#9fb0cc";
@@ -1792,14 +584,14 @@
         });
         g.textAlign = "center";
         [0,6,12,18,24].forEach(hr => g.fillText(String(hr).padStart(2,"0"), X(+new Date(st.dayStart.getFullYear(), st.dayStart.getMonth(), st.dayStart.getDate(), hr)), h-5));
-        g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+        g.strokeStyle = "#e5a93b"; g.lineWidth = 2; g.beginPath();
         pts.forEach((p,k) => k ? g.lineTo(X(p[0]),Y(p[1])) : g.moveTo(X(p[0]),Y(p[1])));
         g.stroke();
         const dot = (t,a,col) => { g.fillStyle = col; g.beginPath(); g.arc(X(t),Y(a),4,0,7); g.fill(); };
         dot(+st.peak.time, st.peak.alt, "#fbbf24");
         const now = Date.now(), live = state.liveData[state.detailBody];
         g.strokeStyle = "#e8eef9"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(now),6); g.lineTo(X(now),h-20); g.stroke();
-        dot(now, live.altitude, live.isAbove ? "#4ade80" : "#f87171");
+        dot(now, live.altitude, live.isAbove ? "#2ecc71" : "#e74c3c");
       }
 
       const state = {
@@ -1961,7 +753,7 @@
       }
 
       function formatDistance(bodyKey, geoAU) {
-        if (geoAU > 1e4) return `${(geoAU / 63241.077).toFixed(1)} ly`;
+        if (geoAU > 1e4) return `${(geoAU / 63241.077).toLocaleString(undefined,{maximumFractionDigits:1})} ly`;
         if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         if (bodyKey === "Moon") {
           const km = Math.round(geoAU * AU_TO_KM);
@@ -1971,7 +763,7 @@
       }
 
       function formatDistanceLong(bodyKey, geoAU) {
-        if (geoAU > 1e4) return `${(geoAU / 63241.077).toFixed(1)} ly`;
+        if (geoAU > 1e4) return `${(geoAU / 63241.077).toLocaleString(undefined,{maximumFractionDigits:1})} ly`;
         if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         const km = geoAU * AU_TO_KM;
         if (bodyKey === "Moon") {
@@ -2108,7 +900,7 @@
       function renderBodyCanvas(canvas, bodyKey, opts) {
         if (!canvas) return;
         const size = 60;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2) * 2.5;
         if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
           canvas.width = Math.round(size * dpr);
           canvas.height = Math.round(size * dpr);
@@ -2125,7 +917,7 @@
         const ringTiltDeg = (opts && typeof opts.ringTiltDeg === "number") ? opts.ringTiltDeg : 18;
 
         // Subtle starfield backdrop inside circle
-        ctx.fillStyle = "#04070e";
+        ctx.fillStyle = "#000";
         ctx.fillRect(0, 0, size, size);
 
         if (bodyKey === "Sun") {
@@ -2633,15 +1425,25 @@
           ctx.fill();
           ctx.restore();
         } else {
-          if (bodyKey !== "Ceres" && BODIES.some(b => b.key === bodyKey && b.orbit)) {
-            const tail = ctx.createLinearGradient(20,40,52,8);
-            tail.addColorStop(0,"rgba(165,243,252,0.8)"); tail.addColorStop(1,"rgba(165,243,252,0)");
-            ctx.fillStyle = tail; ctx.beginPath(); ctx.moveTo(17,37); ctx.lineTo(52,5); ctx.lineTo(56,18); ctx.lineTo(24,45); ctx.fill();
+          const m = BODIES.find(b => b.key === bodyKey), rnd = seededRand(bodyKey.length * 97 + bodyKey.charCodeAt(bodyKey.length-1));
+          const blob = (x,y,r,a,b) => { const g = ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,a); g.addColorStop(1,b); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); };
+          if (m.cat === "stars") { blob(30,30,22,"#bfdbfe","rgba(96,165,250,0)"); blob(30,30,8,"#fff","#bfdbfe"); }
+          else if (m.cat === "comets") {
+            const t = ctx.createLinearGradient(20,40,54,6); t.addColorStop(0,"#a5f3fccc"); t.addColorStop(1,"#a5f3fc00");
+            ctx.fillStyle = t; ctx.beginPath(); ctx.moveTo(16,36); ctx.lineTo(50,3); ctx.lineTo(58,18); ctx.lineTo(25,45); ctx.fill();
+            blob(20,40,10,"#fff","#67e8f900");
+          } else if (m.cat === "deep") {
+            if (m.type === "Galaxy") { ctx.translate(30,30); ctx.rotate(-0.6); ctx.scale(1,0.45); blob(0,0,27,"#fff3d6","#8b9cf000"); ctx.translate(-30,-30); }
+            else if (m.type === "Nebula") { blob(24,28,20,"#f472b6aa","#f472b600"); blob(37,33,18,"#60a5faaa","#60a5fa00"); }
+            for (let i=0;i<45;i++) blob(30+(rnd()-0.5)*(rnd()*48), 30+(rnd()-0.5)*(rnd()*48), 0.6+rnd(), "#fff", "#bfdbfe00");
+          } else {
+            ctx.beginPath();
+            for (let i=0;i<14;i++) { const a = i/14*6.283, r = m.cat === "asteroids" ? 13+rnd()*7 : 17; ctx.lineTo(30+Math.cos(a)*r, 30+Math.sin(a)*r); }
+            if (bodyKey === "Pluto" || bodyKey === "Ceres") { ctx.beginPath(); ctx.arc(30,30,17,0,7); }
+            ctx.clip();
+            blob(24,23,30, bodyKey === "Pluto" ? "#ead7bd" : "#d6d3d1", "#2a2623");
+            for (let i=0;i<14;i++) blob(14+rnd()*32, 14+rnd()*32, 1+rnd()*3, "#0006", "#0000");
           }
-          const r = bodyKey === "Ceres" ? 14 : 9, glow = ctx.createRadialGradient(20,40,1,20,40,r);
-          if (bodyKey === "Ceres") { ctx.translate(10,-10); glow.addColorStop(0,"#d4d4d8"); glow.addColorStop(1,"#52525b"); }
-          else { if (!BODIES.some(b => b.key === bodyKey && b.orbit)) ctx.translate(10,-10); glow.addColorStop(0,"#fff"); glow.addColorStop(0.45,"#bfdbfe"); glow.addColorStop(1,"rgba(191,219,254,0)"); }
-          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(20,40,r,0,7); ctx.fill();
         }
 
         ctx.restore();
@@ -2656,12 +1458,15 @@
 
       function computeStaticDayData(now) {
         const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}`;
+        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${now.getHours() < 6}`;
         if (state.staticCacheKey === cacheKey) return;
 
         state.staticCacheKey = cacheKey;
         const obs = state.observer;
         const nextStatic = {};
+        const eve = new Date(+dayStart + (now.getHours() < 6 ? -43200000 : 43200000));
+        const sunAt = (dir, from) => extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6));
+        const dusk = sunAt(-1, eve), dawn = dusk && sunAt(1, dusk);
 
         BODIES.forEach((b) => {
           if (b.star) equatorOf(b, now);
@@ -2723,10 +1528,17 @@
             riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
             const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
             transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
-            if (b.key === "Ceres") { const q = equatorOf(b, now); mag = 3.35 + 5*Math.log10(q.helio*q.dist); }
+            if (b.orbit.H) { const q = equatorOf(b, now); mag = b.orbit.H + 5*Math.log10(q.helio*q.dist); }
           }
 
+          let mtrend = 0, tonight = -90;
+          const next = new Date(+now + 86400000);
+          if (b.orbit && b.orbit.H) { const q = equatorOf(b, next); mtrend = b.orbit.H + 5*Math.log10(q.helio*q.dist) - mag; }
+          else if (!b.star && !b.orbit) { try { mtrend = Astronomy.Illumination(bodyId, next).mag - mag; } catch (_e) {} }
+          if (dusk && dawn) for (let t = +dusk; t <= +dawn; t += 1800000) tonight = Math.max(tonight, altAt(b, t));
+
           nextStatic[b.key] = {
+            mtrend, tonight,
             curve, peak,
             dayStart,
             riseDate,
@@ -2858,97 +1670,33 @@
 
       function buildCardsDOM() {
         const grid = document.getElementById("cardsGrid");
-        grid.innerHTML = "";
-        state.cardRefs = {};
-
-        BODIES.forEach((b) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "body-card";
-          btn.dataset.body = b.key;
-
-          btn.innerHTML = `
-            <div class="card-header">
-              <div class="planet-canvas-wrap">
-                <canvas class="planet-canvas" width="60" height="60"></canvas>
-              </div>
-              <div class="card-title-group">
-                <div class="card-name-row">
-                  <span class="body-name">${b.name}</span>
-                  <span class="body-type">${b.type}</span>
-                </div>
-                <span class="horizon-pill below">● BELOW THE HORIZON</span>
-              </div>
-            </div>
-
-            <div class="dms-grid">
-              <div class="dms-cell">
-                <div class="dms-label"><span>Altitude</span></div>
-                <div class="dms-value alt-below" data-role="alt">--° --' --.-"</div>
-              </div>
-              <div class="dms-cell">
-                <div class="dms-label"><span>Azimuth</span><span class="compass-tag" data-role="compass">--</span></div>
-                <div class="dms-value az-value" data-role="az">---° --' --.-"</div>
-              </div>
-            </div>
-
-            <div class="rts-row">
-              <div class="metric-col">
-                <span class="metric-label">Rise</span>
-                <span class="metric-val" data-role="rise">—</span>
-              </div>
-              <div class="metric-col">
-                <span class="metric-label">Transit</span>
-                <span class="metric-val" data-role="transit">—</span>
-              </div>
-              <div class="metric-col">
-                <span class="metric-label">Set</span>
-                <span class="metric-val" data-role="set">—</span>
-              </div>
-            </div>
-
-            <div class="physical-row"><div class="physical-pair"><span class="label">Today's max altitude</span><span class="val" data-role="peak">—</span></div></div>
-
-            <div class="physical-row">
-              <div class="physical-pair">
-                <span class="label">Mag</span>
-                <span class="val" data-role="mag">—</span>
-              </div>
-              <div class="physical-pair">
-                <span class="label">Dist</span>
-                <span class="val" data-role="dist">—</span>
-              </div>
-            </div>
-          `;
-
-          btn.addEventListener("click", () => openDetailModal(b.key));
-          grid.appendChild(btn);
-
-          state.cardRefs[b.key] = {
-            el: btn,
-            canvas: btn.querySelector("canvas"),
-            pill: btn.querySelector(".horizon-pill"),
-            alt: btn.querySelector('[data-role="alt"]'),
-            az: btn.querySelector('[data-role="az"]'),
-            compass: btn.querySelector('[data-role="compass"]'),
-            rise: btn.querySelector('[data-role="rise"]'),
-            transit: btn.querySelector('[data-role="transit"]'),
-            set: btn.querySelector('[data-role="set"]'),
-            mag: btn.querySelector('[data-role="mag"]'),
-            dist: btn.querySelector('[data-role="dist"]'),
-            peak: btn.querySelector('[data-role="peak"]')
-          };
+        state.cardRefs = {}; state.heads = {};
+        Object.entries(CATS).forEach(([cat,label]) => {
+          const h = document.createElement("h3"); h.className = "cat-head"; h.textContent = label;
+          grid.appendChild(h); state.heads[cat] = h;
+          BODIES.filter(b => b.cat === cat).forEach(b => {
+            const el = document.createElement("article");
+            el.className = "body-card"; el.dataset.body = b.key;
+            const r = k => `<span class="metric-val" data-role="${k}">—</span>`;
+            el.innerHTML = `<h2><a data-act="details">${b.name}</a><span class="sym">${SYM[b.key] || SYM[cat]}\uFE0E</span></h2>
+              <div class="body-type">${b.type}</div>
+              <div class="vis"><canvas></canvas><div class="metric-label" data-role="info"></div></div>
+              <div>Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
+              <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
+              <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
+              <span class="horizon-pill"></span>
+              <div class="rts-row">${["Rise","Transit","Set"].map(n => `<div class="metric-col"><span class="metric-label">${n}</span>${r(n.toLowerCase())}</div>`).join("")}</div>
+              <div><span class="metric-label">Today’s max altitude</span> ${r("peak")}</div>
+              <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
+            grid.appendChild(el);
+            const ref = { el, canvas: el.querySelector("canvas"), pill: el.querySelector(".horizon-pill") };
+            el.querySelectorAll("[data-role]").forEach(n => ref[n.dataset.role] = n);
+            state.cardRefs[b.key] = ref;
+          });
         });
-
-        // Empty filter state placeholder
         const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.id = "cardsEmptyState";
-        empty.style.display = "none";
-        empty.innerHTML = `
-          <h3>No celestial objects match this filter</h3>
-          <p>Switch to All Objects or check the Sky Dome Radar to inspect below-horizon positions.</p>
-        `;
+        empty.className = "empty-state"; empty.id = "cardsEmptyState";
+        empty.textContent = "Nothing matches right now. Choose Home to see every object.";
         grid.appendChild(empty);
       }
 
@@ -2957,7 +1705,7 @@
         list.innerHTML = "";
         state.radarRowRefs = {};
 
-        BODIES.slice(0, 9).forEach((b) => {
+        BODIES.filter(b => !b.star && !b.orbit).forEach((b) => {
           const row = document.createElement("button");
           row.type = "button";
           row.className = "inspector-row" + (state.selectedBody === b.key ? " selected" : "");
@@ -3005,53 +1753,34 @@
       }
 
       function updateCardsUI() {
-        let visibleCount = 0;
-
-        BODIES.forEach((b) => {
-          const ref = state.cardRefs[b.key];
-          const live = state.liveData[b.key];
-          const st = state.staticData[b.key] || {};
-          if (!ref || !live) return;
-
-          // Filter check
-          let show = true;
-          if (state.filter === "above") show = live.isAbove;
-          else if (state.filter === "planets") show = b.isPlanet;
-          else if (state.filter === "stars") show = !!b.star;
-          else if (state.filter === "comets") show = !!b.orbit;
-
-          ref.el.style.display = show ? "flex" : "none";
-          if (show) visibleCount++;
-
-          // Status coding (#4ade80 green / #f87171 red)
-          if (live.isAbove) {
-            ref.el.classList.add("is-above");
-            ref.pill.className = "horizon-pill above";
-            ref.pill.textContent = "● ABOVE THE HORIZON";
-            ref.alt.className = "dms-value alt-above";
-          } else {
-            ref.el.classList.remove("is-above");
-            ref.pill.className = "horizon-pill below";
-            ref.pill.textContent = "● BELOW THE HORIZON";
-            ref.alt.className = "dms-value alt-below";
-          }
-
+        const page = state.page, seen = {};
+        BODIES.forEach(b => {
+          const ref = state.cardRefs[b.key], live = state.liveData[b.key], st = state.staticData[b.key];
+          if (!ref || !live || !st) return;
+          const show = page === "home" || page === b.cat || (page === "now" && live.isAbove) ||
+            (page === "tonight" && st.tonight > 10) || (page === "starsdeep" && (b.cat === "stars" || b.cat === "deep"));
+          ref.el.style.display = show ? "" : "none";
+          if (!show) return;
+          seen[b.cat] = true;
+          const time = d => d ? formatTime12h(d, st.dayStart) : "—";
+          const arrow = (el, up, title) => { el.textContent = up ? "▲" : "▼"; el.className = up ? "up" : "down"; el.title = title; };
+          ref.el.classList.toggle("is-above", live.isAbove);
+          ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
+          ref.pill.textContent = live.isAbove ? "ABOVE THE HORIZON" : "BELOW THE HORIZON";
+          ref.alt.className = "dms-value " + (live.isAbove ? "alt-above" : "alt-below");
           ref.alt.textContent = formatSignedDMS(live.altitude);
           ref.az.textContent = formatAzimuthDMS(live.azimuth);
           ref.compass.textContent = getCompassDir(live.azimuth);
-
-          ref.rise.textContent = st.riseDate ? formatTime12h(st.riseDate, st.dayStart) : "—";
-          ref.transit.textContent = st.transitDate ? formatTime12h(st.transitDate, st.dayStart) : "—";
-          ref.set.textContent = st.setDate ? formatTime12h(st.setDate, st.dayStart) : "—";
+          arrow(ref.atrend, live.azimuth < 180, live.azimuth < 180 ? "Rising" : "Setting");
           ref.mag.textContent = formatMagnitude(st.mag);
-          ref.dist.textContent = formatDistance(b.key, live.geoDist);
-          ref.peak.textContent = st.peak ? `${st.peak.alt >= 0 ? "+" : ""}${st.peak.alt.toFixed(1)}° at ${formatTime12h(st.peak.time, st.dayStart)}` : "—";
+          if (Math.abs(st.mtrend) > 0.001) arrow(ref.mtrend, st.mtrend < 0, st.mtrend < 0 ? "Brightening" : "Fading");
+          ref.rise.textContent = time(st.riseDate); ref.transit.textContent = time(st.transitDate); ref.set.textContent = time(st.setDate);
+          ref.peak.textContent = `${st.peak.alt.toFixed(1)}° at ${time(st.peak.time)}`;
+          const lit = (b.isPlanet || b.key === "Moon") && typeof live.phaseFraction === "number" ? `, ${(live.phaseFraction*100).toFixed(0)}% lit` : "";
+          ref.info.textContent = `Distance ${formatDistance(b.key, live.geoDist)}${lit}`;
         });
-
-        const emptyEl = document.getElementById("cardsEmptyState");
-        if (emptyEl) {
-          emptyEl.style.display = visibleCount === 0 ? "block" : "none";
-        }
+        Object.keys(CATS).forEach(c => state.heads[c].style.display = seen[c] ? "" : "none");
+        document.getElementById("cardsEmptyState").style.display = Object.keys(seen).length ? "none" : "";
       }
 
       function updateInspectorPanel() {
@@ -3176,9 +1905,9 @@
 
         // Deep sky dome disk background
         const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
-        bgGrad.addColorStop(0, "#101b33");
-        bgGrad.addColorStop(0.65, "#0a1224");
-        bgGrad.addColorStop(1, "#070b14");
+        bgGrad.addColorStop(0, "#2c2c2c");
+        bgGrad.addColorStop(0.65, "#1b1b1b");
+        bgGrad.addColorStop(1, "#141414");
         ctx.fillStyle = bgGrad;
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -3187,7 +1916,7 @@
         // Concentric Altitude Circles (0°, 30°, 60°)
         [0, 30, 60].forEach((alt) => {
           const rRing = R * (1 - alt / 90);
-          ctx.strokeStyle = alt === 0 ? "rgba(56, 189, 248, 0.45)" : "rgba(111, 130, 163, 0.24)";
+          ctx.strokeStyle = alt === 0 ? "rgba(229, 169, 59, 0.45)" : "rgba(111, 130, 163, 0.24)";
           ctx.lineWidth = alt === 0 ? 1.5 : 1;
           ctx.beginPath();
           ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
@@ -3195,7 +1924,7 @@
 
           if (alt > 0) {
             ctx.fillStyle = "rgba(159, 176, 204, 0.55)";
-            ctx.font = `500 10px "IBM Plex Mono", monospace`;
+            ctx.font = `500 10px "Roboto", monospace`;
             ctx.textAlign = "left";
             ctx.textBaseline = "bottom";
             ctx.fillText(`${alt}°`, cx + 4, cy - rRing + 13);
@@ -3242,15 +1971,15 @@
         cardinals.forEach((c) => {
           const a = (-c.az - 90) * Math.PI / 180;
           const dist = R + (c.small ? 17 : 18);
-          ctx.fillStyle = c.accent ? "#38bdf8" : (c.small ? "rgba(159, 176, 204, 0.55)" : "#e8eef9");
-          ctx.font = c.small ? `500 10px "IBM Plex Mono", monospace` : `700 13px "IBM Plex Sans", sans-serif`;
+          ctx.fillStyle = c.accent ? "#e5a93b" : (c.small ? "rgba(159, 176, 204, 0.55)" : "#e8eef9");
+          ctx.font = c.small ? `500 10px "Roboto", monospace` : `700 13px "Roboto", sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(c.label, cx + Math.cos(a) * dist, cy + Math.sin(a) * dist);
         });
 
         // Subtle zenith crosshair
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.strokeStyle = "rgba(229, 169, 59, 0.35)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(cx - 6, cy);
@@ -3324,7 +2053,7 @@
 
           // Selection ring
           if (isSelected) {
-            ctx.strokeStyle = "#38bdf8";
+            ctx.strokeStyle = "#e5a93b";
             ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.arc(px, py, b.radius + 6, 0, Math.PI * 2);
@@ -3333,7 +2062,7 @@
 
           // Outer glow halo
           const glow = ctx.createRadialGradient(px, py, 1, px, py, b.radius + 7);
-          glow.addColorStop(0, live.isAbove ? "rgba(74, 222, 128, 0.35)" : "rgba(248, 113, 113, 0.25)");
+          glow.addColorStop(0, live.isAbove ? "rgba(46, 204, 113, 0.35)" : "rgba(231, 76, 60, 0.25)");
           glow.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
@@ -3345,7 +2074,7 @@
             ctx.save();
             ctx.translate(px, py);
             ctx.rotate(-0.35);
-            ctx.strokeStyle = live.isAbove ? "#e6cb8e" : "rgba(248, 113, 113, 0.7)";
+            ctx.strokeStyle = live.isAbove ? "#e6cb8e" : "rgba(231, 76, 60, 0.7)";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.ellipse(0, 0, b.radius + 4.5, 2.5, 0, 0, Math.PI * 2);
@@ -3354,12 +2083,12 @@
           }
 
           // Body disk
-          ctx.fillStyle = live.isAbove ? b.color : "rgba(248, 113, 113, 0.85)";
+          ctx.fillStyle = live.isAbove ? b.color : "rgba(231, 76, 60, 0.85)";
           ctx.beginPath();
           ctx.arc(px, py, b.radius, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = live.isAbove ? "#4ade80" : "#f87171";
+          ctx.strokeStyle = live.isAbove ? "#2ecc71" : "#e74c3c";
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.arc(px, py, b.radius + 1.5, 0, Math.PI * 2);
@@ -3368,7 +2097,7 @@
           // Smart label placement away from edge
           const labelOffsetX = px > cx + R * 0.55 ? -10 : 10;
           const align = labelOffsetX < 0 ? "right" : "left";
-          ctx.font = `600 11px "IBM Plex Sans", sans-serif`;
+          ctx.font = `600 11px "Roboto", sans-serif`;
           ctx.textAlign = align;
           ctx.textBaseline = "middle";
           ctx.fillStyle = "rgba(7, 11, 20, 0.82)";
@@ -3380,7 +2109,7 @@
         // Subtle message if nothing above horizon and below is hidden
         if (aboveShown === 0 && !state.showBelowRadar) {
           ctx.fillStyle = "rgba(159, 176, 204, 0.8)";
-          ctx.font = `500 12px "IBM Plex Sans", sans-serif`;
+          ctx.font = `500 12px "Roboto", sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("No tracked bodies above horizon right now", cx, cy);
@@ -3470,6 +2199,8 @@
 
       function openDetailModal(bodyKey) {
         state.detailBody = bodyKey;
+        const m = BODIES.find(b => b.key === bodyKey);
+        document.getElementById("detailCrumb").innerHTML = `<a data-go="home">Home</a> » ${m.cat === "sun" ? "" : `<a data-go="${m.cat}">${CATS[m.cat]}</a> » `}${m.name}`;
         renderBodyCanvas(document.getElementById("detailCanvas"), bodyKey, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
           phaseFrac: state.liveData.Moon ? state.liveData.Moon.phaseFraction : 1,
@@ -3484,23 +2215,56 @@
         document.getElementById("detailModal").classList.remove("open");
       }
 
-      function switchView(view) {
-        state.view = view;
-        document.getElementById("viewEphemeris").classList.toggle("active", view === "ephemeris");
-        document.getElementById("viewRadar").classList.toggle("active", view === "radar");
+      function go(page) {
+        closeDetailModal();
+        state.page = document.body.dataset.page = page;
+        state.view = page === "radar" ? "radar" : "ephemeris";
+        document.getElementById("viewEphemeris").classList.toggle("active", page !== "radar");
+        document.getElementById("viewRadar").classList.toggle("active", page === "radar");
+        document.querySelectorAll("[data-go]").forEach(n => n.classList.toggle("active", n.dataset.go === page));
+        document.getElementById("crumb").innerHTML = `<a data-go="home">Home</a> » ${PAGES[page]}`;
+        if (page === "radar") { updateInspectorPanel(); requestAnimationFrame(drawSkyDome); }
+        else updateCardsUI();
+        window.scrollTo(0, 0);
+      }
+      function switchView(view) { go(view); }
 
-        const eBtn = document.getElementById("navEphemerisBtn");
-        const rBtn = document.getElementById("navRadarBtn");
-        eBtn.classList.toggle("active", view === "ephemeris");
-        rBtn.classList.toggle("active", view === "radar");
-        eBtn.setAttribute("aria-current", view === "ephemeris" ? "page" : "false");
-        rBtn.setAttribute("aria-current", view === "radar" ? "page" : "false");
+      function search() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        document.getElementById("searchList").innerHTML = BODIES.filter(b => `${b.name} ${b.type}`.toLowerCase().includes(q))
+          .map(b => `<a data-body="${b.key}" data-act="details">${b.name} (${b.type})</a>`).join("") || "No object by that name.";
+      }
 
-        if (view === "radar") {
-          updateInspectorPanel();
-          requestAnimationFrame(() => drawSkyDome());
-        }
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      function bindShell() {
+        const $ = id => document.getElementById(id);
+        const night = on => { document.documentElement.classList.toggle("night", on); $("nightBtn").setAttribute("aria-pressed", on); };
+        try { night(localStorage.getItem("helios_night") === "1"); } catch (_e) {}
+        $("nightBtn").onclick = () => {
+          const on = !document.documentElement.classList.contains("night"); night(on);
+          try { localStorage.setItem("helios_night", on ? "1" : "0"); } catch (_e) {}
+        };
+        $("menuBtn").onclick = () => $("drawer").classList.toggle("open");
+        $("searchInput").oninput = search;
+        $("searchClose").onclick = () => $("searchModal").classList.remove("open");
+        document.addEventListener("keydown", e => { if (e.key === "Escape") { $("searchModal").classList.remove("open"); $("drawer").classList.remove("open"); } });
+        document.addEventListener("click", e => {
+          const t = e.target.closest("[data-go],[data-act]");
+          if (!t) return;
+          $("drawer").classList.remove("open"); $("searchModal").classList.remove("open");
+          const goto = t.dataset.go, act = t.dataset.act;
+          if (goto === "settings") return openLocationModal();
+          if (goto === "search") { $("searchModal").classList.add("open"); search(); return $("searchInput").focus(); }
+          if (goto) return go(goto);
+          const key = t.closest("[data-body]").dataset.body;
+          if (act === "map") {
+            state.selectedBody = key;
+            if (state.liveData[key] && !state.liveData[key].isAbove && !state.showBelowRadar) $("toggleBelowBtn").click();
+            return go("radar");
+          }
+          openDetailModal(key);
+          if (act === "chart") $("altGraph").scrollIntoView({ block: "center" });
+          else $("detailModal").querySelector(".modal").scrollTop = 0;
+        });
       }
 
       function requestGpsSilently() {
@@ -3545,10 +2309,7 @@
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         });
-
         // Bottom nav switching
-        document.getElementById("navEphemerisBtn").addEventListener("click", () => switchView("ephemeris"));
-        document.getElementById("navRadarBtn").addEventListener("click", () => switchView("radar"));
 
         // Radar below-horizon toggle
         const toggleBelowBtn = document.getElementById("toggleBelowBtn");
@@ -3726,6 +2487,8 @@
         buildRadarListDOM();
         renderHeaderLocation();
         bindEvents();
+        bindShell();
+        go("home");
 
         if (typeof window.Astronomy === "undefined") {
           document.getElementById("cdnError").style.display = "block";
