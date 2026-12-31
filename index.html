@@ -1509,15 +1509,18 @@ body[data-page="tonight"] .watchlist-section{display:block}
         Jupiter: [0.92, 0.82, 0.68],
         Saturn:  [0.94, 0.86, 0.64],
         Uranus:  [0.56, 0.86, 0.94],
-        Neptune: [0.36, 0.58, 0.98]
+        Neptune: [0.36, 0.58, 0.98],
+        Pluto:   [0.64, 0.80, 0.98]
       };
       const ATMO_STRENGTH = {
         Moon: 0.0, Mercury: 0.0, Venus: 0.24, Mars: 0.14,
-        Jupiter: 0.10, Saturn: 0.10, Uranus: 0.18, Neptune: 0.22
+        Jupiter: 0.10, Saturn: 0.10, Uranus: 0.18, Neptune: 0.22,
+        Pluto: 0.16
       };
       const LIMB_POWER = {
         Moon: 0.28, Mercury: 0.24, Venus: 0.42, Mars: 0.26,
-        Jupiter: 0.46, Saturn: 0.44, Uranus: 0.40, Neptune: 0.42
+        Jupiter: 0.46, Saturn: 0.44, Uranus: 0.40, Neptune: 0.42,
+        Pluto: 0.34
       };
       const RING_INNER = 1.24, RING_OUTER = 2.27;
 
@@ -2000,12 +2003,244 @@ body[data-page="tonight"] .watchlist-section{display:block}
             );
           });
 
+          // Build high-res procedural equirectangular texture for Pluto (chunked so UI stays silky smooth)
+          setTimeout(() => {
+            if (!GL3D.ready || GL3D.tex.Pluto) return;
+            try {
+              createPlutoEquirectTexture(THREE, maxAniso, (pTex) => {
+                if (!GL3D.ready) return;
+                GL3D.tex.Pluto = pTex;
+                Object.keys(ART).forEach(k => { if (k.startsWith("Pluto|")) delete ART[k]; });
+                repaintVisibleBodyCanvases("Pluto");
+              });
+            } catch (_e) {
+              GL3D.texFailed.Pluto = true;
+            }
+          }, 0);
+
           // Initial upgrade pass for already-mounted canvases
           document.querySelectorAll("canvas[data-k]").forEach(cv => renderBodyCanvas(cv, cv.dataset.k));
         } catch (_err) {
           GL3D.failed = true;
           GL3D.ready = false;
         }
+      }
+
+      /* ---------- Procedural High-Res Equirectangular Texture for Pluto ---------- */
+      function createPlutoEquirectTexture(THREE, maxAniso, onReady) {
+        const W = 1024, H = 512, CHUNK = 64;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const ctx = cv.getContext("2d");
+        const img = ctx.createImageData(W, H);
+        const data = img.data;
+
+        const sstep = (e0, e1, x) => {
+          const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
+        };
+        const fbm3 = (x, y, z, f) =>
+          vn(x * f, y * f, z * f) * 0.56 +
+          vn(x * f * 2.09 + 3.1, y * f * 2.09 + 1.7, z * f * 2.09 - 2.3) * 0.30 +
+          vn(x * f * 4.21 - 5.4, y * f * 4.21 + 4.2, z * f * 4.21 + 1.1) * 0.14;
+
+        // Soft organic craters distributed over the older highlands (seeded for reproducibility)
+        const rand = seededRand(90210);
+        const craters = [];
+        for (let i = 0; i < 36; i++) {
+          const z = rand() * 2 - 1;
+          const phi = rand() * Math.PI * 2;
+          const rxy = Math.sqrt(Math.max(0, 1 - z * z));
+          const cx = rxy * Math.sin(phi), cy = z, cz = rxy * Math.cos(phi);
+          const rad = 0.034 + rand() * rand() * 0.095;
+          craters.push([cx, cy, cz, rad, rad * rad * 1.9]);
+        }
+
+        // Subtle dark equatorial macula lobes (Cthulhu, Krun, etc.) using fast chord distance
+        const maculae = [
+          [-0.68, -0.22,  0.70, 0.72, 0.42], // Cthulhu western head/body facing left limb
+          [-0.96, -0.18,  0.18, 0.85, 0.44], // Cthulhu main dark equatorial band
+          [-0.45, -0.32, -0.83, 0.76, 0.40], // Trailing dark belt
+          [ 0.42, -0.28,  0.86, 0.34, 0.24], // Krun Macula (south-east of heart)
+          [ 0.74, -0.22,  0.63, 0.36, 0.25], // Dark eastern equatorial patch
+          [ 0.12, -0.46,  0.88, 0.28, 0.22]  // Subtle southern dark lobe below heart
+        ];
+
+        // Local tangent basis for Tombaugh Regio / Sputnik Planitia heart (centered near lon +0.06, lat +0.16)
+        const hLon = 0.06, hLat = 0.15;
+        const hC = [Math.cos(hLat) * Math.sin(hLon), Math.sin(hLat), Math.cos(hLat) * Math.cos(hLon)];
+        const hR = [Math.cos(hLon), 0, -Math.sin(hLon)];
+        const hU = [
+          hR[1] * hC[2] - hR[2] * hC[1],
+          hR[2] * hC[0] - hR[0] * hC[2],
+          hR[0] * hC[1] - hR[1] * hC[0]
+        ];
+        // Precompute heart lobe rotations
+        const cL = Math.cos(-0.34), sL = Math.sin(-0.34);
+        const cE = Math.cos(0.38),  sE = Math.sin(0.38);
+
+        // Precompute lon trig tables (saves 1024*512 trig calls)
+        const sinLonArr = new Float32Array(W), cosLonArr = new Float32Array(W);
+        for (let px = 0; px < W; px++) {
+          const lon = ((px + 0.5) / W - 0.5) * Math.PI * 2;
+          sinLonArr[px] = Math.sin(lon);
+          cosLonArr[px] = Math.cos(lon);
+        }
+
+        let nextRow = 0;
+        function processChunk() {
+          const endRow = Math.min(H, nextRow + CHUNK);
+          for (let py = nextRow; py < endRow; py++) {
+            const lat = (0.5 - (py + 0.5) / H) * Math.PI;
+            const cosLat = Math.cos(lat);
+            const sinLat = Math.sin(lat);
+
+          for (let px = 0; px < W; px++) {
+            const nx = cosLat * sinLonArr[px];
+            const ny = sinLat;
+            const nz = cosLat * cosLonArr[px];
+
+            // Domain warp for smooth, organic New Horizons–style boundaries
+            const wx = vn(nx * 3.1 + 1.4, ny * 3.1 - 2.1, nz * 3.1 + 0.7) - 0.5;
+            const wy = vn(nx * 3.1 - 3.3, ny * 3.1 + 1.9, nz * 3.1 - 1.2) - 0.5;
+            const wz = vn(nx * 3.1 + 2.7, ny * 3.1 + 0.5, nz * 3.1 - 3.6) - 0.5;
+            const pxW = nx + wx * 0.24, pyW = ny + wy * 0.20, pzW = nz + wz * 0.24;
+
+            const nBroad = fbm3(pxW, pyW, pzW, 2.1);
+            const nMid   = fbm3(pxW + 4.3, pyW - 2.7, pzW + 1.5, 4.6);
+            const nFine  = vn(nx * 18.0, ny * 18.0, nz * 18.0);
+
+            // Base crust: warm ivory-beige highlands blending into dusty peach-tan & sienna
+            const broadT = sstep(0.24, 0.78, nBroad);
+            let r = lerp(176, 224, broadT);
+            let g = lerp(136, 198, broadT);
+            let b = lerp(108, 168, broadT);
+
+            // Mid-scale mottled plains & subtle reddish-ochre streaks
+            const mottle = sstep(0.32, 0.72, nMid);
+            r = lerp(r, 152 + nFine * 22, (1 - mottle) * 0.38);
+            g = lerp(g, 112 + nFine * 18, (1 - mottle) * 0.42);
+            b = lerp(b,  88 + nFine * 16, (1 - mottle) * 0.44);
+
+            // Soft northern polar hood (Lowell Regio: amber-ochre tholin frost)
+            const northPole = sstep(0.50, 0.90, ny + (nBroad - 0.5) * 0.28);
+            r = lerp(r, 188 + nFine * 16, northPole * 0.58);
+            g = lerp(g, 154 + nFine * 14, northPole * 0.54);
+            b = lerp(b, 118 + nFine * 12, northPole * 0.50);
+
+            // Soft dark equatorial tholin belts (Cthulhu Macula & Krun Macula)
+            let darkMask = 0;
+            for (let m = 0; m < maculae.length; m++) {
+              const mac = maculae[m];
+              const dot = nx * mac[0] + ny * mac[1] + nz * mac[2];
+              if (dot < -0.15) continue;
+              const chord = Math.sqrt(Math.max(0, 2 - 2 * dot));
+              const yBias = (ny - mac[1]) / mac[4];
+              const eff = Math.hypot(chord / mac[3], yBias * 0.55) + (nMid - 0.5) * 0.42 + (nBroad - 0.5) * 0.28;
+              const lm = 1 - sstep(0.42, 1.05, eff);
+              if (lm > darkMask) darkMask = lm;
+            }
+            if (darkMask > 0.001) {
+              const dr = 72 + nMid * 36 + nFine * 12;
+              const dg = 42 + nMid * 26 + nFine * 10;
+              const db = 34 + nMid * 20 + nFine * 9;
+              r = lerp(r, dr, darkMask * 0.88);
+              g = lerp(g, dg, darkMask * 0.88);
+              b = lerp(b, db, darkMask * 0.88);
+            }
+
+            // Soft pale highlands apron + Sputnik Planitia nitrogen-ice heart basin
+            const frontDot = nx * hC[0] + ny * hC[1] + nz * hC[2];
+            let iceMask = 0;
+            if (frontDot > 0.25) {
+              const u = nx * hR[0] + ny * hR[1] + nz * hR[2] + (nMid - 0.5) * 0.09 + (nBroad - 0.5) * 0.08;
+              const v = nx * hU[0] + ny * hU[1] + nz * hU[2] + (nMid - 0.5) * 0.08 + (nBroad - 0.5) * 0.07;
+
+              // Left smooth lobe: Sputnik Planitia
+              const lx = u + 0.14, ly = v - 0.02;
+              const lrx = lx * cL - ly * sL;
+              const lry = lx * sL + ly * cL;
+              const dLeft = Math.hypot(lrx / 0.20, lry / 0.27);
+              const leftBasin = 1 - sstep(0.72, 1.12, dLeft);
+
+              // Right brighter upland lobe: eastern Tombaugh Regio
+              const ex = u - 0.16, ey = v - 0.04;
+              const erx = ex * cE - ey * sE;
+              const ery = ex * sE + ey * cE;
+              const dRight = Math.hypot(erx / 0.22, ery / 0.26);
+              const rightLobe = 1 - sstep(0.62, 1.16, dRight);
+
+              // Tapered lower heart point blending both lobes smoothly
+              const dTip = Math.hypot((u - 0.01) / 0.15, (v + 0.15) / 0.18);
+              const tipLobe = 1 - sstep(0.55, 1.18, dTip);
+
+              const heartOuter = Math.max(leftBasin, rightLobe * 0.90, tipLobe * 0.85);
+              if (heartOuter > 0.001) {
+                // Faint soft frost halo on eastern Tombaugh Regio & borders
+                r = lerp(r, 232 + nFine * 10, heartOuter * 0.86);
+                g = lerp(g, 217 + nFine * 10, heartOuter * 0.84);
+                b = lerp(b, 200 + nFine * 12, heartOuter * 0.82);
+
+                // Sputnik Planitia smooth creamy nitrogen-ice glaze with subtle polygonal convection cells
+                iceMask = Math.max(leftBasin, tipLobe * 0.52);
+                const cellWave = Math.sin(nx * 46.0 + nMid * 5.2) * Math.sin(ny * 46.0 + nBroad * 4.7) * Math.sin(nz * 46.0 - nMid * 4.1);
+                const cellLine = sstep(0.18, 0.58, Math.abs(cellWave)) * 0.065;
+                const spShade = 0.96 + (nFine - 0.5) * 0.04 - cellLine;
+                r = lerp(r, 240 * spShade, iceMask * 0.90);
+                g = lerp(g, 229 * spShade, iceMask * 0.90);
+                b = lerp(b, 216 * spShade, iceMask * 0.88);
+              }
+            }
+
+            // Subtle soft impact craters on ancient terrain (suppressed on resurfaced Sputnik Planitia ice)
+            if (iceMask < 0.72) {
+              const cStrength = (1 - iceMask) * 0.42;
+              let cMod = 1.0;
+              for (let i = 0; i < craters.length; i++) {
+                const c = craters[i];
+                const dx = nx - c[0], dy = ny - c[1], dz = nz - c[2];
+                const d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 > c[4]) continue;
+                const t = Math.sqrt(d2) / c[3];
+                if (t < 0.88) {
+                  // Soft darkened bowl interior
+                  const bowl = 1 - sstep(0.15, 0.88, t);
+                  cMod *= 1 - bowl * 0.14 * cStrength;
+                } else if (t < 1.32) {
+                  // Gentle bright ejecta rim
+                  const rim = Math.sin(((t - 0.88) / 0.44) * Math.PI);
+                  cMod *= 1 + rim * 0.11 * cStrength;
+                }
+              }
+              r *= cMod; g *= cMod; b *= cMod;
+            }
+
+            // Micro surface variation to prevent any flat banding
+            const micro = 0.97 + nFine * 0.06;
+            const o = (py * W + px) * 4;
+            data[o]     = Math.max(0, Math.min(255, Math.round(r * micro)));
+            data[o + 1] = Math.max(0, Math.min(255, Math.round(g * micro)));
+            data[o + 2] = Math.max(0, Math.min(255, Math.round(b * micro)));
+            data[o + 3] = 255;
+          }
+          }
+          nextRow = endRow;
+          if (nextRow < H) {
+            setTimeout(processChunk, 0);
+            return;
+          }
+
+          ctx.putImageData(img, 0, 0);
+          const tex = new THREE.CanvasTexture(cv);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = maxAniso;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.needsUpdate = true;
+          if (onReady) onReady(tex);
+        }
+        processChunk();
       }
 
       function canRender3D(key) {
@@ -2081,7 +2316,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
       function artFor(key, frame) {
         const meta = BODIES.find(b => b.key === key), live = state.liveData[key] || {};
         const cv = document.createElement("canvas"); cv.width = cv.height = S;
-        if (TEXTURE_PATHS[key] && renderThreeToCanvas2D(key, cv, frame * 0.6)) {
+        if ((TEXTURE_PATHS[key] || key === "Pluto") && renderThreeToCanvas2D(key, cv, frame * 0.6)) {
           return cv;
         }
         const g = cv.getContext("2d"), seed = [...key].reduce((a,c) => a*31+c.charCodeAt(0), 7), r = seededRand(seed);
