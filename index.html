@@ -77,8 +77,10 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .rts-col+.rts-col{border-left:1px solid rgba(255,255,255,.08)}
 .rts-col .metric-label{font-size:.7rem;white-space:nowrap}
 .rts-col .metric-val{font-size:.84rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rts-day-tag{font-size:.64rem;font-weight:700;color:var(--gold);min-height:.95em;line-height:.95em;letter-spacing:.02em;white-space:nowrap}
+.rts-day-tag{font-size:10px;font-weight:700;color:var(--gold);min-height:1.2em;line-height:1.2;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .rts-detail-row{background:#181818;border:1px solid var(--line);border-radius:6px;padding:9px 0}
+.rts-detail-row .rts-day-tag{font-size:10.5px}
+@media(max-width:420px){.rts-col{padding:0 2px}.rts-col .metric-val{font-size:.78rem}.rts-day-tag{font-size:10px;letter-spacing:0}}
 .card-telemetry{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1d1d1d;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
 .card-telemetry .metric-col{align-items:center;gap:1px;min-width:0}
 .card-telemetry .metric-col+.metric-col{border-left:1px solid rgba(255,255,255,.08)}
@@ -716,7 +718,8 @@ body[data-page="tonight"] .highlights-banner{display:flex}
        * Constants & Catalog
        * ========================================================= */
       const AU_TO_KM = 149597870.7;
-      const STORAGE_KEY = "helios_observer_v1";
+      const STORAGE_KEY = "helios_saved_location_v1";
+      const LEGACY_STORAGE_KEY = "helios_observer_v1";
       const DEFAULT_LOCATION = {
         name: "New Delhi",
         lat: 28.6139,
@@ -886,8 +889,10 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         }
       }
 
+      const initialLocationState = loadSavedLocationInfo();
       const state = {
-        location: loadSavedLocation(),
+        location: initialLocationState.location,
+        hasSavedLocation: initialLocationState.isSaved,
         observer: null,
         filter: "all",
         view: "ephemeris",
@@ -1156,33 +1161,72 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       /* =========================================================
        * Persistence & Helpers
        * ========================================================= */
-      function loadSavedLocation() {
+      function normalizeSavedLocation(parsed) {
+        if (!parsed || typeof parsed !== "object") return null;
+        const lat = Number.isFinite(parsed.lat) ? parsed.lat : (Number.isFinite(parsed.latitude) ? parsed.latitude : NaN);
+        const lon = Number.isFinite(parsed.lon) ? parsed.lon : (Number.isFinite(parsed.longitude) ? parsed.longitude : NaN);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+          return null;
+        }
+        const rawElev = Number.isFinite(parsed.elev) ? parsed.elev : (Number.isFinite(parsed.elevation) ? parsed.elevation : 0);
+        const elev = (rawElev >= -500 && rawElev <= 9000) ? rawElev : 0;
+        const rawName = typeof parsed.name === "string" && parsed.name.trim()
+          ? parsed.name.trim()
+          : (typeof parsed.locationName === "string" && parsed.locationName.trim() ? parsed.locationName.trim() : "");
+        const rawSource = typeof parsed.source === "string" && parsed.source.trim()
+          ? parsed.source.trim()
+          : (typeof parsed.mode === "string" && parsed.mode.trim() ? parsed.mode.trim() : "saved");
+        return {
+          name: rawName || formatDecimalCoords(lat, lon),
+          lat,
+          lon,
+          source: rawSource,
+          elev
+        };
+      }
+
+      function loadSavedLocationInfo() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return Object.assign({}, DEFAULT_LOCATION);
-          const parsed = JSON.parse(raw);
-          if (
-            typeof parsed.lat === "number" && Number.isFinite(parsed.lat) &&
-            typeof parsed.lon === "number" && Number.isFinite(parsed.lon) &&
-            Math.abs(parsed.lat) <= 90 && Math.abs(parsed.lon) <= 180
-          ) {
-            return {
-              name: typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : formatDecimalCoords(parsed.lat, parsed.lon),
-              lat: parsed.lat,
-              lon: parsed.lon,
-              source: parsed.source || "saved",
-              elev: Number.isFinite(parsed.elev) ? parsed.elev : 0
-            };
+          const rawPrimary = localStorage.getItem(STORAGE_KEY);
+          if (rawPrimary) {
+            const loc = normalizeSavedLocation(JSON.parse(rawPrimary));
+            if (loc) return { location: loc, isSaved: true };
+          }
+          const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (rawLegacy) {
+            const loc = normalizeSavedLocation(JSON.parse(rawLegacy));
+            if (loc) {
+              saveLocation(loc);
+              return { location: loc, isSaved: true };
+            }
           }
         } catch (_e) {
           // Ignore storage errors
         }
-        return Object.assign({}, DEFAULT_LOCATION);
+        return { location: Object.assign({}, DEFAULT_LOCATION), isSaved: false };
+      }
+
+      function loadSavedLocation() {
+        return loadSavedLocationInfo().location;
       }
 
       function saveLocation(loc) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(loc));
+          const normalized = normalizeSavedLocation(loc);
+          if (!normalized) return;
+          const payload = {
+            name: normalized.name,
+            lat: normalized.lat,
+            lon: normalized.lon,
+            elev: normalized.elev,
+            source: normalized.source,
+            locationName: normalized.name,
+            latitude: normalized.lat,
+            longitude: normalized.lon,
+            elevation: normalized.elev,
+            mode: normalized.source
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (_e) {
           // Ignore storage errors
         }
@@ -1257,8 +1301,29 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         return dirs[idx];
       }
 
+      function getPartOfDay(date) {
+        const h = date.getHours();
+        if (h >= 4 && h <= 11) return "Morning";
+        if (h >= 12 && h <= 16) return "Afternoon";
+        if (h >= 17 && h <= 19) return "Evening";
+        return "Night";
+      }
+
+      function getFriendlyDayPeriodTag(eventDate, refDate) {
+        if (!eventDate || typeof eventDate.getTime !== "function" || isNaN(eventDate.getTime()) || !refDate || typeof refDate.getTime !== "function" || isNaN(refDate.getTime())) return "";
+        const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+        const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
+        const diff = Math.round((d1 - d0) / 86400000);
+        const dayLabel = diff === 0
+          ? "Today"
+          : diff === 1
+            ? "Tomorrow"
+            : eventDate.toLocaleDateString(undefined, { weekday: "short" });
+        return `${dayLabel} ${getPartOfDay(eventDate)}`;
+      }
+
       function getDayOffsetTag(eventDate, refDate) {
-        if (!eventDate || !(eventDate instanceof Date) || isNaN(eventDate.getTime()) || !refDate) return "";
+        if (!eventDate || typeof eventDate.getTime !== "function" || isNaN(eventDate.getTime()) || !refDate) return "";
         const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
         const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
         const diff = Math.round((d1 - d0) / 86400000);
@@ -3587,9 +3652,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           ref.rise.textContent = rts.rise ? formatTime12h(rts.rise) : "—";
           ref.transit.textContent = rts.transit ? formatTime12h(rts.transit) : "—";
           ref.set.textContent = rts.set ? formatTime12h(rts.set) : "—";
-          if (ref.riseDay) ref.riseDay.textContent = getDayOffsetTag(rts.rise, now);
-          if (ref.transitDay) ref.transitDay.textContent = getDayOffsetTag(rts.transit, now);
-          if (ref.setDay) ref.setDay.textContent = getDayOffsetTag(rts.set, now);
+          if (ref.riseDay) ref.riseDay.textContent = getFriendlyDayPeriodTag(rts.rise, now);
+          if (ref.transitDay) ref.transitDay.textContent = getFriendlyDayPeriodTag(rts.transit, now);
+          if (ref.setDay) ref.setDay.textContent = getFriendlyDayPeriodTag(rts.set, now);
 
           if (ref.visnote) {
             if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate && !rts.rise) {
@@ -3782,9 +3847,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
         document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
-        document.getElementById("detailRiseDay").textContent = getDayOffsetTag(rts.rise, now);
-        document.getElementById("detailTransitDay").textContent = getDayOffsetTag(rts.transit, now);
-        document.getElementById("detailSetDay").textContent = getDayOffsetTag(rts.set, now);
+        document.getElementById("detailRiseDay").textContent = getFriendlyDayPeriodTag(rts.rise, now);
+        document.getElementById("detailTransitDay").textContent = getFriendlyDayPeriodTag(rts.transit, now);
+        document.getElementById("detailSetDay").textContent = getFriendlyDayPeriodTag(rts.set, now);
         const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
         document.getElementById("detailMaxTransitAlt").textContent =
           typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)} (${maxAltVal.toFixed(1)}°)` : "—";
@@ -4493,6 +4558,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           elev: Number.isFinite(loc.elev) ? loc.elev : 0
         };
         saveLocation(state.location);
+        state.hasSavedLocation = true;
         state.staticCacheKey = "";
         buildObserver();
         renderHeaderLocation();
@@ -5030,8 +5096,10 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         tick();
         state.tickTimer = window.setInterval(tick, 200);
 
-        // Auto-request GPS quietly on load while displaying New Delhi immediately
-        requestGpsSilently();
+        // Only request GPS automatically on first launch when no location is saved yet
+        if (!state.hasSavedLocation) {
+          requestGpsSilently();
+        }
       }
 
       if (document.readyState === "loading") {
