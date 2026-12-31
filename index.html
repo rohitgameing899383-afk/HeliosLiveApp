@@ -5868,5 +5868,12 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       }
     })();
   </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
