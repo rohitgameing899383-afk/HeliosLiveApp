@@ -105,17 +105,87 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .events{display:grid;gap:8px}.events b{text-transform:capitalize}
 #locateModal{z-index:65}#locCanvas{width:100%;max-width:320px;align-self:center;touch-action:none;background:#000;border-radius:50%}
 #locStatus{text-align:center;font-size:1.3rem}
+/* Time-Warp Simulation Controller */
+.tw-pill{display:inline-flex;align-items:center;gap:5px;background:#000a;border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:.72rem;font-weight:500;color:var(--text-primary);white-space:nowrap;flex-shrink:0;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.tw-pill:hover{border-color:var(--gold)}
+.tw-pill.is-sim{border-color:var(--gold);background:rgba(229,169,59,.14);color:#ffd275;box-shadow:0 0 12px rgba(229,169,59,.28)}
+.tw-pill-dot{width:7px;height:7px;border-radius:50%;background:var(--above-green);flex-shrink:0}
+.tw-pill.is-sim .tw-pill-dot{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.tw-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px;transition:border-color .2s,box-shadow .2s}
+.tw-bar.collapsed{display:none}
+.tw-bar.is-sim{border-color:rgba(229,169,59,.55);box-shadow:0 0 18px rgba(229,169,59,.14)}
+.tw-row-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tw-status-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.tw-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid}
+.tw-badge.live{color:var(--above-green);background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.38)}
+.tw-badge.sim{color:#111;background:var(--gold);border-color:#f5c563;box-shadow:0 0 10px rgba(229,169,59,.45)}
+.tw-sim-readout{font-size:.82rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
+.tw-bar.is-sim .tw-sim-readout{color:#ffd275}
+.tw-speed-label{font-size:.74rem;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw-actions-top{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tw-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.76rem;font-weight:500;color:var(--text-primary);min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.tw-btn:hover{border-color:var(--gold);background:#2e2e2e}
+.tw-btn.play-btn{min-width:68px;font-weight:700;border-color:rgba(229,169,59,.45);color:var(--gold)}
+.tw-btn.play-btn.paused{background:rgba(229,169,59,.16);border-color:var(--gold)}
+.tw-btn.reset-btn{border-color:rgba(46,204,113,.4);color:var(--above-green)}
+.tw-btn.reset-btn:hover{border-color:var(--above-green);background:rgba(46,204,113,.12)}
+.tw-btn.reset-btn.at-live{opacity:.65}
+.tw-row-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:7px;border-top:1px solid var(--line)}
+.tw-presets{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.tw-chip{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-muted);min-height:30px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.tw-chip:hover{color:var(--text-primary);border-color:#666}
+.tw-chip.active{background:var(--gold);border-color:#f5c563;color:#111;font-weight:700}
+.tw-slider-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:170px}
+.tw-slider{flex:1;min-width:90px;accent-color:var(--gold);cursor:pointer;height:6px}
+.tw-steps{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.tw-step-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.72rem;font-weight:500;color:var(--text-primary);min-height:30px;white-space:nowrap;transition:border-color .15s,background-color .15s}
+.tw-step-btn:hover{border-color:var(--gold);background:#2e2e2e}
+@media(max-width:600px){.tw-pill-text{display:none}.tw-pill{padding:5px 8px}.location-btn{max-width:38%}.tw-slider-wrap{min-width:100%;order:3}.tw-sim-readout{font-size:.76rem}}
 </style>
 </head>
 <body data-page="home">
 <header class="topbar">
 <div class="banner"><button type="button" id="menuBtn" aria-label="Menu">☰</button>
 <div class="logo">Heli<svg viewBox="0 0 24 24" fill="none" stroke="#e5a93b" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5" fill="#e5a93b"/><ellipse cx="12" cy="12" rx="12" ry="4" stroke-width="1.4" transform="rotate(-28 12 12)"/></svg>s Live<small>by Helios Space Labs</small></div>
+<button type="button" class="tw-pill" id="twToggleBtn" aria-expanded="true" aria-controls="timeWarpBar" aria-label="Toggle Time-Warp Simulation Controller"><span class="tw-pill-dot"></span><span aria-hidden="true">⏱</span><span class="tw-pill-text">Time Warp</span></button>
 <button type="button" class="location-btn" id="openLocationBtn" aria-label="Change location"><span class="location-name" id="headerLocName"></span><span class="location-coords" id="headerLocCoords"></span><span class="clock-local" id="clockLocal">--:--:--</span><span class="clock-utc" id="clockUtc"></span></button></div>
 <nav class="subnav"><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a></nav><nav id="drawer"><a data-go="home">Home</a><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a><a data-go="settings">Export / Settings</a></nav>
 </header>
 <main class="container">
 <nav class="crumb" id="crumb"></nav>
+<section class="tw-bar" id="timeWarpBar" aria-label="Time-Warp Simulation Controller">
+  <div class="tw-row-top">
+    <div class="tw-status-group">
+      <span class="tw-badge live" id="twModeBadge">● LIVE</span>
+      <span class="tw-sim-readout mono" id="twSimDateTime">-- --- ---- · --:--:--</span>
+      <span class="tw-speed-label mono" id="twSpeedReadout">1x real-time</span>
+    </div>
+    <div class="tw-actions-top">
+      <button type="button" class="tw-btn play-btn" id="twPlayPauseBtn" aria-label="Pause or resume simulation">⏸ Pause</button>
+      <button type="button" class="tw-btn reset-btn at-live" id="twLiveNowBtn" aria-label="Reset to live current time">⟲ Live Now</button>
+    </div>
+  </div>
+  <div class="tw-row-controls">
+    <div class="tw-presets" role="group" aria-label="Speed presets">
+      <button type="button" class="tw-chip" data-speed="-1000">-1000x</button>
+      <button type="button" class="tw-chip" data-speed="-100">-100x</button>
+      <button type="button" class="tw-chip active" data-speed="1">1x</button>
+      <button type="button" class="tw-chip" data-speed="100">100x</button>
+      <button type="button" class="tw-chip" data-speed="500">500x</button>
+      <button type="button" class="tw-chip" data-speed="1000">1000x</button>
+      <button type="button" class="tw-chip" data-speed="10000">10,000x</button>
+    </div>
+    <div class="tw-slider-wrap">
+      <span class="metric-label" style="white-space:nowrap;">Speed</span>
+      <input type="range" class="tw-slider" id="twSpeedSlider" min="-5000" max="5000" step="1" value="1" aria-label="Simulation speed multiplier" />
+    </div>
+    <div class="tw-steps" role="group" aria-label="Time step controls">
+      <button type="button" class="tw-step-btn" data-step="-3600000">-1h</button>
+      <button type="button" class="tw-step-btn" data-step="3600000">+1h</button>
+      <button type="button" class="tw-step-btn" data-step="86400000">+1d</button>
+    </div>
+  </div>
+</section>
 <div id="cdnError" class="cdn-error" role="alert">The astronomy engine did not load. Check your connection and reload.</div>
 <!-- Top Summary Strip: Sunrise, Solar Noon, Sunset, Moon Illumination -->
     <section class="summary-strip" aria-label="Daily Solar and Lunar Summary">
@@ -604,9 +674,11 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         g.stroke();
         const dot = (t,a,col) => { g.fillStyle = col; g.beginPath(); g.arc(X(t),Y(a),4,0,7); g.fill(); };
         dot(+st.peak.time, st.peak.alt, "#fbbf24");
-        const now = Date.now(), live = state.liveData[state.detailBody];
-        g.strokeStyle = "#e8eef9"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(now),6); g.lineTo(X(now),h-20); g.stroke();
-        dot(now, live.altitude, live.isAbove ? "#2ecc71" : "#e74c3c");
+        const now = simNowMs(), live = state.liveData[state.detailBody];
+        if (now >= t0 && now <= t1) {
+          g.strokeStyle = "#e8eef9"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(now),6); g.lineTo(X(now),h-20); g.stroke();
+          dot(now, live.altitude, live.isAbove ? "#2ecc71" : "#e74c3c");
+        }
       }
 
       const state = {
@@ -627,8 +699,124 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         radarRowRefs: {},
         pendingParsedLoc: null,
         tickTimer: null,
-        engineReady: false
+        engineReady: false,
+        /* Centralized Time-Warp Simulation State */
+        simTimeMs: Date.now(),
+        timeSpeed: 1,
+        lastNonZeroSpeed: 1,
+        simOffsetActive: false,
+        lastWallMs: Date.now(),
+        lastEventsDayKey: ""
       };
+
+      function isSimulatedMode() {
+        return state.timeSpeed !== 1 || state.simOffsetActive;
+      }
+
+      function advanceSimClock() {
+        const wallNow = Date.now();
+        const dt = Math.min(Math.max(0, wallNow - state.lastWallMs), 2000);
+        state.lastWallMs = wallNow;
+        if (!isSimulatedMode()) {
+          state.simTimeMs = wallNow;
+        } else {
+          state.simTimeMs += dt * state.timeSpeed;
+        }
+        return new Date(state.simTimeMs);
+      }
+
+      function getSimTime() {
+        return new Date(isSimulatedMode() ? state.simTimeMs : Date.now());
+      }
+
+      function simNowMs() {
+        return isSimulatedMode() ? state.simTimeMs : Date.now();
+      }
+
+      function formatSpeedText(speed) {
+        if (speed === 0) return "PAUSED (0x)";
+        if (speed === 1) return "1x real-time";
+        const abs = Math.abs(speed);
+        const sign = speed < 0 ? "-" : "+";
+        return `${sign}${abs.toLocaleString()}x`;
+      }
+
+      function formatSimDate(d) {
+        return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function updateTimeWarpUI(now) {
+        const simActive = isSimulatedMode();
+        const bar = document.getElementById("timeWarpBar");
+        const pill = document.getElementById("twToggleBtn");
+        const badge = document.getElementById("twModeBadge");
+        const readout = document.getElementById("twSimDateTime");
+        const speedEl = document.getElementById("twSpeedReadout");
+        const playBtn = document.getElementById("twPlayPauseBtn");
+        const resetBtn = document.getElementById("twLiveNowBtn");
+
+        if (bar) bar.classList.toggle("is-sim", simActive);
+        if (pill) pill.classList.toggle("is-sim", simActive);
+        if (badge) {
+          badge.className = "tw-badge " + (simActive ? "sim" : "live");
+          badge.textContent = simActive ? "● SIMULATION" : "● LIVE";
+        }
+        if (readout) readout.textContent = `${formatSimDate(now)} · ${formatClockTime(now, false)}`;
+        if (speedEl) {
+          if (state.timeSpeed === 0) speedEl.textContent = "PAUSED";
+          else if (!simActive) speedEl.textContent = "1x real-time";
+          else if (state.timeSpeed === 1) speedEl.textContent = "1x (offset)";
+          else speedEl.textContent = formatSpeedText(state.timeSpeed);
+        }
+        if (playBtn) {
+          const paused = state.timeSpeed === 0;
+          playBtn.classList.toggle("paused", paused);
+          playBtn.textContent = paused ? "▶ Play" : "⏸ Pause";
+        }
+        if (resetBtn) resetBtn.classList.toggle("at-live", !simActive);
+      }
+
+      function syncSpeedControls() {
+        const slider = document.getElementById("twSpeedSlider");
+        if (slider) slider.value = String(Math.max(-5000, Math.min(5000, state.timeSpeed)));
+        document.querySelectorAll(".tw-chip").forEach((chip) => {
+          chip.classList.toggle("active", Number(chip.dataset.speed) === state.timeSpeed);
+        });
+      }
+
+      function setTimeSpeed(speed) {
+        if (!isSimulatedMode()) {
+          state.simTimeMs = Date.now();
+          state.lastWallMs = state.simTimeMs;
+        }
+        const next = Math.round(speed);
+        if (next !== 0) state.lastNonZeroSpeed = next;
+        state.timeSpeed = next;
+        if (next !== 1) state.simOffsetActive = true;
+        syncSpeedControls();
+        tick();
+      }
+
+      function stepSimTime(deltaMs) {
+        if (!isSimulatedMode()) {
+          state.simTimeMs = Date.now();
+          state.lastWallMs = state.simTimeMs;
+        }
+        state.simTimeMs += deltaMs;
+        state.simOffsetActive = true;
+        tick();
+      }
+
+      function resetToLiveNow() {
+        const wallNow = Date.now();
+        state.simTimeMs = wallNow;
+        state.lastWallMs = wallNow;
+        state.timeSpeed = 1;
+        state.lastNonZeroSpeed = 1;
+        state.simOffsetActive = false;
+        syncSpeedControls();
+        tick();
+      }
 
       /* =========================================================
        * Persistence & Helpers
@@ -1081,7 +1269,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 
       function artKey(key, frame) {
         const l = state.liveData[key] || {}, moon = state.liveData.Moon || {};
-        return `${key}|${key === "Sun" ? frame : ""}|${key === "Moon" ? Math.round(moon.phaseDeg || 0) : Math.round(l.phaseAngle || 0)}|${new Date().toDateString()}`;
+        return `${key}|${key === "Sun" ? frame : ""}|${key === "Moon" ? Math.round(moon.phaseDeg || 0) : Math.round(l.phaseAngle || 0)}|${getSimTime().toDateString()}`;
       }
       function blit(canvas, img) {
         if (canvas.width !== S) canvas.width = canvas.height = S;
@@ -1162,12 +1350,13 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 
       /* ---------- Solar System orrery ---------- */
       const PLANETS = [["Mercury",88],["Venus",224.7],["Earth",365.25],["Mars",687],["Jupiter",4333],["Saturn",10759],["Uranus",30687],["Neptune",60190],["Pluto",90560]];
-      const orr = { span:2, offset:0, paths:null, timer:null };
+      const orr = { span:2, offset:0, paths:null, pathsEpoch:0, timer:null };
       const ecl = v => [v[0], v[1]*0.9174821+v[2]*0.3977772];
       const planetXY = (n,d) => { const v = Astronomy.HelioVector(Astronomy.Body[n],d); return ecl([v.x,v.y,v.z]); };
       const orbiters = () => BODIES.filter(b => b.cat === "comets" || b.key === "Ceres");
       function orbitPaths() {
-        const now = Date.now(), out = PLANETS.map(([n,per]) => Array.from({length:121}, (_,i) => planetXY(n, new Date(now+(i/120-.5)*per*86400000))));
+        const now = simNowMs(), out = PLANETS.map(([n,per]) => Array.from({length:121}, (_,i) => planetXY(n, new Date(now+(i/120-.5)*per*86400000))));
+        orr.pathsEpoch = now;
         orbiters().forEach(b => {
           const o = b.orbit, a = o.q/Math.abs(1-o.e), n = 0.01720209895/Math.pow(a,1.5);
           out.push(Array.from({length:241}, (_,i) => { const u = (i/120-1)*(o.e < 1 ? Math.PI : .25), M = o.e < 1 ? u-o.e*Math.sin(u) : o.e*Math.sinh(u)-u; return ecl(cometHelio(o, o.tp+M/n)); }));
@@ -1179,8 +1368,9 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         if (!w || !state.engineReady) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext("2d");
         cv.width = cv.height = w*dpr; g.scale(dpr,dpr);
-        orr.paths = orr.paths || orbitPaths();
-        const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(Date.now()+orr.offset*86400000);
+        const nowMs = simNowMs();
+        if (!orr.paths || Math.abs(nowMs - orr.pathsEpoch) > 30*86400000) orr.paths = orbitPaths();
+        const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(nowMs+orr.offset*86400000);
         g.lineWidth = 1; g.font = "11px Roboto";
         orr.paths.forEach((path,i) => { g.strokeStyle = i < 9 ? "#444" : "#2a6e78"; g.beginPath(); path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p))); g.stroke(); });
         const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#ddd"; if (name) g.fillText(name,x+r+2,y-2); };
@@ -1195,7 +1385,8 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
       const SHOWERS = [["Quadrantids",0,3,110,49],["Lyrids",3,22,18,34],["Eta Aquariids",4,6,50,-1],["Southern Delta Aquariids",6,30,25,-16],["Perseids",7,12,100,58],["Orionids",9,21,20,16],["Leonids",10,17,15,22],["Geminids",11,14,150,33],["Ursids",11,22,10,76]];
       function renderEvents() {
         if (!state.engineReady) return;
-        const A = Astronomy, now = new Date(), obs = state.observer;
+        const A = Astronomy, now = getSimTime(), obs = state.observer;
+        state.lastEventsDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
         const when = d => d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
         const row = (title, sub) => `<div class="detail-box"><b>${title}</b><div class="metric-label">${sub}</div></div>`;
         const up = (body,d) => { const q = A.Equator(body,d,obs,true,true); return A.Horizon(d,obs,q.ra,q.dec,"normal").altitude > 0; };
@@ -1254,13 +1445,13 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 
       function computeStaticDayData(now) {
         const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${now.getHours() < 6}`;
+        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}`;
         if (state.staticCacheKey === cacheKey) return;
 
         state.staticCacheKey = cacheKey;
         const obs = state.observer;
         const nextStatic = {};
-        const eve = new Date(+dayStart + (now.getHours() < 6 ? -43200000 : 43200000));
+        const eve = new Date(+dayStart + 43200000);
         const sunAt = (dir, from) => extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6));
         const dusk = sunAt(-1, eve), dawn = dusk && sunAt(1, dusk);
 
@@ -1554,19 +1745,20 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
       }
 
       function dayTime(d, st) {
-        return d ? formatTime12h(d, st.dayStart) + (d < Date.now() ? " (passed)" : "") : "—";
+        return d ? formatTime12h(d, st.dayStart) + (d < simNowMs() ? " (passed)" : "") : "—";
       }
 
       function nextTransit(key, st) {
-        if (!(st.next > Date.now())) {
-          const b = BODIES.find(q => q.key === key), now = new Date();
+        const nowMs = simNowMs();
+        if (!(st.next > nowMs) || (st.next - nowMs) > 2 * 86400000) {
+          const b = BODIES.find(q => q.key === key), now = new Date(nowMs);
           if (b.orbit) st.next = findPeak(b, dayCurve(b, new Date(now.getFullYear(), now.getMonth(), now.getDate()+1))).time;
           else {
             if (b.star) equatorOf(b, now);
             st.next = Astronomy.SearchHourAngle(b.star ? Astronomy.Body.Star1 : getBodyEnum(key), state.observer, 0, now, +1).time.date;
           }
         }
-        const days = Math.round((new Date(st.next).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000);
+        const days = Math.round((new Date(st.next).setHours(0,0,0,0) - new Date(nowMs).setHours(0,0,0,0)) / 86400000);
         const day = days === 0 ? "today" : days === 1 ? "tomorrow" : st.next.toLocaleDateString([], { day:"numeric", month:"short" });
         return `${formatTime12h(st.next)} ${day}`;
       }
@@ -1679,7 +1871,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         document.getElementById("detailDec").textContent = formatSignedDMS(live.dec);
         document.getElementById("detailRise").textContent = st.riseDate ? dayTime(st.riseDate, st) : "No rise";
         const tAlt = typeof st.transitAlt === "number" ? ` (${st.transitAlt.toFixed(1)}°)` : "";
-        document.getElementById("detailTransit").textContent = st.transitDate ? `${dayTime(st.transitDate, st)}${tAlt}${st.transitDate < Date.now() ? ". Next: " + nextTransit(meta.key, st) : ""}` : "—";
+        document.getElementById("detailTransit").textContent = st.transitDate ? `${dayTime(st.transitDate, st)}${tAlt}${st.transitDate < simNowMs() ? ". Next: " + nextTransit(meta.key, st) : ""}` : "—";
         document.getElementById("detailSet").textContent = st.setDate ? dayTime(st.setDate, st) : "No set";
         document.getElementById("detailMag").textContent = formatMagnitude(st.mag);
         document.getElementById("detailGeoDist").textContent = formatDistanceLong(meta.key, live.geoDist);
@@ -1808,7 +2000,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         ctx.stroke();
 
         // Plot Ecliptic Path (Sun's apparent path across the sky dome)
-        const now = new Date();
+        const now = getSimTime();
         try {
           ctx.save();
           ctx.beginPath();
@@ -1941,9 +2133,10 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
        * Main Real-Time Tick Loop (200ms)
        * ========================================================= */
       function tick() {
-        const now = new Date();
+        const now = advanceSimClock();
         document.getElementById("clockLocal").textContent = formatClockTime(now, false);
         document.getElementById("clockUtc").textContent = `${formatClockTime(now, true)} UTC`;
+        updateTimeWarpUI(now);
 
         if (!state.engineReady) return;
 
@@ -1963,6 +2156,11 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         }
 
         if (state.page === "solar" && !orr.timer) drawOrrery();
+
+        if (state.page === "events") {
+          const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+          if (state.lastEventsDayKey !== dk) renderEvents();
+        }
 
         if (state.detailBody) {
           updateDetailModalUI();
@@ -2304,6 +2502,45 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         // Resize redraw for radar canvas
         window.addEventListener("resize", () => {
           if (state.view === "radar") drawSkyDome();
+        });
+
+        /* Time-Warp Simulation Controller bindings */
+        const twToggleBtn = document.getElementById("twToggleBtn");
+        const twBar = document.getElementById("timeWarpBar");
+        if (twToggleBtn && twBar) {
+          twToggleBtn.addEventListener("click", () => {
+            const collapsed = twBar.classList.toggle("collapsed");
+            twToggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+          });
+        }
+
+        document.getElementById("twPlayPauseBtn").addEventListener("click", () => {
+          if (state.timeSpeed === 0) {
+            setTimeSpeed(state.lastNonZeroSpeed || 1);
+          } else {
+            state.lastNonZeroSpeed = state.timeSpeed;
+            setTimeSpeed(0);
+          }
+        });
+
+        document.getElementById("twLiveNowBtn").addEventListener("click", resetToLiveNow);
+
+        document.querySelectorAll(".tw-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const spd = Number(chip.dataset.speed);
+            setTimeSpeed(spd);
+          });
+        });
+
+        const twSlider = document.getElementById("twSpeedSlider");
+        twSlider.addEventListener("input", () => {
+          setTimeSpeed(Number(twSlider.value));
+        });
+
+        document.querySelectorAll(".tw-step-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            stepSimTime(Number(btn.dataset.step));
+          });
         });
       }
 
