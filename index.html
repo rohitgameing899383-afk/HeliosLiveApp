@@ -75,7 +75,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .rts-row{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:6px 0}
 .vis-note{display:none;font-size:.72rem;font-weight:500;padding:3px 8px;border-radius:4px;align-self:center;letter-spacing:.01em}
 .vis-note.never-rises{display:inline-block;color:#e5a93b;background:rgba(229,169,59,.10);border:1px solid rgba(229,169,59,.28)}
-.vis-note.circumpolar{display:inline-block;color:var(--text-muted);background:rgba(176,176,176,.08);border:1px solid rgba(176,176,176,.22)}
+.vis-note.circumpolar{display:inline-block;color:#7dd3fc;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.28)}
 .metric-col{display:flex;flex-direction:column}.metric-val{font-size:.82rem}
 .card-links{display:flex;justify-content:center;gap:10px}
 .empty-state{grid-column:1/-1;text-align:center;padding:30px}
@@ -2901,7 +2901,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
               ref.visnote.textContent = "Never rises at this latitude (max alt < 0°)";
             } else if (st.minAlt > 0 && !st.riseDate && !st.setDate) {
               ref.visnote.className = "vis-note circumpolar";
-              ref.visnote.textContent = "Circumpolar (never sets)";
+              ref.visnote.textContent = "Circumpolar — never sets at this latitude";
             } else {
               ref.visnote.className = "vis-note";
               ref.visnote.textContent = "";
