@@ -1162,16 +1162,25 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       }
 
       function calibratedHorizon(date, obs, ra, dec, refrMode) {
-        if (refrMode === false) return Astronomy.Horizon(date, obs, ra, dec, false);
-        const std = Astronomy.Horizon(date, obs, ra, dec, "normal");
-        const geom = Astronomy.Horizon(date, obs, ra, dec, false);
+        const geom = Astronomy.Horizon(date, obs, ra, dec, null);
+        if (refrMode === false || refrMode == null || geom.altitude < -2.0) {
+          return geom;
+        }
+        const mode = (refrMode === "jpl" || refrMode === "jplhor") ? "jplhor" : "normal";
+        const std = Astronomy.Horizon(date, obs, ra, dec, mode);
         const refrDelta = std.altitude - geom.altitude;
+        let taper = 1.0;
+        if (geom.altitude < -0.5) {
+          // Smooth C1 Hermite taper: 0 at -2.0° geometric alt -> 1 at -0.5°
+          const t = (geom.altitude + 2.0) / 1.5;
+          taper = t * t * (3 - 2 * t);
+        }
         const scale = getRefractionScale();
         return {
-          azimuth: std.azimuth,
-          altitude: geom.altitude + refrDelta * scale,
-          ra: std.ra,
-          dec: std.dec
+          azimuth: geom.azimuth,
+          altitude: geom.altitude + refrDelta * scale * taper,
+          ra: geom.ra,
+          dec: geom.dec
         };
       }
 
