@@ -266,6 +266,18 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .setting-toggle-info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .setting-toggle-title{font-size:.86rem;font-weight:700;color:var(--text-primary)}
 .setting-toggle-sub{font-size:.72rem;color:var(--text-muted);line-height:1.3}
+.coords-3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.coords-3d-grid{grid-template-columns:1fr 1fr}.coords-3d-grid .coords-elev-cell{grid-column:1/-1}}
+.atmos-card{background:#181818;border:1px solid rgba(125,211,252,.28);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.atmos-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.atmos-title{font-size:.84rem;font-weight:700;color:var(--text-primary)}
+.atmos-badge{font-family:var(--font-mono);font-size:.7rem;font-weight:600;color:var(--gold);background:rgba(229,169,59,.12);border:1px solid rgba(229,169,59,.35);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.atmos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-weather{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:8px 12px;border-radius:7px;border:1px solid rgba(125,211,252,.4);background:rgba(125,211,252,.1);color:#bae6fd;font-size:.82rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn-weather:hover{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.6)}
+.btn-weather:disabled{opacity:.6;cursor:wait}
+html.night .atmos-card{border-color:var(--line)}
+html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);color:var(--text-primary)}
 .switch-wrap{position:relative;display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer}
 .switch-wrap input{position:absolute;opacity:0;width:0;height:0}
 .switch-track{width:42px;height:24px;border-radius:999px;background:#3a3a3a;border:1px solid #555;position:relative;transition:background-color .18s,border-color .18s}
@@ -608,8 +620,22 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="manualElevInput">Elevation (meters above sea level)</label>
-        <input type="number" id="manualElevInput" class="text-input" min="-500" max="9000" step="1" />
+        <span class="field-label">3D Observer Coordinates (6-Decimal Precision)</span>
+        <div class="coords-3d-grid">
+          <div class="field-group" style="gap:4px">
+            <label class="field-label" for="manualLatInput" style="font-size:.7rem">Latitude (°)</label>
+            <input type="number" id="manualLatInput" class="text-input" min="-90" max="90" step="0.000001" placeholder="28.613900" />
+          </div>
+          <div class="field-group" style="gap:4px">
+            <label class="field-label" for="manualLonInput" style="font-size:.7rem">Longitude (°)</label>
+            <input type="number" id="manualLonInput" class="text-input" min="-180" max="180" step="0.000001" placeholder="77.209000" />
+          </div>
+          <div class="field-group coords-elev-cell" style="gap:4px">
+            <label class="field-label" for="manualElevInput" style="font-size:.7rem">Elevation (m)</label>
+            <input type="number" id="manualElevInput" class="text-input" min="-500" max="9000" step="0.1" placeholder="0" />
+          </div>
+        </div>
+        <span class="input-hint">Passed to <span class="mono">Astronomy.Observer(lat, lon, elev)</span> for 3D topocentric parallax.</span>
       </div>
 
       <div class="parse-feedback" id="manualFeedback" role="status"></div>
@@ -617,22 +643,42 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       <div class="field-group">
         <span class="field-label">Quick Sites</span>
         <div class="presets-grid">
-          <button type="button" class="preset-btn" data-preset="New Delhi|28.6139|77.2090|216">New Delhi</button>
-          <button type="button" class="preset-btn" data-preset="Greenwich|51.4769|-0.0005|46">Greenwich</button>
-          <button type="button" class="preset-btn" data-preset="New York|40.7128|-74.0060|10">New York</button>
-          <button type="button" class="preset-btn" data-preset="Tokyo|35.6762|139.6503|40">Tokyo</button>
-          <button type="button" class="preset-btn" data-preset="Sydney|-33.8688|151.2093|58">Sydney</button>
-          <button type="button" class="preset-btn" data-preset="Mauna Kea|19.8207|-155.4681|4205">Mauna Kea</button>
+          <button type="button" class="preset-btn" data-preset="New Delhi|28.613900|77.209000|216">New Delhi</button>
+          <button type="button" class="preset-btn" data-preset="Greenwich|51.476852|-0.000500|46">Greenwich</button>
+          <button type="button" class="preset-btn" data-preset="New York|40.712776|-74.005974|10">New York</button>
+          <button type="button" class="preset-btn" data-preset="Tokyo|35.676192|139.650311|40">Tokyo</button>
+          <button type="button" class="preset-btn" data-preset="Sydney|-33.868820|151.209290|58">Sydney</button>
+          <button type="button" class="preset-btn" data-preset="Mauna Kea|19.820664|-155.468066|4205">Mauna Kea</button>
         </div>
+      </div>
+
+      <div class="atmos-card">
+        <div class="atmos-head">
+          <span class="atmos-title">Atmospheric Refraction Calibration</span>
+          <span class="atmos-badge" id="refractionScaleReadout">Scale 0.986×</span>
+        </div>
+        <div class="atmos-grid">
+          <div class="field-group" style="gap:4px">
+            <label class="field-label" for="atmosTempInput" style="font-size:.7rem">Ambient Temp (°C)</label>
+            <input type="number" id="atmosTempInput" class="text-input" min="-90" max="65" step="0.1" value="15" />
+          </div>
+          <div class="field-group" style="gap:4px">
+            <label class="field-label" for="atmosPressInput" style="font-size:.7rem">Pressure (hPa)</label>
+            <input type="number" id="atmosPressInput" class="text-input" min="300" max="1150" step="0.1" value="1013.25" />
+          </div>
+        </div>
+        <button type="button" class="btn-weather" id="fetchWeatherBtn">Auto-Fetch Local Weather (Open-Meteo)</button>
+        <div class="parse-feedback" id="weatherFeedback" role="status"></div>
+        <span class="input-hint">Scales horizon refraction by <span class="mono">(P / 1010) × (283 / (273 + T))</span> for true low-horizon altitude.</span>
       </div>
 
       <div class="setting-toggle-row">
         <div class="setting-toggle-info">
-          <label class="setting-toggle-title" for="msTickToggle">Naval Millisecond Tick (50ms)</label>
-          <span class="setting-toggle-sub">20Hz live clock (.SSS) &amp; sub-arcsecond Alt/Az (0.01"). Heavy RTS &amp; charts stay cached.</span>
+          <label class="setting-toggle-title" for="msTickToggle">Naval High-Speed Tick (50ms / 0.01")</label>
+          <span class="setting-toggle-sub">Default is calm 200ms (5Hz) / 0.1". Enable for 20Hz clock (.SSS) &amp; sub-arcsecond Alt/Az.</span>
         </div>
-        <label class="switch-wrap" aria-label="Toggle Naval Millisecond Tick 50ms">
-          <input type="checkbox" id="msTickToggle" checked />
+        <label class="switch-wrap" aria-label="Toggle Naval High-Speed Tick 50ms">
+          <input type="checkbox" id="msTickToggle" />
           <span class="switch-track"></span>
         </label>
       </div>
@@ -831,6 +877,8 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       const STORAGE_KEY = "helios_saved_location_v1";
       const LEGACY_STORAGE_KEY = "helios_observer_v1";
       const MS_TICK_STORAGE_KEY = "helios_naval_ms_tick_v1";
+      const ATMOS_STORAGE_KEY = "helios_atmos_v1";
+      const DEFAULT_ATMOS = { tempC: 15, pressHpa: 1013.25 };
       const JPL_COMMANDS = {
         Halley: "90000030",
         Encke: "90000002",
@@ -934,7 +982,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 
       function altAt(b, ms) {
         const d = new Date(ms), q = equatorOf(b, d);
-        return Astronomy.Horizon(d, state.observer, q.ra, q.dec, "normal").altitude;
+        return calibratedHorizon(d, state.observer, q.ra, q.dec, getRefractionMode()).altitude;
       }
 
       function dayCurve(b, start) {
@@ -1010,9 +1058,12 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       }
 
       const initialLocationState = loadSavedLocationInfo();
+      const initialAtmosState = loadAtmosPref();
       const state = {
         location: initialLocationState.location,
         hasSavedLocation: initialLocationState.isSaved,
+        atmosTempC: initialAtmosState.tempC,
+        atmosPressHpa: initialAtmosState.pressHpa,
         observer: null,
         filter: "all",
         view: "ephemeris",
@@ -1055,16 +1106,103 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       function loadMsTickPref() {
         try {
           const raw = localStorage.getItem(MS_TICK_STORAGE_KEY);
-          if (raw === "0") return false;
           if (raw === "1") return true;
+          if (raw === "0") return false;
         } catch (_e) {}
-        return true;
+        return false;
       }
 
       function saveMsTickPref(enabled) {
         try {
           localStorage.setItem(MS_TICK_STORAGE_KEY, enabled ? "1" : "0");
         } catch (_e) {}
+      }
+
+      function clampAtmosTemp(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return DEFAULT_ATMOS.tempC;
+        return Math.max(-90, Math.min(65, n));
+      }
+
+      function clampAtmosPress(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return DEFAULT_ATMOS.pressHpa;
+        return Math.max(300, Math.min(1150, n));
+      }
+
+      function loadAtmosPref() {
+        try {
+          const raw = localStorage.getItem(ATMOS_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              return {
+                tempC: clampAtmosTemp(p.tempC),
+                pressHpa: clampAtmosPress(p.pressHpa)
+              };
+            }
+          }
+        } catch (_e) {}
+        return { tempC: DEFAULT_ATMOS.tempC, pressHpa: DEFAULT_ATMOS.pressHpa };
+      }
+
+      function saveAtmosPref(tempC, pressHpa) {
+        try {
+          localStorage.setItem(ATMOS_STORAGE_KEY, JSON.stringify({
+            tempC: clampAtmosTemp(tempC),
+            pressHpa: clampAtmosPress(pressHpa)
+          }));
+        } catch (_e) {}
+      }
+
+      function getRefractionScale(tempC, pressHpa) {
+        const T = Number.isFinite(tempC) ? tempC : (state && Number.isFinite(state.atmosTempC) ? state.atmosTempC : DEFAULT_ATMOS.tempC);
+        const P = Number.isFinite(pressHpa) ? pressHpa : (state && Number.isFinite(state.atmosPressHpa) ? state.atmosPressHpa : DEFAULT_ATMOS.pressHpa);
+        return Math.max(0, (P / 1010) * (283 / (273 + T)));
+      }
+
+      function calibratedHorizon(date, obs, ra, dec, refrMode) {
+        if (refrMode === false) return Astronomy.Horizon(date, obs, ra, dec, false);
+        const std = Astronomy.Horizon(date, obs, ra, dec, "normal");
+        const geom = Astronomy.Horizon(date, obs, ra, dec, false);
+        const refrDelta = std.altitude - geom.altitude;
+        const scale = getRefractionScale();
+        return {
+          azimuth: std.azimuth,
+          altitude: geom.altitude + refrDelta * scale,
+          ra: std.ra,
+          dec: std.dec
+        };
+      }
+
+      function parseOpenMeteoWeather(data) {
+        const cur = data && data.current;
+        if (!cur || typeof cur !== "object") return null;
+        const tempC = Number(cur.temperature_2m);
+        const pressHpa = Number(cur.surface_pressure);
+        if (!Number.isFinite(tempC) || !Number.isFinite(pressHpa)) return null;
+        return {
+          tempC: Math.round(clampAtmosTemp(tempC) * 10) / 10,
+          pressHpa: Math.round(clampAtmosPress(pressHpa) * 100) / 100
+        };
+      }
+
+      function extractGpsElevation(coords) {
+        if (coords && typeof coords.altitude === "number" && Number.isFinite(coords.altitude)) {
+          const rounded = Math.round(coords.altitude * 10) / 10;
+          return (rounded >= -500 && rounded <= 9000) ? rounded : 0;
+        }
+        return 0;
+      }
+
+      function updateRefractionScaleBadge() {
+        const badge = document.getElementById("refractionScaleReadout");
+        if (!badge) return;
+        const tEl = document.getElementById("atmosTempInput");
+        const pEl = document.getElementById("atmosPressInput");
+        const tVal = tEl && tEl.value !== "" ? clampAtmosTemp(tEl.value) : state.atmosTempC;
+        const pVal = pEl && pEl.value !== "" ? clampAtmosPress(pEl.value) : state.atmosPressHpa;
+        badge.textContent = `Scale ${getRefractionScale(tVal, pVal).toFixed(3)}×`;
       }
 
       function restartTickTimer() {
@@ -1413,7 +1551,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       function formatDecimalCoords(lat, lon) {
         const latHem = lat >= 0 ? "N" : "S";
         const lonHem = lon >= 0 ? "E" : "W";
-        return `${Math.abs(lat).toFixed(4)}° ${latHem}, ${Math.abs(lon).toFixed(4)}° ${lonHem}`;
+        return `${Math.abs(lat).toFixed(6)}° ${latHem}, ${Math.abs(lon).toFixed(6)}° ${lonHem}`;
       }
 
       function formatSignedDMS(deg, useHundredths) {
@@ -3285,7 +3423,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         state.lastEventsDayKey = `${curYear}-${now.getMonth()}-${now.getDate()}-${yr}`;
         const when = d => d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
         const row = (title, sub) => `<div class="detail-box"><b>${title}</b><div class="metric-label">${sub}</div></div>`;
-        const up = (body,d) => { const q = A.Equator(body,d,obs,true,true); return A.Horizon(d,obs,q.ra,q.dec,"normal").altitude > 0; };
+        const up = (body,d) => { const q = A.Equator(body,d,obs,true,true); return calibratedHorizon(d,obs,q.ra,q.dec,getRefractionMode()).altitude > 0; };
         let html = "<h3 class=\"cat-head\">Lunar eclipses</h3>", e = A.SearchLunarEclipse(now);
         for (let i=0;i<3;i++) { html += row(`${e.kind} lunar eclipse`, `Peak ${when(e.peak.date)}. ${up(A.Body.Moon,e.peak.date) ? "Moon above" : "Moon below"} your horizon at peak.`); e = A.NextLunarEclipse(e.peak); }
         html += "<h3 class=\"cat-head\">Solar eclipses (worldwide)</h3>"; e = A.SearchGlobalSolarEclipse(now);
@@ -3396,7 +3534,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 
       function computeStaticDayData(now) {
         const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const cacheKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}`;
+        const cacheKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}`;
         if (state.staticCacheKey === cacheKey) return;
 
         state.staticCacheKey = cacheKey;
@@ -3557,7 +3695,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           }
           const bodyId = getBodyEnum(b.key);
           const equ = equatorOf(b, now);
-          const hor = Astronomy.Horizon(now, obs, equ.ra, equ.dec, "normal");
+          const hor = calibratedHorizon(now, obs, equ.ra, equ.dec, getRefractionMode());
           const isAbove = hor.altitude > 0;
           if (isAbove) aboveCount++;
 
@@ -3604,9 +3742,11 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         document.getElementById("headerLocName").textContent = state.location.name;
         const coordText = formatDecimalCoords(state.location.lat, state.location.lon);
         document.getElementById("headerLocCoords").textContent = coordText;
-        const modeLabel = state.navalMsTick ? "Live 50ms Naval telemetry (20Hz)" : "Live 200ms topocentric DMS";
+        const modeLabel = state.navalMsTick ? "Live 50ms Naval telemetry (20Hz)" : "Live 200ms (5Hz) · 0.1\" DMS";
+        const elevText = Number.isFinite(state.location.elev) ? (Math.round(state.location.elev * 10) / 10) : 0;
+        const refrText = `Refraction ${state.atmosTempC.toFixed(1)}°C / ${state.atmosPressHpa.toFixed(1)} hPa`;
         document.getElementById("observerMetaLine").textContent =
-          `${coordText}, ${state.location.elev} m · Atmospheric refraction enabled · ${modeLabel}`;
+          `${coordText}, ${elevText} m · ${refrText} · ${modeLabel}`;
       }
 
       function renderSummaryStrip() {
@@ -3768,7 +3908,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         const nowMs = date.getTime();
         const obs = state.observer;
         const refMode = getRefractionMode();
-        const obsKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${state.location.elev || 0}_${refMode}`;
+        const obsKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${state.location.elev || 0}_${refMode}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}`;
         const cached = nextRtsCache[key];
 
         if (cached && cached.obsKey === obsKey) {
@@ -3807,7 +3947,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         if (transit) {
           try {
             const eqT = equatorOf(b, transit);
-            const horT = Astronomy.Horizon(transit, obs, eqT.ra, eqT.dec, refMode);
+            const horT = calibratedHorizon(transit, obs, eqT.ra, eqT.dec, refMode);
             if (typeof horT.altitude === "number") transitAlt = horT.altitude;
             if (typeof horT.azimuth === "number") transitAz = horT.azimuth;
           } catch (_e) {
@@ -4543,7 +4683,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
             const pts = {};
             let sx = 0, sy = 0, cnt = 0;
             Object.entries(con.stars).forEach(([id, [raH, decD]]) => {
-              const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+              const hor = calibratedHorizon(now, state.observer, raH, decD, getRefractionMode());
               const p = project(hor.altitude, hor.azimuth);
               if (p) { pts[id] = p; sx += p.x; sy += p.y; cnt++; }
             });
@@ -4570,7 +4710,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           const lon = (i / 72) * Math.PI * 2;
           const raH = (((Math.atan2(Math.sin(lon) * Math.cos(eps), Math.cos(lon)) * 12) / Math.PI) + 24) % 24;
           const decD = Math.asin(Math.sin(eps) * Math.sin(lon)) / D2R;
-          const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+          const hor = calibratedHorizon(now, state.observer, raH, decD, getRefractionMode());
           const p = project(hor.altitude, hor.azimuth);
           if (p) { if (!es) { ctx.moveTo(p.x, p.y); es = true; } else ctx.lineTo(p.x, p.y); }
           else es = false;
@@ -4778,7 +4918,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
               const proj = {};
               let sumX = 0, sumY = 0, visCount = 0;
               Object.entries(con.stars).forEach(([id, [raH, decD]]) => {
-                const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+                const hor = calibratedHorizon(now, state.observer, raH, decD, getRefractionMode());
                 if (hor.altitude >= -2) {
                   const pr = R * (1 - Math.max(0, hor.altitude) / 90);
                   const pa = (-hor.azimuth - 90) * Math.PI / 180;
@@ -4839,7 +4979,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
             const decRad = Math.asin(Math.sin(eps) * Math.sin(lonRad));
             const raH = ((raRad * 12 / Math.PI) + 24) % 24;
             const decD = decRad * 180 / Math.PI;
-            const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+            const hor = calibratedHorizon(now, state.observer, raH, decD, getRefractionMode());
             if (hor.altitude >= -2) {
               const pr = R * (1 - Math.max(0, hor.altitude) / 90);
               const pa = (-hor.azimuth - 90) * Math.PI / 180;
@@ -5066,19 +5206,79 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         el.textContent = "";
       }
 
+      function applyAtmosphere(tempC, pressHpa) {
+        state.atmosTempC = clampAtmosTemp(tempC);
+        state.atmosPressHpa = clampAtmosPress(pressHpa);
+        saveAtmosPref(state.atmosTempC, state.atmosPressHpa);
+        state.staticCacheKey = "";
+        Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
+        state.forceSlowUpdate = true;
+        renderHeaderLocation();
+        updateRefractionScaleBadge();
+        tick();
+        if (state.page === "events") renderEvents();
+      }
+
+      async function fetchLocalWeather() {
+        const btn = document.getElementById("fetchWeatherBtn");
+        const fb = document.getElementById("weatherFeedback");
+        const latInput = document.getElementById("manualLatInput");
+        const lonInput = document.getElementById("manualLonInput");
+        const latNum = latInput && latInput.value !== "" ? parseFloat(latInput.value) : state.location.lat;
+        const lonNum = lonInput && lonInput.value !== "" ? parseFloat(lonInput.value) : state.location.lon;
+        const lat = (Number.isFinite(latNum) && Math.abs(latNum) <= 90) ? latNum : state.location.lat;
+        const lon = (Number.isFinite(lonNum) && Math.abs(lonNum) <= 180) ? lonNum : state.location.lon;
+
+        if (btn) btn.disabled = true;
+        setFeedback(fb, "info", `Fetching live weather for ${formatDecimalCoords(lat, lon)}…`);
+
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), 8000) : null;
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(6)}&longitude=${lon.toFixed(6)}&current=temperature_2m,surface_pressure`;
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const parsed = parseOpenMeteoWeather(data);
+          if (!parsed) throw new Error("Weather readings missing");
+          document.getElementById("atmosTempInput").value = parsed.tempC.toFixed(1);
+          document.getElementById("atmosPressInput").value = parsed.pressHpa.toFixed(2);
+          applyAtmosphere(parsed.tempC, parsed.pressHpa);
+          setFeedback(fb, "ok", `Live weather applied: ${parsed.tempC.toFixed(1)}°C, ${parsed.pressHpa.toFixed(2)} hPa (scale ${getRefractionScale(parsed.tempC, parsed.pressHpa).toFixed(3)}×).`);
+        } catch (err) {
+          const reason = err && err.name === "AbortError" ? "Request timed out" : (err && err.message ? err.message : "Network unavailable");
+          setFeedback(fb, "err", `Could not fetch weather (${reason}). Using ${state.atmosTempC.toFixed(1)}°C / ${state.atmosPressHpa.toFixed(2)} hPa.`);
+        } finally {
+          if (timer) window.clearTimeout(timer);
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function syncModalCoordFields(lat, lon) {
+        const coordsInput = document.getElementById("manualCoordsInput");
+        const latInput = document.getElementById("manualLatInput");
+        const lonInput = document.getElementById("manualLonInput");
+        if (coordsInput) coordsInput.value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        if (latInput) latInput.value = lat.toFixed(6);
+        if (lonInput) lonInput.value = lon.toFixed(6);
+      }
+
       function openLocationModal() {
         const modal = document.getElementById("locationModal");
-        const input = document.getElementById("manualCoordsInput");
         const label = document.getElementById("manualLabelInput");
-        input.value = `${state.location.lat.toFixed(4)}, ${state.location.lon.toFixed(4)}`;
+        syncModalCoordFields(state.location.lat, state.location.lon);
         label.value = state.location.name;
-        document.getElementById("manualElevInput").value = state.location.elev;
+        document.getElementById("manualElevInput").value = Number.isFinite(state.location.elev) ? state.location.elev : 0;
+        document.getElementById("atmosTempInput").value = state.atmosTempC.toFixed(1);
+        document.getElementById("atmosPressInput").value = state.atmosPressHpa.toFixed(2);
+        updateRefractionScaleBadge();
         state.pendingParsedLoc = { ok: true, lat: state.location.lat, lon: state.location.lon };
         clearFeedback(document.getElementById("gpsFeedback"));
+        clearFeedback(document.getElementById("weatherFeedback"));
         setFeedback(
           document.getElementById("manualFeedback"),
           "info",
-          `Active: ${formatDecimalCoords(state.location.lat, state.location.lon)}`
+          `Active: ${formatDecimalCoords(state.location.lat, state.location.lon)} · ${state.location.elev} m`
         );
         const msToggle = document.getElementById("msTickToggle");
         if (msToggle) msToggle.checked = Boolean(state.navalMsTick);
@@ -5196,7 +5396,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
               name: "GPS Location",
               lat: pos.coords.latitude,
               lon: pos.coords.longitude,
-              elev: Math.round(pos.coords.altitude || 0),
+              elev: extractGpsElevation(pos.coords),
               source: "gps"
             });
           },
@@ -5296,8 +5496,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
               btn.disabled = false;
               const lat = pos.coords.latitude;
               const lon = pos.coords.longitude;
-              const elev = Math.round(pos.coords.altitude || 0);
-              setFeedback(fb, "ok", `GPS locked: ${formatDecimalCoords(lat, lon)} (±${Math.round(pos.coords.accuracy)}m)${pos.coords.altitude == null ? ". No altitude from device, so enter elevation below" : ""}`);
+              const elev = extractGpsElevation(pos.coords);
+              const hasAlt = pos.coords && typeof pos.coords.altitude === "number" && Number.isFinite(pos.coords.altitude);
+              setFeedback(fb, "ok", `GPS locked: ${formatDecimalCoords(lat, lon)} · ${elev} m (±${Math.round(pos.coords.accuracy)}m)${!hasAlt ? ". No altitude from device, defaulted to 0 m" : ""}`);
               applyNewLocation({
                 name: "GPS Location",
                 lat,
@@ -5305,11 +5506,11 @@ body[data-page="tonight"] .highlights-banner{display:flex}
                 elev,
                 source: "gps"
               });
-              document.getElementById("manualCoordsInput").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+              syncModalCoordFields(lat, lon);
               document.getElementById("manualLabelInput").value = "GPS Location";
               document.getElementById("manualElevInput").value = elev;
               state.pendingParsedLoc = { ok: true, lat, lon };
-              setFeedback(document.getElementById("manualFeedback"), "ok", `Parsed: ${formatDecimalCoords(lat, lon)}`);
+              setFeedback(document.getElementById("manualFeedback"), "ok", `Parsed: ${formatDecimalCoords(lat, lon)} · ${elev} m`);
             },
             (err) => {
               btn.disabled = false;
@@ -5323,13 +5524,17 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           );
         });
 
-        // Live manual coordinate parsing
+        // Live manual coordinate parsing (syncs with 6-decimal Lat/Lon inputs)
         const manualInput = document.getElementById("manualCoordsInput");
+        const manualLatInput = document.getElementById("manualLatInput");
+        const manualLonInput = document.getElementById("manualLonInput");
         const manualFeedback = document.getElementById("manualFeedback");
         manualInput.addEventListener("input", () => {
           const parsed = parseCoordinates(manualInput.value);
           state.pendingParsedLoc = parsed;
           if (parsed.ok) {
+            if (manualLatInput) manualLatInput.value = parsed.lat.toFixed(6);
+            if (manualLonInput) manualLonInput.value = parsed.lon.toFixed(6);
             setFeedback(
               manualFeedback,
               "ok",
@@ -5340,21 +5545,44 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           }
         });
 
+        const handleNumericLatLonInput = () => {
+          const lat = parseFloat(manualLatInput.value);
+          const lon = parseFloat(manualLonInput.value);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+            state.pendingParsedLoc = { ok: false, error: "Latitude must be -90 to 90 and Longitude -180 to 180." };
+            setFeedback(manualFeedback, "err", state.pendingParsedLoc.error);
+            return;
+          }
+          manualInput.value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+          state.pendingParsedLoc = { ok: true, lat, lon };
+          setFeedback(manualFeedback, "ok", `Decoded: ${formatDecimalCoords(lat, lon)}`);
+        };
+        if (manualLatInput) manualLatInput.addEventListener("input", handleNumericLatLonInput);
+        if (manualLonInput) manualLonInput.addEventListener("input", handleNumericLatLonInput);
+
+        // Atmospheric refraction inputs & live weather fetch
+        const atmosTempInput = document.getElementById("atmosTempInput");
+        const atmosPressInput = document.getElementById("atmosPressInput");
+        if (atmosTempInput) atmosTempInput.addEventListener("input", updateRefractionScaleBadge);
+        if (atmosPressInput) atmosPressInput.addEventListener("input", updateRefractionScaleBadge);
+        const fetchWeatherBtn = document.getElementById("fetchWeatherBtn");
+        if (fetchWeatherBtn) fetchWeatherBtn.addEventListener("click", fetchLocalWeather);
+
         // Quick site presets
         document.querySelectorAll(".preset-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const [name, latStr, lonStr] = btn.dataset.preset.split("|");
+            const [name, latStr, lonStr, elevStr] = btn.dataset.preset.split("|");
             const lat = parseFloat(latStr);
             const lon = parseFloat(lonStr);
-            document.getElementById("manualElevInput").value = btn.dataset.preset.split("|")[3];
-            manualInput.value = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            document.getElementById("manualElevInput").value = elevStr;
+            syncModalCoordFields(lat, lon);
             document.getElementById("manualLabelInput").value = name;
             state.pendingParsedLoc = { ok: true, lat, lon };
-            setFeedback(manualFeedback, "ok", `Preset ready: ${name} (${formatDecimalCoords(lat, lon)})`);
+            setFeedback(manualFeedback, "ok", `Preset ready: ${name} (${formatDecimalCoords(lat, lon)} · ${elevStr} m)`);
           });
         });
 
-        // Apply manual location
+        // Apply manual location + atmospheric refraction calibration
         document.getElementById("applyLocationBtn").addEventListener("click", () => {
           const parsed = parseCoordinates(manualInput.value);
           if (!parsed.ok) {
@@ -5362,12 +5590,28 @@ body[data-page="tonight"] .highlights-banner{display:flex}
             manualInput.focus();
             return;
           }
-          const elev = Number(document.getElementById("manualElevInput").value);
-          if (!(elev >= -500 && elev <= 9000)) {
+          const elevRaw = document.getElementById("manualElevInput").value;
+          const elev = elevRaw === "" ? 0 : Math.round(Number(elevRaw) * 10) / 10;
+          if (!Number.isFinite(elev) || !(elev >= -500 && elev <= 9000)) {
             setFeedback(manualFeedback, "err", "Elevation must be between -500 and 9000 meters.");
             return;
           }
+          const tRaw = Number(atmosTempInput ? atmosTempInput.value : state.atmosTempC);
+          const pRaw = Number(atmosPressInput ? atmosPressInput.value : state.atmosPressHpa);
+          const wFb = document.getElementById("weatherFeedback");
+          if (!Number.isFinite(tRaw) || tRaw < -90 || tRaw > 65) {
+            setFeedback(wFb, "err", "Temperature must be between -90°C and 65°C.");
+            return;
+          }
+          if (!Number.isFinite(pRaw) || pRaw < 300 || pRaw > 1150) {
+            setFeedback(wFb, "err", "Barometric pressure must be between 300 and 1150 hPa.");
+            return;
+          }
           const customLabel = document.getElementById("manualLabelInput").value.trim();
+          state.atmosTempC = tRaw;
+          state.atmosPressHpa = pRaw;
+          saveAtmosPref(tRaw, pRaw);
+          Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
           applyNewLocation({
             name: customLabel || formatDecimalCoords(parsed.lat, parsed.lon),
             lat: parsed.lat,
