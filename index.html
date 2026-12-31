@@ -183,6 +183,70 @@ body[data-page="tonight"] .watchlist-section{display:block}
 .watchlist-item-name{font-size:.86rem;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watchlist-item-meta{font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watchlist-empty{font-size:.8rem;color:var(--text-muted);padding:4px 0}
+/* 1. Interactive 3D Canvas & Reset View */
+.vis-stage{position:relative;display:inline-block;margin:auto;line-height:0;border-radius:6px;overflow:hidden}
+.vis-stage canvas{display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.vis-stage canvas.dragging{cursor:grabbing}
+#detailModal .planet-canvas-wrap{position:relative;display:inline-block;line-height:0;border-radius:6px;overflow:hidden}
+#detailCanvas.planet-canvas{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#detailCanvas.planet-canvas.dragging{cursor:grabbing}
+.reset-3d-btn{position:absolute;top:6px;right:6px;z-index:4;display:none;align-items:center;gap:4px;background:rgba(20,20,20,.82);border:1px solid rgba(229,169,59,.55);color:#ffd275;border-radius:4px;padding:3px 7px;font-size:.66rem;font-weight:700;line-height:1.2;backdrop-filter:blur(4px);cursor:pointer;transition:background-color .15s,border-color .15s}
+.reset-3d-btn:hover{background:rgba(229,169,59,.22);border-color:var(--gold)}
+.reset-3d-btn.show{display:inline-flex}
+.hint-3d{font-size:.66rem;color:var(--text-muted);margin-top:4px;opacity:.8}
+/* 2. Jupiter Galilean Moons Telescope View */
+.jup-moons-toggle{margin-top:8px;width:100%;background:#1b1b1b;border:1px solid rgba(229,169,59,.45);border-radius:6px;padding:6px 10px;font-size:.74rem;font-weight:600;color:var(--gold);transition:background-color .15s,border-color .15s,color .15s}
+.jup-moons-toggle:hover{border-color:var(--gold);background:rgba(229,169,59,.12)}
+.jup-moons-toggle.active{background:rgba(229,169,59,.18);border-color:var(--gold);color:#ffd275}
+.jup-moons-panel{display:none;margin-top:8px;background:#0a0b10;border:1px solid var(--line);border-radius:6px;padding:8px;text-align:left}
+.jup-moons-panel.open{display:block}
+.jup-moons-canvas{width:100%!important;height:112px!important;display:block;border-radius:4px;background:#05060a;margin:0!important}
+.jup-moons-canvas.detail{height:136px!important}
+.jup-moons-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px;font-size:.7rem;font-variant-numeric:tabular-nums}
+.jup-moon-chip{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#16171d;border:1px solid #2c2f3a;border-radius:4px;padding:3px 6px;min-width:0}
+.jup-moon-left{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jup-moon-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.jup-moon-status{font-size:.66rem;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.jup-moon-status.transit{color:#2ecc71}
+.jup-moon-status.occulted{color:#e74c3c}
+.jup-moon-status.eclipsed{color:#e5a93b}
+/* 3. Live Gyroscope AR Sky Pointer */
+.radar-stage.ar-active{cursor:grab;touch-action:none}
+.radar-stage.ar-active:active{cursor:grabbing}
+.ar-strip{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;padding:7px 10px;background:#1b1b1b;border:1px solid rgba(229,169,59,.45);border-radius:6px;font-size:.74rem}
+.ar-strip.show{display:flex}
+.ar-strip-left{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.ar-mode-badge{font-size:.64rem;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:4px;border:1px solid rgba(46,204,113,.45);color:var(--above-green);background:rgba(46,204,113,.12);white-space:nowrap}
+.ar-mode-badge.manual{border-color:rgba(229,169,59,.45);color:#ffd275;background:rgba(229,169,59,.14)}
+.ar-target-btn{background:rgba(229,169,59,.14);border:1px solid rgba(229,169,59,.55);color:#ffd275;border-radius:4px;padding:3px 8px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.ar-target-btn:hover{background:rgba(229,169,59,.24)}
+/* 5. Tonight's Sky Highlights Banner & Meteor Showers Year Selector */
+.highlights-banner{display:none;flex-direction:column;gap:8px;background:linear-gradient(135deg,#242018 0%,#1f1f24 60%,#1a2130 100%);border:1px solid rgba(229,169,59,.48);border-radius:8px;padding:12px;margin-bottom:12px}
+body[data-page="tonight"] .highlights-banner{display:flex}
+.hl-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.98rem;font-weight:700;color:var(--gold)}
+.hl-sub{font-size:.7rem;font-weight:500;color:var(--text-muted)}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.hl-item{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.hl-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600}
+.hl-val{font-size:.82rem;color:var(--text-primary);font-weight:500;line-height:1.35}
+.hl-val.conj{color:#ffd275;font-weight:700}
+.shower-year-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.shower-year-controls{display:inline-flex;align-items:center;gap:6px}
+.shower-year-select{background:#000;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.8rem;color:var(--gold);font-weight:700;color-scheme:dark}
+.shower-year-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 9px;font-size:.78rem;font-weight:700;color:var(--text-primary)}
+.shower-year-btn:hover{border-color:var(--gold);color:var(--gold)}
+.shower-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.shower-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.shower-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shower-name{font-size:.92rem;font-weight:700;color:var(--text-primary)}
+.shower-badge{font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.shower-badge.low{color:#2ecc71;background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.4)}
+.shower-badge.mod{color:#e5a93b;background:rgba(229,169,59,.14);border-color:rgba(229,169,59,.42)}
+.shower-badge.high{color:#e74c3c;background:rgba(231,76,60,.14);border-color:rgba(231,76,60,.4)}
+.shower-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.76rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.shower-meta strong{color:var(--text-primary);font-weight:600}
+.shower-meter{height:5px;border-radius:999px;background:#141414;overflow:hidden;border:1px solid #333}
+.shower-meter-fill{height:100%;border-radius:999px}
 </style>
 </head>
 <body data-page="home">
@@ -294,6 +358,26 @@ body[data-page="tonight"] .watchlist-section{display:block}
       </section>
 
     <section id="viewEphemeris" class="view-panel active">
+      <section class="highlights-banner" id="highlightsBanner" aria-label="Tonight's Sky Highlights">
+        <div class="hl-head">
+          <span>✨ Tonight’s Sky Highlights</span>
+          <span class="hl-sub" id="hlDateSub">Live summary</span>
+        </div>
+        <div class="hl-grid">
+          <div class="hl-item">
+            <span class="hl-label">Brightest Planets Tonight</span>
+            <span class="hl-val" id="hlPlanets">Calculating…</span>
+          </div>
+          <div class="hl-item">
+            <span class="hl-label">Moon Phase &amp; Illumination</span>
+            <span class="hl-val" id="hlMoon">--</span>
+          </div>
+          <div class="hl-item">
+            <span class="hl-label">Planetary Conjunctions (&lt; 5°)</span>
+            <span class="hl-val" id="hlConj">Checking separations…</span>
+          </div>
+        </div>
+      </section>
       <section class="watchlist-section" id="watchlistSection" aria-label="My Watchlist">
         <div class="watchlist-head">
           <span>★ My Watchlist</span>
@@ -317,6 +401,9 @@ body[data-page="tonight"] .watchlist-section{display:block}
               <p class="radar-sub">Stereographic zenith projection · Click any body to inspect</p>
             </div>
             <div class="radar-controls">
+              <button type="button" class="radar-toggle-btn" id="toggleArBtn" aria-pressed="false">
+                📱 Live Gyroscope / Point at Sky
+              </button>
               <button type="button" class="radar-toggle-btn active" id="toggleConstBtn" aria-pressed="true">
                 Show Constellations
               </button>
@@ -326,7 +413,16 @@ body[data-page="tonight"] .watchlist-section{display:block}
             </div>
           </div>
 
-          <div class="radar-stage">
+          <div class="ar-strip" id="arStatusStrip" role="status" aria-live="polite">
+            <div class="ar-strip-left">
+              <span class="ar-mode-badge" id="arModeBadge">GYRO LIVE</span>
+              <span class="mono" id="arPointReadout">Az --° · Alt --°</span>
+              <span id="arNote" class="metric-label"></span>
+            </div>
+            <button type="button" class="ar-target-btn" id="arTargetBtn" style="display:none;"></button>
+          </div>
+
+          <div class="radar-stage" id="radarStage">
             <canvas id="skyDomeCanvas" aria-label="Interactive 360 degree sky dome radar showing celestial bodies"></canvas>
           </div>
 
@@ -495,6 +591,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="planet-canvas-wrap">
             <canvas id="detailCanvas" class="planet-canvas" width="60" height="60"></canvas>
+            <button type="button" class="reset-3d-btn" id="detailReset3dBtn" aria-label="Reset 3D view">⟲ Reset View</button>
           </div>
           <div style="min-width:0;">
             <h2 class="modal-title" id="detailModalName">--</h2>
@@ -508,6 +605,14 @@ body[data-page="tonight"] .watchlist-section{display:block}
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
+      </div>
+
+      <div id="detailJupMoonsWrap" style="display:none;">
+        <button type="button" class="jup-moons-toggle" id="detailJupMoonsToggle" aria-expanded="false">Show Moons (Io, Europa, Ganymede, Callisto)</button>
+        <div class="jup-moons-panel" id="detailJupMoonsPanel">
+          <canvas class="jup-moons-canvas detail" id="detailJupMoonsCanvas"></canvas>
+          <div class="jup-moons-list" id="detailJupMoonsList"></div>
+        </div>
       </div>
 
       <nav class="crumb" id="detailCrumb"></nav>
@@ -778,7 +883,11 @@ body[data-page="tonight"] .watchlist-section{display:block}
         lastNonZeroSpeed: 1,
         simOffsetActive: false,
         lastWallMs: Date.now(),
-        lastEventsDayKey: ""
+        lastEventsDayKey: "",
+        showJupMoonsCard: false,
+        showJupMoonsDetail: false,
+        showerYear: new Date().getFullYear(),
+        lastHighlightsSig: ""
       };
 
       function isSimulatedMode() {
@@ -1956,15 +2065,144 @@ body[data-page="tonight"] .watchlist-section{display:block}
 
           Object.assign(GL3D, {
             renderer, scene, camera, bgMesh, bgMat,
-            sunGroup, sunMat, sunCoronaMat,
+            sunGroup, sunMesh, sunMat, sunCoronaMat,
             bodyMesh, bodyMat,
             saturnGroup, saturnBodyMat, saturnRingMat,
             ready: true
           });
 
+          // Pre-process Pluto's equirectangular texture to seamlessly blend any unmapped pure-black south-pole cutout
+          function createSeamlessPlutoTexture(img) {
+            const W = img.naturalWidth || img.width;
+            const H = img.naturalHeight || img.height;
+            const cv = document.createElement("canvas");
+            cv.width = W;
+            cv.height = H;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(img, 0, 0, W, H);
+            try {
+              const imgData = ctx.getImageData(0, 0, W, H);
+              const d = imgData.data;
+              const AVG_R = 158, AVG_G = 140, AVG_B = 126; // #9e8c7e Pluto average surface tone
+              const startRow = Math.floor(H * 0.54);
+              const bandH = H - startRow;
+              const colRefR = new Float32Array(W);
+              const colRefG = new Float32Array(W);
+              const colRefB = new Float32Array(W);
+              const colLastY = new Int32Array(W);
+
+              // Pass 1: Find lowest valid mapped surface row per column & sample smooth reference color
+              for (let x = 0; x < W; x++) {
+                let lastY = startRow;
+                let sr = 0, sg = 0, sb = 0, cnt = 0;
+                for (let y = H - 1; y >= startRow; y--) {
+                  const i = (y * W + x) * 4;
+                  const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+                  const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                  if (mx >= 26 && lum >= 20) {
+                    lastY = y;
+                    break;
+                  }
+                }
+                for (let y = Math.max(0, lastY - 22); y <= lastY; y++) {
+                  const i = (y * W + x) * 4;
+                  const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+                  if (mx >= 26) {
+                    sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; cnt++;
+                  }
+                }
+                colLastY[x] = lastY;
+                if (cnt > 0) {
+                  colRefR[x] = (sr / cnt) * 0.6 + AVG_R * 0.4;
+                  colRefG[x] = (sg / cnt) * 0.6 + AVG_G * 0.4;
+                  colRefB[x] = (sb / cnt) * 0.6 + AVG_B * 0.4;
+                } else {
+                  colRefR[x] = AVG_R; colRefG[x] = AVG_G; colRefB[x] = AVG_B;
+                }
+              }
+
+              // Pass 2: Smooth column reference colors horizontally so vertical streaks cannot appear
+              const smR = new Float32Array(W), smG = new Float32Array(W), smB = new Float32Array(W);
+              const win = Math.max(8, Math.floor(W / 64));
+              let accR = 0, accG = 0, accB = 0;
+              for (let x = -win; x <= win; x++) {
+                const wx = (x + W) % W;
+                accR += colRefR[wx]; accG += colRefG[wx]; accB += colRefB[wx];
+              }
+              const inv = 1 / (win * 2 + 1);
+              for (let x = 0; x < W; x++) {
+                smR[x] = accR * inv; smG[x] = accG * inv; smB[x] = accB * inv;
+                const oldX = (x - win + W) % W, newX = (x + win + 1) % W;
+                accR += colRefR[newX] - colRefR[oldX];
+                accG += colRefG[newX] - colRefG[oldX];
+                accB += colRefB[newX] - colRefB[oldX];
+              }
+
+              // Pass 3: Seamlessly blend black/unmapped south-polar pixels with feathering & #9e8c7e tone
+              const featherPx = Math.max(18, Math.floor(H * 0.045));
+              for (let y = startRow; y < H; y++) {
+                const southT = (y - startRow) / Math.max(1, bandH - 1);
+                const poleMix = Math.pow(southT, 1.35);
+                for (let x = 0; x < W; x++) {
+                  const i = (y * W + x) * 4;
+                  const r = d[i], g = d[i + 1], b = d[i + 2];
+                  const mx = Math.max(r, g, b);
+                  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                  const distBelow = y - (colLastY[x] - featherPx);
+                  const edgeBlend = distBelow <= 0 ? 0 : Math.min(1, distBelow / (featherPx * 1.45));
+                  const darkBlend = mx < 28 ? Math.min(1, (28 - mx) / 20) : (lum < 22 ? Math.min(1, (22 - lum) / 14) : 0);
+                  let alpha = Math.max(darkBlend, edgeBlend * edgeBlend * (3 - 2 * edgeBlend));
+                  // Extra smooth cap near absolute bottom pole
+                  if (southT > 0.86) alpha = Math.max(alpha, (southT - 0.86) / 0.14);
+                  if (alpha > 0.002) {
+                    const tr = smR[x] * (1 - poleMix) + AVG_R * poleMix;
+                    const tg = smG[x] * (1 - poleMix) + AVG_G * poleMix;
+                    const tb = smB[x] * (1 - poleMix) + AVG_B * poleMix;
+                    // Tiny organic micro-variation to keep surface natural
+                    const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1) * 5 - 2.5;
+                    d[i]     = Math.max(0, Math.min(255, Math.round(r * (1 - alpha) + (tr + grain) * alpha)));
+                    d[i + 1] = Math.max(0, Math.min(255, Math.round(g * (1 - alpha) + (tg + grain * 0.9) * alpha)));
+                    d[i + 2] = Math.max(0, Math.min(255, Math.round(b * (1 - alpha) + (tb + grain * 0.85) * alpha)));
+                    d[i + 3] = 255;
+                  }
+                }
+              }
+              ctx.putImageData(imgData, 0, 0);
+              const tex = new THREE.CanvasTexture(cv);
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.anisotropy = maxAniso;
+              tex.wrapS = THREE.RepeatWrapping;
+              tex.wrapT = THREE.ClampToEdgeWrapping;
+              tex.needsUpdate = true;
+              return tex;
+            } catch (_e) {
+              // Tainted canvas fallback (e.g. restricted local file:// security) -> use raw image
+              const tex = new THREE.Texture(img);
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.anisotropy = maxAniso;
+              tex.wrapS = THREE.RepeatWrapping;
+              tex.wrapT = THREE.ClampToEdgeWrapping;
+              tex.needsUpdate = true;
+              return tex;
+            }
+          }
+
           // Load all 2K equirectangular textures asynchronously
           const loader = new THREE.TextureLoader();
           Object.entries(TEXTURE_PATHS).forEach(([key, url]) => {
+            if (key === "Pluto") {
+              const pImg = new Image();
+              pImg.onload = () => {
+                GL3D.tex.Pluto = createSeamlessPlutoTexture(pImg);
+                Object.keys(ART).forEach(k => { if (k.startsWith("Pluto|")) delete ART[k]; });
+                repaintVisibleBodyCanvases("Pluto");
+              };
+              pImg.onerror = () => {
+                GL3D.texFailed.Pluto = true;
+              };
+              pImg.src = url;
+              return;
+            }
             loader.load(
               url,
               (tex) => {
@@ -2022,9 +2260,142 @@ body[data-page="tonight"] .watchlist-section{display:block}
         return true;
       }
 
-      function renderThreeToCanvas2D(key, outCanvas, timeSec) {
+      /* ---------- Interactive 3D Touch Rotate & Pinch-to-Zoom State ---------- */
+      const VIEW3D = new WeakMap();
+      function getView3D(canvas) {
+        if (!canvas) return null;
+        let v = VIEW3D.get(canvas);
+        if (!v) {
+          v = { yaw: 0, pitch: 0, zoom: 1, animId: 0, pointers: new Map(), lastPinchDist: 0, resetBtn: null };
+          VIEW3D.set(canvas, v);
+        }
+        return v;
+      }
+      function isDefaultView3D(v) {
+        return !v || (Math.abs(v.yaw) < 0.005 && Math.abs(v.pitch) < 0.005 && Math.abs(v.zoom - 1) < 0.005);
+      }
+      function updateResetBtn3D(canvas, v) {
+        if (!v || !v.resetBtn) return;
+        const active = !isDefaultView3D(v);
+        v.resetBtn.classList.toggle("show", active);
+        if (active) {
+          const zTxt = Math.abs(v.zoom - 1) > 0.02 ? `${v.zoom.toFixed(1)}× · ` : "";
+          v.resetBtn.textContent = `⟲ ${zTxt}Reset View`;
+        }
+      }
+      function renderInteractive3D(canvas) {
+        const key = canvas && canvas.dataset && canvas.dataset.k;
+        if (!key) return;
+        const v = getView3D(canvas);
+        if (canRender3D(key) && TEXTURE_PATHS[key]) {
+          renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
+          updateResetBtn3D(canvas, v);
+        }
+      }
+      function resetView3DSmooth(canvas) {
+        const v = getView3D(canvas);
+        if (!v) return;
+        if (v.animId) cancelAnimationFrame(v.animId);
+        // Normalize yaw/pitch into [-PI, PI] for shortest return path
+        const wrap = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+        const sy = wrap(v.yaw), sp = wrap(v.pitch), sz = v.zoom;
+        const t0 = performance.now(), dur = 340;
+        function step(now) {
+          const t = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          v.yaw = sy * (1 - ease);
+          v.pitch = sp * (1 - ease);
+          v.zoom = sz + (1 - sz) * ease;
+          if (t < 1) {
+            renderInteractive3D(canvas);
+            v.animId = requestAnimationFrame(step);
+          } else {
+            v.yaw = 0; v.pitch = 0; v.zoom = 1; v.animId = 0;
+            updateResetBtn3D(canvas, v);
+            const k = canvas.dataset.k;
+            if (k) renderBodyCanvas(canvas, k);
+          }
+        }
+        v.animId = requestAnimationFrame(step);
+      }
+      function bindInteractive3DCanvas(canvas, resetBtn) {
+        if (!canvas || canvas.dataset.bound3d) return;
+        canvas.dataset.bound3d = "1";
+        const v = getView3D(canvas);
+        v.resetBtn = resetBtn || null;
+        if (resetBtn) {
+          resetBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            resetView3DSmooth(canvas);
+          });
+        }
+        const getPinchDist = () => {
+          const pts = [...v.pointers.values()];
+          return pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+        };
+        canvas.addEventListener("pointerdown", (e) => {
+          const key = canvas.dataset.k;
+          if (!key || !canRender3D(key)) return;
+          if (v.animId) { cancelAnimationFrame(v.animId); v.animId = 0; }
+          e.stopPropagation();
+          canvas.setPointerCapture(e.pointerId);
+          v.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (v.pointers.size === 2) {
+            v.lastPinchDist = getPinchDist();
+          }
+          canvas.classList.add("dragging");
+        });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!v.pointers.has(e.pointerId)) return;
+          const prev = v.pointers.get(e.pointerId);
+          const dx = e.clientX - prev.x;
+          const dy = e.clientY - prev.y;
+          v.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          e.stopPropagation();
+          e.preventDefault();
+          if (v.pointers.size === 1) {
+            v.yaw += dx * 0.012;
+            v.pitch += dy * 0.012;
+          } else if (v.pointers.size >= 2) {
+            const dist = getPinchDist();
+            if (v.lastPinchDist > 4 && dist > 4) {
+              v.zoom = Math.max(1.0, Math.min(3.0, v.zoom * (dist / v.lastPinchDist)));
+            }
+            v.lastPinchDist = dist;
+          }
+          renderInteractive3D(canvas);
+        });
+        const endPtr = (e) => {
+          v.pointers.delete(e.pointerId);
+          if (v.pointers.size < 2) v.lastPinchDist = 0;
+          if (v.pointers.size === 0) canvas.classList.remove("dragging");
+        };
+        canvas.addEventListener("pointerup", endPtr);
+        canvas.addEventListener("pointercancel", endPtr);
+        canvas.addEventListener("pointerleave", (e) => {
+          if (e.buttons === 0 && v.pointers.has(e.pointerId)) endPtr(e);
+        });
+        canvas.addEventListener("wheel", (e) => {
+          const key = canvas.dataset.k;
+          if (!key || !canRender3D(key)) return;
+          if (v.animId) { cancelAnimationFrame(v.animId); v.animId = 0; }
+          e.preventDefault();
+          e.stopPropagation();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          v.zoom = Math.max(1.0, Math.min(3.0, v.zoom * factor));
+          renderInteractive3D(canvas);
+        }, { passive: false });
+      }
+
+      function renderThreeToCanvas2D(key, outCanvas, timeSec, viewState) {
         const THREE = window.THREE;
         if (!canRender3D(key)) return false;
+
+        const yaw = viewState ? viewState.yaw : 0;
+        const pitch = viewState ? viewState.pitch : 0;
+        const zoom = viewState ? Math.max(1.0, Math.min(3.0, viewState.zoom)) : 1.0;
+        const isCustom = !isDefaultView3D(viewState);
+        const qUser = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "XYZ"));
 
         const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) * 0.13;
         GL3D.bgMat.uniforms.uSeed.value = seed;
@@ -2034,6 +2405,8 @@ body[data-page="tonight"] .watchlist-section{display:block}
         GL3D.saturnGroup.visible = false;
 
         if (key === "Sun") {
+          GL3D.sunGroup.scale.setScalar(zoom);
+          if (GL3D.sunMesh) GL3D.sunMesh.quaternion.copy(qUser);
           GL3D.sunMat.uniforms.uMap.value = GL3D.tex.Sun;
           GL3D.sunMat.uniforms.uTime.value = timeSec || 0;
           GL3D.sunCoronaMat.uniforms.uTime.value = timeSec || 0;
@@ -2045,9 +2418,13 @@ body[data-page="tonight"] .watchlist-section{display:block}
           const c = Math.cos(-tilt), s = Math.sin(-tilt);
           const localL = [L[0], L[1] * c - L[2] * s, L[1] * s + L[2] * c];
 
-          GL3D.saturnGroup.rotation.x = tilt;
+          const qBase = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, 0, "XYZ"));
+          GL3D.saturnGroup.scale.setScalar(0.49 * zoom);
+          GL3D.saturnGroup.quaternion.copy(qUser).multiply(qBase);
+
+          const lightVec = new THREE.Vector3(L[0], L[1], L[2]).normalize().applyQuaternion(qUser);
           GL3D.saturnBodyMat.uniforms.uMap.value = GL3D.tex.Saturn;
-          GL3D.saturnBodyMat.uniforms.uLightDir.value.set(L[0], L[1], L[2]).normalize();
+          GL3D.saturnBodyMat.uniforms.uLightDir.value.copy(lightVec);
           GL3D.saturnBodyMat.uniforms.uLocalLightDir.value.set(localL[0], localL[1], localL[2]).normalize();
           GL3D.saturnBodyMat.uniforms.uIsMoon.value = 0.0;
           GL3D.saturnBodyMat.uniforms.uEarthshine.value = 0.0;
@@ -2063,10 +2440,13 @@ body[data-page="tonight"] .watchlist-section{display:block}
           const earthshine = isMoon ? 0.006 + 0.028 * (1.0 - Math.max(-1.0, Math.min(1.0, L[2]))) * 0.5 : 0.0;
           const tint = ATMO_TINTS[key] || [0.8, 0.85, 1.0];
 
-          GL3D.bodyMesh.rotation.x = isMoon ? 0.06 : 0.05;
-          GL3D.bodyMesh.rotation.y = -Math.PI / 2;
+          const qBase = new THREE.Quaternion().setFromEuler(new THREE.Euler(isMoon ? 0.06 : 0.05, -Math.PI / 2, 0, "XYZ"));
+          GL3D.bodyMesh.scale.setScalar(0.96 * zoom);
+          GL3D.bodyMesh.quaternion.copy(qUser).multiply(qBase);
+
+          const lightVec = new THREE.Vector3(L[0], L[1], L[2]).normalize().applyQuaternion(qUser);
           GL3D.bodyMat.uniforms.uMap.value = GL3D.tex[key];
-          GL3D.bodyMat.uniforms.uLightDir.value.set(L[0], L[1], L[2]).normalize();
+          GL3D.bodyMat.uniforms.uLightDir.value.copy(lightVec);
           GL3D.bodyMat.uniforms.uIsMoon.value = isMoon ? 1.0 : 0.0;
           GL3D.bodyMat.uniforms.uEarthshine.value = earthshine;
           GL3D.bodyMat.uniforms.uLimbPower.value = LIMB_POWER[key] || 0.3;
@@ -2079,7 +2459,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
         if (outCanvas.width !== S) outCanvas.width = outCanvas.height = S;
         const g = outCanvas.getContext("2d");
         g.drawImage(GL3D.renderer.domElement, 0, 0, S, S);
-        if (key === "Sun") drawSunScaleMarkers(g, GL3D.sunPxR);
+        if (key === "Sun" && !isCustom) drawSunScaleMarkers(g, GL3D.sunPxR);
         return true;
       }
 
@@ -2130,6 +2510,12 @@ body[data-page="tonight"] .watchlist-section{display:block}
       function renderBodyCanvas(canvas, key) {
         if (!canvas) return;
         canvas.dataset.k = key;
+        const v = VIEW3D.get(canvas);
+        if (v && !isDefaultView3D(v) && canRender3D(key) && TEXTURE_PATHS[key]) {
+          renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
+          updateResetBtn3D(canvas, v);
+          return;
+        }
         const id = artKey(key,0);
         if (ART[id]) return blit(canvas, ART[id]);
         if (!QUEUE.size) setTimeout(paintNext, 0);
@@ -2138,9 +2524,15 @@ body[data-page="tonight"] .watchlist-section{display:block}
       function paintNext() {
         const [canvas, key] = QUEUE.entries().next().value;
         QUEUE.delete(canvas);
-        const id = artKey(key,0);
-        ART[id] = ART[id] || artFor(key,0);
-        if (canvas.dataset.k === key) blit(canvas, ART[id]);
+        const v = VIEW3D.get(canvas);
+        if (v && !isDefaultView3D(v) && canRender3D(key) && TEXTURE_PATHS[key]) {
+          renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
+          updateResetBtn3D(canvas, v);
+        } else {
+          const id = artKey(key,0);
+          ART[id] = ART[id] || artFor(key,0);
+          if (canvas.dataset.k === key) blit(canvas, ART[id]);
+        }
         if (QUEUE.size) setTimeout(paintNext, 0);
       }
       function animateSun() {
@@ -2151,14 +2543,256 @@ body[data-page="tonight"] .watchlist-section{display:block}
             GL3D.sunFrame = document.createElement("canvas");
             GL3D.sunFrame.width = GL3D.sunFrame.height = S;
           }
-          if (renderThreeToCanvas2D("Sun", GL3D.sunFrame, performance.now() * 0.001)) {
-            list.forEach(c => blit(c, GL3D.sunFrame));
-            return;
-          }
+          const tSec = performance.now() * 0.001;
+          let defaultRendered = false;
+          list.forEach(c => {
+            const v = VIEW3D.get(c);
+            if (v && !isDefaultView3D(v)) {
+              renderThreeToCanvas2D("Sun", c, tSec, v);
+              updateResetBtn3D(c, v);
+            } else {
+              if (!defaultRendered) {
+                defaultRendered = renderThreeToCanvas2D("Sun", GL3D.sunFrame, tSec);
+              }
+              if (defaultRendered) blit(c, GL3D.sunFrame);
+            }
+          });
+          if (defaultRendered || list.every(c => VIEW3D.get(c) && !isDefaultView3D(VIEW3D.get(c)))) return;
         }
         const t = performance.now()/900, a = Math.floor(t)%3, b = (a+1)%3;
         const [p,q] = [a,b].map(f => ART[artKey("Sun",f)] || (ART[artKey("Sun",f)] = artFor("Sun",f)));
         list.forEach(c => { blit(c,p); const g = c.getContext("2d"); g.globalAlpha = t%1; g.drawImage(q,0,0); g.globalAlpha = 1; });
+      }
+
+      /* ---------- 2. Jupiter's 4 Galilean Moons (Live Telescope View) ---------- */
+      const JUP_MOONS_META = [
+        { key: "io",       name: "Io",       color: "#ffd166" },
+        { key: "europa",   name: "Europa",   color: "#cfe2ff" },
+        { key: "ganymede", name: "Ganymede", color: "#e5d5bc" },
+        { key: "callisto", name: "Callisto", color: "#a1a8b8" }
+      ];
+      const JUP_RJ_AU = 71492 / AU_TO_KM;
+
+      function computeJupiterMoons(date) {
+        if (!window.Astronomy || !Astronomy.JupiterMoons) return [];
+        const A = Astronomy;
+        const t = A.MakeTime(date);
+        const jm = A.JupiterMoons(t);
+        const gv = A.GeoVector(A.Body.Jupiter, t, true);
+        const gLen = Math.hypot(gv.x, gv.y, gv.z) || 1;
+        const u = [gv.x / gLen, gv.y / gLen, gv.z / gLen]; // Earth -> Jupiter unit vector (EQJ)
+        // Sky plane orthonormal basis: East = normalize(NorthPole x u), North = u x East
+        let ex = -u[1], ey = u[0], ez = 0;
+        const eLen = Math.hypot(ex, ey, ez) || 1;
+        ex /= eLen; ey /= eLen;
+        const px = u[1] * ez - u[2] * ey;
+        const py = u[2] * ex - u[0] * ez;
+        const pz = u[0] * ey - u[1] * ex;
+
+        // Sun direction from Jupiter (for optional shadow/eclipse detection)
+        const hv = A.HelioVector(A.Body.Jupiter, t);
+        const hLen = Math.hypot(hv.x, hv.y, hv.z) || 1;
+        const sunDir = [hv.x / hLen, hv.y / hLen, hv.z / hLen]; // Jupiter -> anti-Sun shadow axis
+
+        return JUP_MOONS_META.map(m => {
+          const sv = jm[m.key];
+          const mx = sv.x, my = sv.y, mz = sv.z;
+          const xAU = mx * ex + my * ey + mz * ez; // East-positive
+          const yAU = mx * px + my * py + mz * pz; // North-positive
+          const zAU = mx * u[0] + my * u[1] + mz * u[2]; // >0 behind Jupiter, <0 in front
+          const rx = xAU / JUP_RJ_AU;
+          const ry = yAU / JUP_RJ_AU;
+          const rz = zAU / JUP_RJ_AU;
+          const onDisk = Math.hypot(rx, ry / 0.935) <= 1.0;
+
+          // Check eclipse in Jupiter's shadow cone
+          const alongSun = mx * sunDir[0] + my * sunDir[1] + mz * sunDir[2];
+          const perp2 = (mx * mx + my * my + mz * mz) - alongSun * alongSun;
+          const eclipsed = alongSun > 0 && Math.sqrt(Math.max(0, perp2)) / JUP_RJ_AU <= 0.98;
+
+          let status = rx >= 0 ? "E" : "W";
+          let statusCls = "";
+          if (onDisk && rz < 0) { status = "Transit"; statusCls = "transit"; }
+          else if (onDisk && rz > 0) { status = "Occulted"; statusCls = "occulted"; }
+          else if (eclipsed) { status = "Eclipsed"; statusCls = "eclipsed"; }
+
+          return { key: m.key, name: m.name, color: m.color, rx, ry, rz, onDisk, eclipsed, status, statusCls };
+        });
+      }
+
+      function renderJupiterMoonsView(canvas, listEl, date) {
+        if (!canvas || !state.engineReady) return;
+        const moons = computeJupiterMoons(date);
+        if (!moons.length) return;
+
+        const w = Math.max(220, Math.round(canvas.clientWidth || 260));
+        const h = Math.max(96, Math.round(canvas.clientHeight || 112));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const g = canvas.getContext("2d");
+        g.save();
+        g.scale(dpr, dpr);
+        g.clearRect(0, 0, w, h);
+
+        // Deep telescope field background
+        g.fillStyle = "#05060a";
+        g.fillRect(0, 0, w, h);
+        const rRand = seededRand(4242);
+        for (let i = 0; i < 36; i++) {
+          g.fillStyle = `rgba(210,224,255,${0.12 + rRand() * 0.35})`;
+          g.fillRect(rRand() * w, rRand() * h, 1.1, 1.1);
+        }
+
+        const cx = w / 2, cy = h / 2 + 2;
+        const maxSpanR = Math.max(24, ...moons.map(m => Math.abs(m.rx) + 2.5));
+        const pxPerR = Math.min(6.2, (w * 0.44) / maxSpanR);
+        const jupR = Math.max(8, pxPerR * 1.15);
+
+        // Horizontal equatorial axis & tick marks
+        g.strokeStyle = "rgba(159, 176, 204, 0.22)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(10, cy);
+        g.lineTo(w - 10, cy);
+        g.stroke();
+
+        g.font = `500 9px "Roboto", sans-serif`;
+        g.fillStyle = "rgba(176, 176, 176, 0.72)";
+        g.textBaseline = "middle";
+        g.textAlign = "left";
+        g.fillText("E", 6, cy - 11);
+        g.textAlign = "right";
+        g.fillText("W", w - 6, cy - 11);
+        g.textAlign = "center";
+        g.fillStyle = "rgba(229, 169, 59, 0.55)";
+        g.fillText("Jupiter Telescope View", cx, 11);
+
+        // Radii tick marks every 10 RJ
+        g.fillStyle = "rgba(159, 176, 204, 0.45)";
+        g.font = `400 8px "Roboto", monospace`;
+        [-20, -10, 10, 20].forEach(rk => {
+          const tx = cx - rk * pxPerR;
+          if (tx > 22 && tx < w - 22) {
+            g.strokeStyle = "rgba(159, 176, 204, 0.16)";
+            g.beginPath(); g.moveTo(tx, cy - 4); g.lineTo(tx, cy + 4); g.stroke();
+            g.fillText(`${Math.abs(rk)}R`, tx, h - 8);
+          }
+        });
+
+        const drawJupiterDisk = () => {
+          g.save();
+          g.translate(cx, cy);
+          const rx = jupR, ry = jupR * 0.935;
+          const halo = g.createRadialGradient(0, 0, rx * 0.8, 0, 0, rx * 2.0);
+          halo.addColorStop(0, "rgba(229, 185, 120, 0.25)");
+          halo.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = halo;
+          g.beginPath(); g.arc(0, 0, rx * 2.0, 0, Math.PI * 2); g.fill();
+
+          g.beginPath();
+          g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          g.clip();
+          const bg = g.createLinearGradient(0, -ry, 0, ry);
+          bg.addColorStop(0.0, "#8d7864");
+          bg.addColorStop(0.22, "#dcc6a8");
+          bg.addColorStop(0.38, "#aa6f49");
+          bg.addColorStop(0.54, "#e8d7bd");
+          bg.addColorStop(0.72, "#a76c45");
+          bg.addColorStop(0.88, "#cbb699");
+          bg.addColorStop(1.0, "#7c6a58");
+          g.fillStyle = bg;
+          g.fillRect(-rx, -ry, rx * 2, ry * 2);
+          // Subtle limb shading
+          const ls = g.createRadialGradient(-rx * 0.2, -ry * 0.15, rx * 0.15, 0, 0, rx);
+          ls.addColorStop(0, "rgba(255,255,255,0.12)");
+          ls.addColorStop(1, "rgba(0,0,0,0.48)");
+          g.fillStyle = ls;
+          g.fillRect(-rx, -ry, rx * 2, ry * 2);
+          g.restore();
+        };
+
+        const projMoons = moons.map(m => ({
+          ...m,
+          sx: cx - m.rx * pxPerR, // East left, West right
+          sy: cy - m.ry * pxPerR * 0.9
+        }));
+
+        // Smart staggered label heights to prevent overlap
+        const sortedByX = [...projMoons].sort((a, b) => a.sx - b.sx);
+        const labelOffsets = {};
+        sortedByX.forEach((m, idx) => {
+          const prev = idx > 0 ? sortedByX[idx - 1] : null;
+          if (prev && Math.abs(m.sx - prev.sx) < 38) {
+            labelOffsets[m.key] = labelOffsets[prev.key] < 0 ? 18 : -16;
+          } else {
+            labelOffsets[m.key] = idx % 2 === 0 ? -15 : 17;
+          }
+        });
+
+        const drawMoonDot = (m) => {
+          const isOcc = m.onDisk && m.rz > 0;
+          const isTr = m.onDisk && m.rz < 0;
+          if (isOcc) {
+            // Dashed ring indicator when occulted behind Jupiter
+            g.save();
+            g.setLineDash([2, 2]);
+            g.strokeStyle = "#e74c3c";
+            g.lineWidth = 1.2;
+            g.beginPath(); g.arc(m.sx, m.sy, 4.5, 0, Math.PI * 2); g.stroke();
+            g.restore();
+          } else {
+            g.save();
+            const rad = m.key === "ganymede" ? 3.8 : m.key === "callisto" ? 3.3 : m.key === "io" ? 3.1 : 2.8;
+            if (isTr) {
+              g.fillStyle = "rgba(0,0,0,0.8)";
+              g.beginPath(); g.arc(m.sx, m.sy, rad + 1.5, 0, Math.PI * 2); g.fill();
+            }
+            g.fillStyle = m.eclipsed ? "rgba(229,169,59,0.45)" : m.color;
+            g.beginPath(); g.arc(m.sx, m.sy, rad, 0, Math.PI * 2); g.fill();
+            if (isTr) {
+              g.strokeStyle = "#2ecc71";
+              g.lineWidth = 1.1;
+              g.stroke();
+            }
+            g.restore();
+          }
+        };
+
+        // Back moons -> Jupiter -> Front moons
+        projMoons.filter(m => m.rz >= 0).forEach(drawMoonDot);
+        drawJupiterDisk();
+        projMoons.filter(m => m.rz < 0).forEach(drawMoonDot);
+
+        // Labels on top with guide ticks
+        projMoons.forEach(m => {
+          const dy = labelOffsets[m.key];
+          const ly = Math.max(20, Math.min(h - 18, m.sy + dy));
+          g.strokeStyle = "rgba(180, 190, 210, 0.25)";
+          g.lineWidth = 0.8;
+          g.beginPath(); g.moveTo(m.sx, m.sy + (dy < 0 ? -4 : 4)); g.lineTo(m.sx, ly + (dy < 0 ? 5 : -5)); g.stroke();
+          g.font = `600 9.5px "Roboto", sans-serif`;
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          const tag = m.status === "Transit" ? " (TR)" : m.status === "Occulted" ? " (OCC)" : m.status === "Eclipsed" ? " (ECL)" : "";
+          g.fillStyle = m.status === "Transit" ? "#2ecc71" : m.status === "Occulted" ? "#fca5a5" : m.eclipsed ? "#ffd275" : m.color;
+          g.fillText(`${m.name}${tag}`, Math.max(24, Math.min(w - 24, m.sx)), ly);
+        });
+
+        g.restore();
+
+        if (listEl) {
+          listEl.innerHTML = moons.map(m => {
+            const sepStr = `${Math.abs(m.rx).toFixed(1)}R`;
+            return `<div class="jup-moon-chip">
+              <span class="jup-moon-left"><span class="jup-moon-dot" style="background:${m.color};"></span>${m.name}</span>
+              <span class="jup-moon-status ${m.statusCls}">${m.status === "E" || m.status === "W" ? `${sepStr} ${m.status}` : m.status}</span>
+            </div>`;
+          }).join("");
+        }
       }
 
       /* ---------- Locate in Sky ---------- */
@@ -2255,11 +2889,26 @@ body[data-page="tonight"] .watchlist-section{display:block}
       }
 
       /* ---------- Events ---------- */
-      const SHOWERS = [["Quadrantids",0,3,110,49],["Lyrids",3,22,18,34],["Eta Aquariids",4,6,50,-1],["Southern Delta Aquariids",6,30,25,-16],["Perseids",7,12,100,58],["Orionids",9,21,20,16],["Leonids",10,17,15,22],["Geminids",11,14,150,33],["Ursids",11,22,10,76]];
+      const MAJOR_SHOWERS = [
+        ["Quadrantids", 0, 3, 120, 49, "Jan 1–5"],
+        ["Lyrids",      3, 22, 18, 34, "Apr 14–30"],
+        ["Perseids",    7, 12, 100, 58, "Jul 17–Aug 24"],
+        ["Orionids",    9, 21, 20, 16, "Oct 2–Nov 7"],
+        ["Leonids",    10, 17, 15, 22, "Nov 6–30"],
+        ["Geminids",   11, 14, 150, 33, "Dec 4–20"]
+      ];
+      const EXTRA_SHOWERS = [
+        ["Eta Aquariids", 4, 6, 50, -1],
+        ["Southern Delta Aquariids", 6, 30, 25, -16],
+        ["Ursids", 11, 22, 10, 76]
+      ];
       function renderEvents() {
         if (!state.engineReady) return;
         const A = Astronomy, now = getSimTime(), obs = state.observer;
-        state.lastEventsDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+        const curYear = now.getFullYear();
+        if (!Number.isFinite(state.showerYear)) state.showerYear = curYear;
+        const yr = state.showerYear;
+        state.lastEventsDayKey = `${curYear}-${now.getMonth()}-${now.getDate()}-${yr}`;
         const when = d => d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
         const row = (title, sub) => `<div class="detail-box"><b>${title}</b><div class="metric-label">${sub}</div></div>`;
         const up = (body,d) => { const q = A.Equator(body,d,obs,true,true); return A.Horizon(d,obs,q.ra,q.dec,"normal").altitude > 0; };
@@ -2271,13 +2920,68 @@ body[data-page="tonight"] .watchlist-section{display:block}
         html += row(`Next at your site: ${l.kind} solar eclipse`, `Peak ${when(l.peak.time.date)}, ${(l.obscuration*100).toFixed(0)}% of the Sun covered, Sun altitude ${l.peak.altitude.toFixed(0)}°. Use certified eclipse glasses.`);
         html += "<h3 class=\"cat-head\">Moon phases</h3>"; let q = A.SearchMoonQuarter(now);
         for (let i=0;i<8;i++) { html += row(["New Moon","First Quarter","Full Moon","Last Quarter"][q.quarter], when(q.time.date)); q = A.NextMoonQuarter(q); }
-        html += "<h3 class=\"cat-head\">Meteor showers (typical peak dates)</h3>";
-        SHOWERS.map(s => { let d = new Date(now.getFullYear(),s[1],s[2],23,59); if (d < now) d.setFullYear(d.getFullYear()+1); return [d,s]; }).sort((a,b) => a[0]-b[0]).forEach(([d,[name,,,zhr,dec]]) => {
-          const moon = A.Illumination(A.Body.Moon,d).phase_fraction, alt = 90-Math.abs(state.location.lat-dec);
-          const rate = alt < 20 ? "Poor" : moon > .65 ? "Fair" : moon < .35 && zhr >= 50 ? "Excellent" : "Good";
-          html += row(`${name}: ${rate}`, `${d.toLocaleDateString([], {day:"numeric", month:"short", year:"numeric"})}, up to about ${zhr} per hour in ideal skies. Moon ${(moon*100).toFixed(0)}% lit.`);
+
+        // Enhanced Major Meteor Showers with Dynamic Year Selector & Moon Interference %
+        const yrOpts = [];
+        for (let y = curYear - 3; y <= curYear + 10; y++) {
+          yrOpts.push(`<option value="${y}"${y === yr ? " selected" : ""}>${y}</option>`);
+        }
+        html += `<h3 class="cat-head">Major Meteor Showers (${yr})</h3>`;
+        html += `<div class="shower-year-bar">
+          <span class="metric-label">Select year to check peak dates &amp; Moon illumination interference:</span>
+          <div class="shower-year-controls">
+            <button type="button" class="shower-year-btn" id="showerPrevYear" aria-label="Previous year">◀</button>
+            <select class="shower-year-select" id="showerYearSelect" aria-label="Meteor shower year">${yrOpts.join("")}</select>
+            <button type="button" class="shower-year-btn" id="showerNextYear" aria-label="Next year">▶</button>
+          </div>
+        </div>`;
+
+        html += `<div class="shower-grid">`;
+        MAJOR_SHOWERS.forEach(([name, month, day, zhr, dec, activeSpan]) => {
+          const d = new Date(yr, month, day, 23, 59);
+          const moonFrac = A.Illumination(A.Body.Moon, d).phase_fraction;
+          const moonPct = Math.round(moonFrac * 100);
+          const moonPhase = getMoonPhaseName(A.MoonPhase(d));
+          const alt = 90 - Math.abs(state.location.lat - dec);
+          const intCls = moonPct < 30 ? "low" : moonPct <= 65 ? "mod" : "high";
+          const intLbl = moonPct < 30 ? "Low interference" : moonPct <= 65 ? "Moderate interference" : "High interference";
+          const barCol = moonPct < 30 ? "#2ecc71" : moonPct <= 65 ? "#e5a93b" : "#e74c3c";
+          const rating = alt < 20 ? "Poor (low radiant)" : moonPct > 65 ? "Fair" : moonPct < 30 && zhr >= 50 ? "Excellent" : "Good";
+          const pastTag = yr === curYear && d < now ? " · passed" : "";
+          html += `<div class="shower-card">
+            <div class="shower-card-top">
+              <span class="shower-name">${name}</span>
+              <span class="shower-badge ${intCls}">${moonPct}% Moon · ${intLbl}</span>
+            </div>
+            <div class="shower-meta">
+              <span>Peak: <strong>${d.toLocaleDateString([], { weekday:"short", day:"numeric", month:"short", year:"numeric" })}${pastTag}</strong></span>
+              <span>ZHR: <strong>~${zhr}/hr</strong></span>
+              <span>Active: ${activeSpan}</span>
+              <span>Rating: <strong>${rating}</strong></span>
+              <span>Moon: ${moonPhase} (${moonPct}% lit)</span>
+            </div>
+            <div class="shower-meter" title="Moon illumination interference: ${moonPct}%"><div class="shower-meter-fill" style="width:${moonPct}%;background:${barCol};"></div></div>
+          </div>`;
         });
-        document.getElementById("eventsList").innerHTML = html;
+        html += `</div>`;
+
+        html += `<h3 class="cat-head">Additional Notable Showers (${yr})</h3>`;
+        EXTRA_SHOWERS.forEach(([name, month, day, zhr, dec]) => {
+          const d = new Date(yr, month, day, 23, 59);
+          const moonPct = Math.round(A.Illumination(A.Body.Moon, d).phase_fraction * 100);
+          const alt = 90 - Math.abs(state.location.lat - dec);
+          const rate = alt < 20 ? "Poor" : moonPct > 65 ? "Fair" : moonPct < 35 && zhr >= 50 ? "Excellent" : "Good";
+          html += row(`${name}: ${rate}`, `Peak ${d.toLocaleDateString([], {day:"numeric", month:"short", year:"numeric"})} · ZHR ~${zhr}/hr · Moon interference ${moonPct}%.`);
+        });
+
+        const el = document.getElementById("eventsList");
+        el.innerHTML = html;
+        const prevBtn = document.getElementById("showerPrevYear");
+        const nextBtn = document.getElementById("showerNextYear");
+        const sel = document.getElementById("showerYearSelect");
+        if (prevBtn) prevBtn.onclick = () => { state.showerYear = yr - 1; renderEvents(); };
+        if (nextBtn) nextBtn.onclick = () => { state.showerYear = yr + 1; renderEvents(); };
+        if (sel) sel.onchange = () => { state.showerYear = Number(sel.value); renderEvents(); };
       }
 
       function bindExtras() {
@@ -2547,9 +3251,19 @@ body[data-page="tonight"] .watchlist-section{display:block}
             const el = document.createElement("article");
             el.className = "body-card"; el.dataset.body = b.key;
             const r = k => `<span class="metric-val" data-role="${k}">—</span>`;
+            const is3dCapable = Boolean(TEXTURE_PATHS[b.key]);
+            const jupExtra = b.key === "Jupiter"
+              ? `<button type="button" class="jup-moons-toggle" data-role="jupToggle" aria-expanded="false">Show Moons (Io, Europa, Ganymede, Callisto)</button>
+                 <div class="jup-moons-panel" data-role="jupPanel"><canvas class="jup-moons-canvas" data-role="jupCanvas"></canvas><div class="jup-moons-list" data-role="jupList"></div></div>`
+              : "";
             el.innerHTML = `<h2 class="card-title-bar"><a data-act="details">${b.name}</a><span class="sym">${SYM[b.key] || SYM[cat]}\uFE0E</span><button type="button" class="pin-btn" data-act="pin" aria-label="Pin ${b.name} to watchlist" aria-pressed="false" title="Pin to Watchlist">☆</button></h2>
               <div class="body-type">${b.type}</div>
-              <div class="vis"><canvas></canvas><div class="metric-label" data-role="info"></div></div>
+              <div class="vis">
+                <div class="vis-stage"><canvas></canvas>${is3dCapable ? `<button type="button" class="reset-3d-btn" data-role="reset3d" aria-label="Reset 3D view">⟲ Reset View</button>` : ""}</div>
+                <div class="metric-label" data-role="info"></div>
+                ${is3dCapable ? `<div class="hint-3d">Drag to rotate · Pinch/scroll to zoom</div>` : ""}
+                ${jupExtra}
+              </div>
               <div>Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
               <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
@@ -2559,8 +3273,22 @@ body[data-page="tonight"] .watchlist-section{display:block}
               <div><span class="metric-label">Today’s max altitude</span> ${r("peak")}</div>
               <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
             grid.appendChild(el);
-            const ref = { el, canvas: el.querySelector("canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
+            const ref = { el, canvas: el.querySelector(".vis-stage canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
             el.querySelectorAll("[data-role]").forEach(n => ref[n.dataset.role] = n);
+            if (is3dCapable) bindInteractive3DCanvas(ref.canvas, ref.reset3d);
+            if (b.key === "Jupiter" && ref.jupToggle) {
+              ref.jupToggle.addEventListener("click", (e) => {
+                e.stopPropagation();
+                state.showJupMoonsCard = !state.showJupMoonsCard;
+                ref.jupToggle.classList.toggle("active", state.showJupMoonsCard);
+                ref.jupToggle.setAttribute("aria-expanded", state.showJupMoonsCard ? "true" : "false");
+                ref.jupToggle.textContent = state.showJupMoonsCard
+                  ? "Hide Moons (Io, Europa, Ganymede, Callisto)"
+                  : "Show Moons (Io, Europa, Ganymede, Callisto)";
+                ref.jupPanel.classList.toggle("open", state.showJupMoonsCard);
+                if (state.showJupMoonsCard) renderJupiterMoonsView(ref.jupCanvas, ref.jupList, getSimTime());
+              });
+            }
             state.cardRefs[b.key] = ref;
           });
         });
@@ -2679,6 +3407,9 @@ body[data-page="tonight"] .watchlist-section{display:block}
           ref.peak.textContent = `${st.peak.alt.toFixed(1)}° at ${time(st.peak.time)}`;
           const lit = (b.isPlanet || b.key === "Moon") && typeof live.phaseFraction === "number" ? `, ${(live.phaseFraction*100).toFixed(0)}% lit` : "";
           ref.info.textContent = `Distance ${formatDistance(b.key, live.geoDist)}${lit}`;
+          if (b.key === "Jupiter" && state.showJupMoonsCard && ref.jupCanvas) {
+            renderJupiterMoonsView(ref.jupCanvas, ref.jupList, getSimTime());
+          }
           if (ref.pin) {
             const pinned = isPinned(b.key);
             ref.pin.classList.toggle("pinned", pinned);
@@ -2689,7 +3420,76 @@ body[data-page="tonight"] .watchlist-section{display:block}
         });
         Object.keys(CATS).forEach(c => state.heads[c].style.display = seen[c] ? "" : "none");
         document.getElementById("cardsEmptyState").style.display = Object.keys(seen).length ? "none" : "";
-        if (page === "tonight") renderWatchlist();
+        if (page === "tonight") {
+          renderWatchlist();
+          updateTonightHighlights();
+        }
+      }
+
+      function angularSepDeg(ra1H, dec1D, ra2H, dec2D) {
+        const a1 = ra1H * 15 * D2R, d1 = dec1D * D2R;
+        const a2 = ra2H * 15 * D2R, d2 = dec2D * D2R;
+        const cosA = Math.sin(d1) * Math.sin(d2) + Math.cos(d1) * Math.cos(d2) * Math.cos(a1 - a2);
+        return Math.acos(Math.max(-1, Math.min(1, cosA))) / D2R;
+      }
+
+      function updateTonightHighlights() {
+        const planetsEl = document.getElementById("hlPlanets");
+        const moonEl = document.getElementById("hlMoon");
+        const conjEl = document.getElementById("hlConj");
+        const dateSub = document.getElementById("hlDateSub");
+        if (!planetsEl || !moonEl || !conjEl) return;
+
+        const now = getSimTime();
+        if (dateSub) dateSub.textContent = now.toLocaleDateString([], { weekday:"short", day:"numeric", month:"short" });
+
+        // Brightest visible planets tonight (tonight max alt > 10° during dark hours)
+        const visPlanets = BODIES
+          .filter(b => b.isPlanet && b.key !== "Pluto" && state.staticData[b.key] && state.staticData[b.key].tonight > 10)
+          .map(b => ({ name: b.name, mag: state.staticData[b.key].mag ?? 99 }))
+          .sort((a, b) => a.mag - b.mag);
+        const planetsText = visPlanets.length
+          ? visPlanets.map(p => `${p.name} (${formatMagnitude(p.mag)})`).join(", ")
+          : "No bright planets above 10° tonight";
+
+        // Current Moon phase & illumination
+        const moonLive = state.liveData.Moon;
+        let moonText = "--";
+        if (moonLive && typeof moonLive.phaseFraction === "number") {
+          const pct = (moonLive.phaseFraction * 100).toFixed(1);
+          const pName = getMoonPhaseName(moonLive.phaseDeg);
+          const tip = moonLive.phaseFraction < 0.25 ? "Dark skies — great for deep sky" :
+                      moonLive.phaseFraction > 0.72 ? "Bright moonlight — ideal for Moon & planets" :
+                      "Balanced sky conditions";
+          moonText = `${pName} (${pct}% lit) · ${tip}`;
+        }
+
+        // Planetary conjunctions (< 5° apart) + closest pair fallback
+        const maj = BODIES.filter(b => (b.isPlanet && b.key !== "Pluto") || b.key === "Moon")
+          .filter(b => state.liveData[b.key] && typeof state.liveData[b.key].ra === "number");
+        const conjs = [];
+        let closest = null;
+        for (let i = 0; i < maj.length; i++) {
+          for (let j = i + 1; j < maj.length; j++) {
+            const a = maj[i], b = maj[j];
+            const la = state.liveData[a.key], lb = state.liveData[b.key];
+            const sep = angularSepDeg(la.ra, la.dec, lb.ra, lb.dec);
+            if (!closest || sep < closest.sep) closest = { a: a.name, b: b.name, sep };
+            if (sep < 5.0) conjs.push({ a: a.name, b: b.name, sep });
+          }
+        }
+        conjs.sort((x, y) => x.sep - y.sep);
+        const conjText = conjs.length
+          ? conjs.map(c => `${c.a} & ${c.b} (${c.sep.toFixed(1)}°)`).join(" · ")
+          : (closest ? `None < 5° (closest: ${closest.a} & ${closest.b}, ${closest.sep.toFixed(1)}°)` : "No close conjunctions tonight");
+
+        const sig = `${planetsText}|${moonText}|${conjText}`;
+        if (state.lastHighlightsSig === sig) return;
+        state.lastHighlightsSig = sig;
+        planetsEl.textContent = planetsText;
+        moonEl.textContent = moonText;
+        conjEl.textContent = conjText;
+        conjEl.className = "hl-val" + (conjs.length ? " conj" : "");
       }
 
       function updateInspectorPanel() {
@@ -2788,6 +3588,316 @@ body[data-page="tonight"] .watchlist-section{display:block}
       }
 
       /* =========================================================
+       * 3. Live Gyroscope AR Sky Pointer ("Point at Sky" Mode)
+       * ========================================================= */
+      const arState = {
+        active: false,
+        manual: false,
+        az: 180,
+        alt: 35,
+        rawAz: 180,
+        rawAlt: 35,
+        hasSensor: false,
+        targetKey: null,
+        targetSep: 999,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        note: ""
+      };
+
+      function onArOrient(e) {
+        if (!arState.active || arState.manual) return;
+        let alpha = e.alpha;
+        if (e.webkitCompassHeading != null) alpha = 360 - e.webkitCompassHeading;
+        else if (!e.absolute && e.alpha == null) return;
+        if (alpha == null || e.beta == null) return;
+        const cA = Math.cos(alpha * D2R), sA = Math.sin(alpha * D2R);
+        const cB = Math.cos(e.beta * D2R), sB = Math.sin(e.beta * D2R);
+        const cG = Math.cos((e.gamma || 0) * D2R), sG = Math.sin((e.gamma || 0) * D2R);
+        // Back-of-phone pointing vector in ENU frame
+        const fx = -(cG * sA * sB + cA * sG);
+        const fy = -(sA * sG - cA * cG * sB);
+        const fz = -cB * cG;
+        const newAz = ((Math.atan2(fx, fy) / D2R) + 360) % 360;
+        const newAlt = Math.asin(Math.max(-1, Math.min(1, fz))) / D2R;
+        // Exponential low-pass smoothing with wrap-aware azimuth delta
+        let dAz = newAz - arState.az;
+        if (dAz > 180) dAz -= 360;
+        if (dAz < -180) dAz += 360;
+        arState.az = ((arState.az + dAz * 0.25) + 360) % 360;
+        arState.alt = arState.alt + (newAlt - arState.alt) * 0.25;
+        arState.hasSensor = true;
+      }
+
+      function updateArStrip() {
+        const strip = document.getElementById("arStatusStrip");
+        const badge = document.getElementById("arModeBadge");
+        const read = document.getElementById("arPointReadout");
+        const note = document.getElementById("arNote");
+        const tgtBtn = document.getElementById("arTargetBtn");
+        if (!strip) return;
+        strip.classList.toggle("show", arState.active);
+        if (!arState.active) return;
+        badge.className = "ar-mode-badge" + (arState.manual || !arState.hasSensor ? " manual" : "");
+        badge.textContent = !arState.manual && arState.hasSensor ? "GYRO LIVE" : "MANUAL PAN";
+        read.textContent = `Az ${Math.round(arState.az)}° ${getCompassDir(arState.az)} · Alt ${arState.alt >= 0 ? "+" : ""}${Math.round(arState.alt)}°`;
+        note.textContent = arState.note;
+        if (arState.targetKey && arState.targetSep <= 14) {
+          const b = BODIES.find(x => x.key === arState.targetKey);
+          tgtBtn.style.display = "inline-flex";
+          tgtBtn.textContent = `🎯 ${b ? b.name : arState.targetKey} (${arState.targetSep.toFixed(1)}°)`;
+        } else {
+          tgtBtn.style.display = "none";
+        }
+      }
+
+      function stopArMode() {
+        arState.active = false;
+        arState.hasSensor = false;
+        arState.note = "";
+        ["deviceorientationabsolute", "deviceorientation"].forEach(n => window.removeEventListener(n, onArOrient));
+        const btn = document.getElementById("toggleArBtn");
+        if (btn) {
+          btn.classList.remove("active");
+          btn.setAttribute("aria-pressed", "false");
+          btn.textContent = "📱 Live Gyroscope / Point at Sky";
+        }
+        const stage = document.getElementById("radarStage");
+        if (stage) stage.classList.remove("ar-active");
+        updateArStrip();
+      }
+
+      function startArMode() {
+        arState.active = true;
+        arState.hasSensor = false;
+        arState.manual = false;
+        arState.note = "Waiting for sensor… (or drag to pan)";
+        // Seed initial pointer from currently selected body or South sky
+        const sel = state.liveData[state.selectedBody];
+        if (sel && sel.isAbove) {
+          arState.az = sel.azimuth;
+          arState.alt = Math.max(10, Math.min(80, sel.altitude));
+        }
+        const btn = document.getElementById("toggleArBtn");
+        if (btn) {
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = "📡 AR Active · Stop";
+        }
+        const stage = document.getElementById("radarStage");
+        if (stage) stage.classList.add("ar-active");
+
+        const listen = () => {
+          ["deviceorientationabsolute", "deviceorientation"].forEach(n => window.addEventListener(n, onArOrient));
+          setTimeout(() => {
+            if (arState.active && !arState.hasSensor && !arState.manual) {
+              arState.manual = true;
+              arState.note = "Drag canvas to aim (no compass sensor)";
+              updateArStrip();
+            }
+          }, 1200);
+        };
+        const D = window.DeviceOrientationEvent;
+        if (!D) {
+          arState.manual = true;
+          arState.note = "Drag canvas to aim (no gyroscope API)";
+        } else if (typeof D.requestPermission === "function") {
+          D.requestPermission().then(res => {
+            if (!arState.active) return;
+            if (res === "granted") { arState.note = ""; listen(); }
+            else { arState.manual = true; arState.note = "Permission denied · Drag to aim"; }
+            updateArStrip();
+          }).catch(() => {
+            if (!arState.active) return;
+            arState.manual = true; arState.note = "Sensor blocked · Drag to aim";
+            updateArStrip();
+          });
+        } else {
+          listen();
+        }
+        updateArStrip();
+        drawSkyDome();
+      }
+
+      function drawArSkyDome(ctx, size, cx, cy, R) {
+        const now = getSimTime();
+        const fovDeg = 76; // Visible half-angle radius on screen (~76° from crosshair)
+        const centerV = enu(arState.alt, arState.az);
+        // Right = normalize(center x Up), UpProj = right x center
+        let rx = centerV[1], ry = -centerV[0], rz = 0;
+        let rLen = Math.hypot(rx, ry, rz);
+        if (rLen < 1e-4) { rx = 1; ry = 0; rz = 0; rLen = 1; }
+        rx /= rLen; ry /= rLen;
+        const ux = ry * centerV[2] - rz * centerV[1];
+        const uy = rz * centerV[0] - rx * centerV[2];
+        const uz = rx * centerV[1] - ry * centerV[0];
+
+        const project = (altD, azD) => {
+          const t = enu(altD, azD);
+          const z = t[0] * centerV[0] + t[1] * centerV[1] + t[2] * centerV[2];
+          if (z <= 0.02) return null;
+          const sep = Math.acos(Math.max(-1, Math.min(1, z))) / D2R;
+          if (sep > fovDeg * 1.15) return null;
+          const x = t[0] * rx + t[1] * ry + t[2] * rz;
+          const y = t[0] * ux + t[1] * uy + t[2] * uz;
+          const scale = R / (fovDeg * D2R);
+          const ang = Math.atan2(y, x);
+          const dist = sep * D2R * scale;
+          return { x: cx + Math.cos(ang) * dist, y: cy - Math.sin(ang) * dist, sep };
+        };
+
+        // Deep sky circular viewport
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+        const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.08, cx, cy, R);
+        bgGrad.addColorStop(0, "#1d2230");
+        bgGrad.addColorStop(0.7, "#11141c");
+        bgGrad.addColorStop(1, "#090b10");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        if (milkyWayImg.ready && milkyWayImg.el) {
+          ctx.globalAlpha = 0.28;
+          const shiftX = ((arState.az % 360) / 360) * R * 0.8;
+          const shiftY = (arState.alt / 90) * R * 0.5;
+          ctx.drawImage(milkyWayImg.el, cx - R * 1.4 - shiftX * 0.4, cy - R * 1.4 + shiftY * 0.4, R * 2.8, R * 2.8);
+          ctx.globalAlpha = 1;
+        }
+
+        // Horizon ring curve (Alt = 0°)
+        ctx.strokeStyle = "rgba(229, 169, 59, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        let hStarted = false;
+        for (let az = 0; az <= 360; az += 4) {
+          const p = project(0, az);
+          if (p) { if (!hStarted) { ctx.moveTo(p.x, p.y); hStarted = true; } else ctx.lineTo(p.x, p.y); }
+          else hStarted = false;
+        }
+        ctx.stroke();
+
+        // Subtle altitude parallels (+30°, +60°)
+        ctx.strokeStyle = "rgba(111, 130, 163, 0.22)";
+        ctx.lineWidth = 1;
+        [30, 60].forEach(alt => {
+          ctx.beginPath();
+          let started = false;
+          for (let az = 0; az <= 360; az += 6) {
+            const p = project(alt, az);
+            if (p) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+            else started = false;
+          }
+          ctx.stroke();
+        });
+
+        // Cardinal markers along horizon
+        [["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]].forEach(([lbl, az]) => {
+          const p = project(1.5, az);
+          if (p && Math.hypot(p.x - cx, p.y - cy) < R - 10) {
+            ctx.font = lbl.length === 1 ? `700 12px "Roboto", sans-serif` : `500 9.5px "Roboto", sans-serif`;
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = lbl === "N" ? "#e5a93b" : "rgba(232,238,249,0.75)";
+            ctx.fillText(lbl, p.x, p.y);
+          }
+        });
+
+        // Constellations
+        if (state.showConstellations) {
+          CONSTELLATIONS.forEach(con => {
+            const pts = {};
+            let sx = 0, sy = 0, cnt = 0;
+            Object.entries(con.stars).forEach(([id, [raH, decD]]) => {
+              const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+              const p = project(hor.altitude, hor.azimuth);
+              if (p) { pts[id] = p; sx += p.x; sy += p.y; cnt++; }
+            });
+            ctx.strokeStyle = "rgba(147, 197, 253, 0.34)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            con.lines.forEach(([a, b]) => { if (pts[a] && pts[b]) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); } });
+            ctx.stroke();
+            if (cnt >= 2) {
+              ctx.font = `500 9px "Roboto", sans-serif`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillStyle = "rgba(147, 197, 253, 0.62)";
+              ctx.fillText(con.name, sx / cnt, sy / cnt);
+            }
+          });
+        }
+
+        // Ecliptic dashed arc
+        const eps = 23.43929 * D2R;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.48)";
+        ctx.setLineDash([4, 5]); ctx.lineWidth = 1.3;
+        ctx.beginPath(); let es = false;
+        for (let i = 0; i <= 72; i++) {
+          const lon = (i / 72) * Math.PI * 2;
+          const raH = (((Math.atan2(Math.sin(lon) * Math.cos(eps), Math.cos(lon)) * 12) / Math.PI) + 24) % 24;
+          const decD = Math.asin(Math.sin(eps) * Math.sin(lon)) / D2R;
+          const hor = Astronomy.Horizon(now, state.observer, raH, decD, "normal");
+          const p = project(hor.altitude, hor.azimuth);
+          if (p) { if (!es) { ctx.moveTo(p.x, p.y); es = true; } else ctx.lineTo(p.x, p.y); }
+          else es = false;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Plot celestial bodies & find closest near center crosshair
+        state.radarHits = [];
+        let bestTarget = null;
+        BODIES.forEach(b => {
+          const live = state.liveData[b.key];
+          if (!live) return;
+          if (!live.isAbove && !state.showBelowRadar) return;
+          const p = project(live.altitude, live.azimuth);
+          if (!p) return;
+          if (!bestTarget || p.sep < bestTarget.sep) bestTarget = { key: b.key, name: b.name, sep: p.sep, x: p.x, y: p.y };
+          state.radarHits.push({ key: b.key, x: p.x, y: p.y, hitR: Math.max(18, b.radius + 10) });
+
+          ctx.fillStyle = live.isAbove ? b.color : "rgba(231, 76, 60, 0.8)";
+          ctx.beginPath(); ctx.arc(p.x, p.y, b.radius, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = live.isAbove ? "#2ecc71" : "#e74c3c";
+          ctx.lineWidth = 1.2; ctx.stroke();
+
+          ctx.font = `600 10.5px "Roboto", sans-serif`;
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillStyle = live.isAbove ? "#e8eef9" : "#fca5a5";
+          ctx.fillText(b.name, p.x + b.radius + 5, p.y);
+        });
+
+        // Highlight target closest to center crosshair (<= 14°)
+        arState.targetKey = bestTarget ? bestTarget.key : null;
+        arState.targetSep = bestTarget ? bestTarget.sep : 999;
+        if (bestTarget && bestTarget.sep <= 14) {
+          ctx.strokeStyle = "#ffd275";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.arc(bestTarget.x, bestTarget.y, 14, 0, Math.PI * 2); ctx.stroke();
+          if (bestTarget.sep <= 8 && state.selectedBody !== bestTarget.key) {
+            state.selectedBody = bestTarget.key;
+            updateInspectorPanel();
+          }
+        }
+
+        // Central AR pointing crosshair reticle
+        ctx.strokeStyle = bestTarget && bestTarget.sep <= 8 ? "#2ecc71" : "rgba(229, 169, 59, 0.88)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.moveTo(cx - 28, cy); ctx.lineTo(cx - 9, cy);
+        ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 28, cy);
+        ctx.moveTo(cx, cy - 28); ctx.lineTo(cx, cy - 9);
+        ctx.moveTo(cx, cy + 9); ctx.lineTo(cx, cy + 28);
+        ctx.stroke();
+
+        ctx.restore();
+        // Outer golden rim ring
+        ctx.strokeStyle = "rgba(229, 169, 59, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        updateArStrip();
+      }
+
+      /* =========================================================
        * 360° Sky Dome Polar Radar Renderer
        * ========================================================= */
       function drawSkyDome() {
@@ -2811,6 +3921,12 @@ body[data-page="tonight"] .watchlist-section{display:block}
         const cy = size / 2;
         const pad = 34;
         const R = Math.max(80, size / 2 - pad);
+
+        if (arState.active) {
+          drawArSkyDome(ctx, size, cx, cy, R);
+          ctx.restore();
+          return;
+        }
 
         // Deep sky dome disk background (+ subtle Milky Way texture when available)
         ctx.save();
@@ -3136,12 +4252,15 @@ body[data-page="tonight"] .watchlist-section{display:block}
         if (state.page === "solar" && !orr.timer) drawOrrery();
 
         if (state.page === "events") {
-          const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+          const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${state.showerYear}`;
           if (state.lastEventsDayKey !== dk) renderEvents();
         }
 
         if (state.detailBody) {
           updateDetailModalUI();
+          if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
+            renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
+          }
         }
       }
 
@@ -3199,11 +4318,24 @@ body[data-page="tonight"] .watchlist-section{display:block}
         state.detailBody = bodyKey;
         const m = BODIES.find(b => b.key === bodyKey);
         document.getElementById("detailCrumb").innerHTML = `<a data-go="home">Home</a> » ${m.cat === "sun" ? "" : `<a data-go="${m.cat}">${CATS[m.cat]}</a> » `}${m.name}`;
-        renderBodyCanvas(document.getElementById("detailCanvas"), bodyKey, {
+        const dCanvas = document.getElementById("detailCanvas");
+        const dReset = document.getElementById("detailReset3dBtn");
+        const dv = getView3D(dCanvas);
+        if (dv) { dv.yaw = 0; dv.pitch = 0; dv.zoom = 1; updateResetBtn3D(dCanvas, dv); }
+        bindInteractive3DCanvas(dCanvas, dReset);
+        renderBodyCanvas(dCanvas, bodyKey, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
           phaseFrac: state.liveData.Moon ? state.liveData.Moon.phaseFraction : 1,
           ringTiltDeg: state.staticData.Saturn ? state.staticData.Saturn.ringTilt : 18
         });
+        const jWrap = document.getElementById("detailJupMoonsWrap");
+        if (jWrap) {
+          const isJup = bodyKey === "Jupiter";
+          jWrap.style.display = isJup ? "block" : "none";
+          if (isJup && state.showJupMoonsDetail) {
+            renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
+          }
+        }
         updateDetailModalUI();
         document.getElementById("detailModal").classList.add("open");
       }
@@ -3216,6 +4348,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
 
       function go(page) {
         closeDetailModal();
+        if (page !== "radar" && arState.active) stopArMode();
         state.page = document.body.dataset.page = page;
         state.view = page === "radar" ? "radar" : "ephemeris";
         document.getElementById("viewEphemeris").classList.toggle("active", !["radar","solar","events"].includes(page));
@@ -3592,6 +4725,66 @@ body[data-page="tonight"] .watchlist-section{display:block}
           toggleConstBtn.textContent = state.showConstellations ? "Show Constellations" : "Constellations Off";
           drawSkyDome();
         });
+
+        /* 2. Detail Modal Jupiter Galilean Moons Toggle */
+        const dJupBtn = document.getElementById("detailJupMoonsToggle");
+        const dJupPanel = document.getElementById("detailJupMoonsPanel");
+        if (dJupBtn && dJupPanel) {
+          dJupBtn.addEventListener("click", () => {
+            state.showJupMoonsDetail = !state.showJupMoonsDetail;
+            dJupBtn.classList.toggle("active", state.showJupMoonsDetail);
+            dJupBtn.setAttribute("aria-expanded", state.showJupMoonsDetail ? "true" : "false");
+            dJupBtn.textContent = state.showJupMoonsDetail
+              ? "Hide Moons (Io, Europa, Ganymede, Callisto)"
+              : "Show Moons (Io, Europa, Ganymede, Callisto)";
+            dJupPanel.classList.toggle("open", state.showJupMoonsDetail);
+            if (state.showJupMoonsDetail) {
+              renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
+            }
+          });
+        }
+
+        /* 3. Live Gyroscope AR Sky Pointer Toggle & Manual Pan Fallback */
+        const toggleArBtn = document.getElementById("toggleArBtn");
+        if (toggleArBtn) {
+          toggleArBtn.addEventListener("click", () => {
+            if (arState.active) stopArMode();
+            else startArMode();
+          });
+        }
+        const arTargetBtn = document.getElementById("arTargetBtn");
+        if (arTargetBtn) {
+          arTargetBtn.addEventListener("click", () => {
+            if (arState.targetKey) {
+              state.selectedBody = arState.targetKey;
+              updateInspectorPanel();
+            }
+          });
+        }
+        const skyCanvas = document.getElementById("skyDomeCanvas");
+        skyCanvas.addEventListener("pointerdown", (e) => {
+          if (!arState.active) return;
+          arState.dragging = true;
+          arState.lastX = e.clientX;
+          arState.lastY = e.clientY;
+          skyCanvas.setPointerCapture(e.pointerId);
+        });
+        skyCanvas.addEventListener("pointermove", (e) => {
+          if (!arState.active || !arState.dragging) return;
+          const dx = e.clientX - arState.lastX;
+          const dy = e.clientY - arState.lastY;
+          if (Math.hypot(dx, dy) < 2) return;
+          arState.lastX = e.clientX;
+          arState.lastY = e.clientY;
+          arState.manual = true;
+          arState.note = "Manual pan (tap AR button to restart)";
+          arState.az = ((arState.az - dx * 0.35) + 360) % 360;
+          arState.alt = Math.max(-20, Math.min(90, arState.alt + dy * 0.35));
+          drawSkyDome();
+        });
+        const stopArDrag = () => { arState.dragging = false; };
+        skyCanvas.addEventListener("pointerup", stopArDrag);
+        skyCanvas.addEventListener("pointercancel", stopArDrag);
       }
 
       /* =========================================================
