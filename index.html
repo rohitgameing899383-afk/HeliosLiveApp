@@ -1319,12 +1319,17 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           }
 
           if (b.star) { equatorOf(b, now); mag = b.star.mag; }
-          const curve = dayCurve(b, dayStart), peak = findPeak(b, curve);
+          const curve = dayCurve(b, dayStart);
+          let peak = findPeak(b, curve);
           if (b.orbit) {
             riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
             const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
             transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
             if (b.orbit.H) { const q = equatorOf(b, now); mag = b.orbit.H + 5*Math.log10(q.helio*q.dist); }
+          } else if (transitDate) {
+            const exactAlt = altAt(b, +transitDate);
+            transitAlt = exactAlt;
+            peak = { time: transitDate, alt: exactAlt };
           }
 
           let mtrend = 0, tonight = -90;
