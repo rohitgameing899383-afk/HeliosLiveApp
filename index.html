@@ -73,6 +73,9 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .dms-value{font-size:1rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dms-label,.compass-tag{font-size:.74rem;color:var(--text-muted)}.compass-tag{margin-left:5px;color:var(--gold)}
 .rts-row{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:6px 0}
+.vis-note{display:none;font-size:.72rem;font-weight:500;padding:3px 8px;border-radius:4px;align-self:center;letter-spacing:.01em}
+.vis-note.never-rises{display:inline-block;color:#e5a93b;background:rgba(229,169,59,.10);border:1px solid rgba(229,169,59,.28)}
+.vis-note.circumpolar{display:inline-block;color:var(--text-muted);background:rgba(176,176,176,.08);border:1px solid rgba(176,176,176,.22)}
 .metric-col{display:flex;flex-direction:column}.metric-val{font-size:.82rem}
 .card-links{display:flex;justify-content:center;gap:10px}
 .empty-state{grid-column:1/-1;text-align:center;padding:30px}
@@ -2613,6 +2616,10 @@ body[data-page="tonight"] .watchlist-section{display:block}
           if (b.star) { equatorOf(b, now); mag = b.star.mag; }
           const curve = dayCurve(b, dayStart);
           let peak = findPeak(b, curve);
+          let minAlt = Infinity;
+          for (let ci = 0; ci < curve.length; ci++) {
+            if (curve[ci][1] < minAlt) minAlt = curve[ci][1];
+          }
           if (b.orbit) {
             riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
             const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
@@ -2632,7 +2639,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
 
           nextStatic[b.key] = {
             mtrend, tonight,
-            curve, peak,
+            curve, peak, minAlt,
             dayStart,
             riseDate,
             setDate,
@@ -2779,6 +2786,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
               <span class="horizon-pill"></span>
               <div class="rts-row">${["Rise","Transit","Set"].map(n => `<div class="metric-col"><span class="metric-label">${n}</span>${r(n.toLowerCase())}</div>`).join("")}</div>
+              <div class="vis-note" data-role="visnote"></div>
               <div><span class="metric-label">Today’s max altitude</span> ${r("peak")}</div>
               <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
             grid.appendChild(el);
@@ -2887,6 +2895,18 @@ body[data-page="tonight"] .watchlist-section{display:block}
           ref.mag.textContent = formatMagnitude(st.mag);
           if (Math.abs(st.mtrend) > 0.001) arrow(ref.mtrend, st.mtrend < 0, st.mtrend < 0 ? "Brightening" : "Fading");
           ref.rise.textContent = time(st.riseDate); ref.transit.textContent = time(st.transitDate); ref.set.textContent = time(st.setDate);
+          if (ref.visnote) {
+            if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate) {
+              ref.visnote.className = "vis-note never-rises";
+              ref.visnote.textContent = "Never rises at this latitude (max alt < 0°)";
+            } else if (st.minAlt > 0 && !st.riseDate && !st.setDate) {
+              ref.visnote.className = "vis-note circumpolar";
+              ref.visnote.textContent = "Circumpolar (never sets)";
+            } else {
+              ref.visnote.className = "vis-note";
+              ref.visnote.textContent = "";
+            }
+          }
           ref.peak.textContent = `${st.peak.alt.toFixed(1)}° at ${time(st.peak.time)}`;
           const lit = (b.isPlanet || b.key === "Moon") && typeof live.phaseFraction === "number" ? `, ${(live.phaseFraction*100).toFixed(0)}% lit` : "";
           ref.info.textContent = `Distance ${formatDistance(b.key, live.geoDist)}${lit}`;
