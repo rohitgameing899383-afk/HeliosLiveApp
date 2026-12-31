@@ -1,0 +1,6 @@
+{
+  "name": "Helios Live Ephemeris",
+  "description": "Real-time astronomical ephemeris tracker and 360-degree sky dome radar powered by astronomy-engine, featuring live DMS horizon coordinates, rise/transit/set times, planet visuals, and GPS or manual location entry.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
