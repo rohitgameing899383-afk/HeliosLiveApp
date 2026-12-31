@@ -1,4 +1,5 @@
-const CACHE_NAME = 'helios-live-v1.1.2';
+const CACHE_NAME = 'helios-live-v1.1.3';
+
 
 
 
