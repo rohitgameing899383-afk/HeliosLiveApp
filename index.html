@@ -44,8 +44,8 @@ a{color:var(--gold);text-decoration:underline;cursor:pointer}
 .logo{color:var(--gold);font-weight:700;font-size:1.3rem;white-space:nowrap;line-height:1.1;margin-right:auto}
 .logo svg{width:.82em;height:.82em;vertical-align:-.04em}
 .logo small{display:block;font-size:.58rem;font-weight:400;color:var(--text-muted)}
-.location-btn{background:#000a;border:1px solid var(--line);border-radius:20px;padding:4px 10px;min-width:0;max-width:46%;text-align:right;font-size:.74rem}
-.location-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.location-coords,.clock-utc{display:none}.clock-local{color:var(--gold)}
+.location-btn{background:#000a;border:1px solid var(--line);border-radius:20px;padding:4px 10px;min-width:0;max-width:48%;text-align:right;font-size:.74rem}
+.location-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.location-coords,.clock-utc{display:none}.clock-local{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .subnav{display:flex;gap:18px;overflow-x:auto;background:var(--navy);padding:10px 14px;white-space:nowrap}
 .subnav a.active{font-weight:700;color:#f0b443}
 #drawer{display:none;position:absolute;left:0;top:100%;background:var(--navy);border:1px solid var(--line);padding:8px 24px}
@@ -261,6 +261,42 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .shower-meta strong{color:var(--text-primary);font-weight:600}
 .shower-meter{height:5px;border-radius:999px;background:#141414;overflow:hidden;border:1px solid #333}
 .shower-meter-fill{height:100%;border-radius:999px}
+/* Naval Millisecond Tick Toggle, Naval Observatory Telemetry & NASA JPL Horizons */
+.setting-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.setting-toggle-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.setting-toggle-title{font-size:.86rem;font-weight:700;color:var(--text-primary)}
+.setting-toggle-sub{font-size:.72rem;color:var(--text-muted);line-height:1.3}
+.switch-wrap{position:relative;display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer}
+.switch-wrap input{position:absolute;opacity:0;width:0;height:0}
+.switch-track{width:42px;height:24px;border-radius:999px;background:#3a3a3a;border:1px solid #555;position:relative;transition:background-color .18s,border-color .18s}
+.switch-track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#d4d4d4;transition:transform .18s,background-color .18s}
+.switch-wrap input:checked+.switch-track{background:rgba(229,169,59,.28);border-color:var(--gold)}
+.switch-wrap input:checked+.switch-track::after{transform:translateX(18px);background:var(--gold)}
+.switch-wrap input:focus-visible+.switch-track{outline:2px solid var(--gold);outline-offset:2px}
+.naval-card,.jpl-card{background:#181818;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.naval-card{border-color:rgba(229,169,59,.35)}
+.jpl-card{border-color:rgba(125,211,252,.32)}
+.naval-head,.jpl-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.naval-title{font-size:.86rem;font-weight:700;color:var(--gold);letter-spacing:.01em}
+.jpl-title{font-size:.86rem;font-weight:700;color:#7dd3fc;letter-spacing:.01em}
+.naval-badge{font-size:.64rem;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:4px;border:1px solid rgba(229,169,59,.45);color:var(--gold);background:rgba(229,169,59,.10);white-space:nowrap}
+.naval-badge.hz{color:var(--above-green);border-color:rgba(46,204,113,.45);background:rgba(46,204,113,.10)}
+.naval-grid,.jpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.naval-cell{background:#222;border:1px solid #333;border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.naval-cell .val{font-size:.86rem;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.naval-cell .val.accent{color:#ffd275}
+.naval-foot{font-size:.68rem;color:var(--text-muted);line-height:1.3}
+.jpl-btn{background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.5);color:#bae6fd;border-radius:6px;padding:7px 11px;font-size:.76rem;font-weight:700;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.jpl-btn:hover:not(:disabled){background:rgba(56,189,248,.24);border-color:#7dd3fc}
+.jpl-btn:disabled{opacity:.65;cursor:wait}
+.jpl-badge{display:inline-flex;align-items:center;gap:4px;font-size:.64rem;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.jpl-badge.live{color:var(--above-green);border-color:rgba(46,204,113,.5);background:rgba(46,204,113,.14)}
+.jpl-badge.fallback{color:#e5a93b;border-color:rgba(229,169,59,.45);background:rgba(229,169,59,.12)}
+.jpl-badge.idle{color:var(--text-muted);border-color:var(--line);background:#222}
+.jpl-status{font-size:.73rem;color:var(--text-muted);line-height:1.35}
+.jpl-status.ok{color:#86efac}
+.jpl-status.warn{color:#fcd34d}
+@media(max-width:420px){.naval-grid,.jpl-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-page="home">
@@ -590,6 +626,17 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         </div>
       </div>
 
+      <div class="setting-toggle-row">
+        <div class="setting-toggle-info">
+          <label class="setting-toggle-title" for="msTickToggle">Naval Millisecond Tick (50ms)</label>
+          <span class="setting-toggle-sub">20Hz live clock (.SSS) &amp; sub-arcsecond Alt/Az (0.01"). Heavy RTS &amp; charts stay cached.</span>
+        </div>
+        <label class="switch-wrap" aria-label="Toggle Naval Millisecond Tick 50ms">
+          <input type="checkbox" id="msTickToggle" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+
       <button type="button" class="btn-secondary" id="exportBtn">⬇ Export HTML</button>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelLocationBtn">Cancel</button>
@@ -700,6 +747,69 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         </div>
       </div>
 
+      <section class="naval-card" aria-label="Naval and Observatory Telemetry">
+        <div class="naval-head">
+          <span class="naval-title">Naval &amp; Observatory Telemetry</span>
+          <span class="naval-badge" id="detailNavalBadge">USNO · 20Hz</span>
+        </div>
+        <div class="naval-grid">
+          <div class="naval-cell">
+            <span class="metric-label">Julian Date (JD)</span>
+            <span class="val mono" id="detailJD">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">Modified JD (MJD)</span>
+            <span class="val mono" id="detailMJD">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">GMST (Mean Sidereal)</span>
+            <span class="val mono" id="detailGMST">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">LAST (Local Apparent)</span>
+            <span class="val mono" id="detailLAST">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">GHA (Greenwich Hour Angle)</span>
+            <span class="val mono accent" id="detailGHA">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">LHA (Local Hour Angle)</span>
+            <span class="val mono accent" id="detailLHA">--</span>
+          </div>
+        </div>
+        <div class="naval-foot">Almanac format: GHA/LHA in DDD° MM.M' W from meridian · Sidereal time from UT1 &amp; apparent equinox</div>
+      </section>
+
+      <section class="jpl-card" id="detailJplWrap" style="display:none;" aria-label="NASA JPL Horizons Ephemeris">
+        <div class="jpl-head">
+          <span class="jpl-title">NASA JPL Horizons Live Check</span>
+          <span class="jpl-badge idle" id="detailJplBadge">Local Engine</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="jpl-btn" id="detailJplBtn">Fetch NASA JPL Ephemeris</button>
+          <span class="jpl-status" id="detailJplStatus">Optional live topocentric verification from ssd.jpl.nasa.gov</span>
+        </div>
+        <div class="jpl-grid" id="detailJplGrid" style="display:none;">
+          <div class="naval-cell">
+            <span class="metric-label">Range Δ (Geocentric)</span>
+            <span class="val mono" id="jplDist">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">Range Rate (dΔ/dt)</span>
+            <span class="val mono" id="jplRate">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">Visual Magnitude</span>
+            <span class="val mono" id="jplMag">--</span>
+          </div>
+          <div class="naval-cell">
+            <span class="metric-label">Source / Timestamp</span>
+            <span class="val mono" id="jplTime">--</span>
+          </div>
+        </div>
+      </section>
+
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="detailCloseBtn">Close</button>
         <button type="button" class="btn-primary" id="detailLocateRadarBtn">Plot on Sky Dome</button>
@@ -720,6 +830,16 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       const AU_TO_KM = 149597870.7;
       const STORAGE_KEY = "helios_saved_location_v1";
       const LEGACY_STORAGE_KEY = "helios_observer_v1";
+      const MS_TICK_STORAGE_KEY = "helios_naval_ms_tick_v1";
+      const JPL_COMMANDS = {
+        Halley: "90000030",
+        Encke: "90000002",
+        "C/2023 A3": "C/2023 A3",
+        Ceres: "1;",
+        Vesta: "4;",
+        Pallas: "2;",
+        Juno: "3;"
+      };
       const DEFAULT_LOCATION = {
         name: "New Delhi",
         lat: 28.6139,
@@ -922,8 +1042,51 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         showJupMoonsCard: false,
         showJupMoonsDetail: false,
         showerYear: new Date().getFullYear(),
-        lastHighlightsSig: ""
+        lastHighlightsSig: "",
+        navalMsTick: loadMsTickPref(),
+        lastSlowTickMs: 0,
+        lastAltGraphMs: 0,
+        lastAltGraphBody: "",
+        forceSlowUpdate: true,
+        jplCache: {},
+        jplAbort: null
       };
+
+      function loadMsTickPref() {
+        try {
+          const raw = localStorage.getItem(MS_TICK_STORAGE_KEY);
+          if (raw === "0") return false;
+          if (raw === "1") return true;
+        } catch (_e) {}
+        return true;
+      }
+
+      function saveMsTickPref(enabled) {
+        try {
+          localStorage.setItem(MS_TICK_STORAGE_KEY, enabled ? "1" : "0");
+        } catch (_e) {}
+      }
+
+      function restartTickTimer() {
+        if (state.tickTimer) {
+          window.clearInterval(state.tickTimer);
+          state.tickTimer = null;
+        }
+        if (!state.engineReady) return;
+        const intervalMs = state.navalMsTick ? 50 : 200;
+        state.tickTimer = window.setInterval(tick, intervalMs);
+      }
+
+      function setNavalMsTick(enabled) {
+        state.navalMsTick = Boolean(enabled);
+        saveMsTickPref(state.navalMsTick);
+        const toggle = document.getElementById("msTickToggle");
+        if (toggle) toggle.checked = state.navalMsTick;
+        renderHeaderLocation();
+        state.forceSlowUpdate = true;
+        restartTickTimer();
+        tick();
+      }
 
       function isSimulatedMode() {
         return state.timeSpeed !== 1 || state.simOffsetActive;
@@ -1253,12 +1416,14 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         return `${Math.abs(lat).toFixed(4)}° ${latHem}, ${Math.abs(lon).toFixed(4)}° ${lonHem}`;
       }
 
-      function formatSignedDMS(deg) {
+      function formatSignedDMS(deg, useHundredths) {
+        const hi = typeof useHundredths === "boolean" ? useHundredths : Boolean(state && state.navalMsTick);
+        const scale = hi ? 100 : 10;
         const sign = deg < 0 ? "-" : "+";
         const abs = Math.abs(deg);
-        let totalTenths = Math.round(abs * 3600 * 10);
-        const tenths = totalTenths % 10;
-        let totalSec = Math.floor(totalTenths / 10);
+        let totalUnits = Math.round(abs * 3600 * scale);
+        const frac = totalUnits % scale;
+        let totalSec = Math.floor(totalUnits / scale);
         const s = totalSec % 60;
         let totalMin = Math.floor(totalSec / 60);
         const m = totalMin % 60;
@@ -1266,20 +1431,24 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         const dd = String(d).padStart(2, "0");
         const mm = String(m).padStart(2, "0");
         const ss = String(s).padStart(2, "0");
-        return `${sign}${dd}° ${mm}' ${ss}.${tenths}"`;
+        const fracStr = String(frac).padStart(hi ? 2 : 1, "0");
+        return `${sign}${dd}° ${mm}' ${ss}.${fracStr}"`;
       }
 
-      function formatAzimuthDMS(deg) {
+      function formatAzimuthDMS(deg, useHundredths) {
+        const hi = typeof useHundredths === "boolean" ? useHundredths : Boolean(state && state.navalMsTick);
+        const scale = hi ? 100 : 10;
         let norm = ((deg % 360) + 360) % 360;
-        let totalTenths = Math.round(norm * 3600 * 10);
-        if (totalTenths >= 360 * 3600 * 10) totalTenths = 0;
-        const tenths = totalTenths % 10;
-        let totalSec = Math.floor(totalTenths / 10);
+        let totalUnits = Math.round(norm * 3600 * scale);
+        if (totalUnits >= 360 * 3600 * scale) totalUnits = 0;
+        const frac = totalUnits % scale;
+        let totalSec = Math.floor(totalUnits / scale);
         const s = totalSec % 60;
         let totalMin = Math.floor(totalSec / 60);
         const m = totalMin % 60;
         const d = Math.floor(totalMin / 60);
-        return `${String(d).padStart(3, "0")}° ${String(m).padStart(2, "0")}' ${String(s).padStart(2, "0")}.${tenths}"`;
+        const fracStr = String(frac).padStart(hi ? 2 : 1, "0");
+        return `${String(d).padStart(3, "0")}° ${String(m).padStart(2, "0")}' ${String(s).padStart(2, "0")}.${fracStr}"`;
       }
 
       function formatRA(hours) {
@@ -1293,6 +1462,35 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         const m = totalMin % 60;
         const h = Math.floor(totalMin / 60);
         return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}.${tenths}s`;
+      }
+
+      function formatAlmanacAngle(deg) {
+        let norm = ((deg % 360) + 360) % 360;
+        let totalTenthsMin = Math.round(norm * 600);
+        if (totalTenthsMin >= 360 * 600) totalTenthsMin = 0;
+        const d = Math.floor(totalTenthsMin / 600);
+        const rem = totalTenthsMin % 600;
+        const m = Math.floor(rem / 10);
+        const t = rem % 10;
+        return `${String(d).padStart(3, "0")}° ${String(m).padStart(2, "0")}.${t}'`;
+      }
+
+      function computeNavalTelemetry(date, lonDeg, raHours) {
+        const astroTime = Astronomy.MakeTime(date);
+        const ut = astroTime.ut;
+        const jd = ut + 2451545.0;
+        const mjd = jd - 2400000.5;
+        // IAU 1982 / Meeus Ch. 12 GMST from UT days since J2000.0
+        const T = ut / 36525.0;
+        let gmstDeg = 280.46061837 + 360.98564736629 * ut + 0.000387933 * T * T - (T * T * T) / 38710000.0;
+        gmstDeg = ((gmstDeg % 360) + 360) % 360;
+        const gmstHours = gmstDeg / 15.0;
+        // Greenwich Apparent Sidereal Time directly from astronomy-engine
+        const gastHours = ((Astronomy.SiderealTime(date) % 24) + 24) % 24;
+        const lastHours = (((gastHours + lonDeg / 15.0) % 24) + 24) % 24;
+        const ghaDeg = typeof raHours === "number" ? (((gastHours - raHours) * 15.0) % 360 + 360) % 360 : NaN;
+        const lhaDeg = Number.isFinite(ghaDeg) ? (((ghaDeg + lonDeg) % 360) + 360) % 360 : NaN;
+        return { jd, mjd, gmstHours, gastHours, lastHours, ghaDeg, lhaDeg };
       }
 
       function getCompassDir(az) {
@@ -1366,11 +1564,15 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         return `${m}m`;
       }
 
-      function formatClockTime(date, useUtc) {
+      function formatClockTime(date, useUtc, withMs) {
         const h = useUtc ? date.getUTCHours() : date.getHours();
         const m = useUtc ? date.getUTCMinutes() : date.getMinutes();
         const s = useUtc ? date.getUTCSeconds() : date.getSeconds();
-        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        const base = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        const showMs = typeof withMs === "boolean" ? withMs : Boolean(state && state.navalMsTick);
+        if (!showMs) return base;
+        const ms = useUtc ? date.getUTCMilliseconds() : date.getMilliseconds();
+        return `${base}.${String(ms).padStart(3, "0")}`;
       }
 
       function formatMagnitude(mag) {
@@ -3338,7 +3540,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         renderTwilight(obs, dayStart, sunStatic.transitDate);
       }
 
-      function computeLivePositions(now) {
+      function computeLivePositions(now, onlyKeys) {
         const obs = state.observer;
         let aboveCount = 0;
 
@@ -3349,6 +3551,10 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         } catch (_e) {}
 
         BODIES.forEach((b) => {
+          if (onlyKeys && !onlyKeys.has(b.key)) {
+            if (state.liveData[b.key] && state.liveData[b.key].isAbove) aboveCount++;
+            return;
+          }
           const bodyId = getBodyEnum(b.key);
           const equ = equatorOf(b, now);
           const hor = Astronomy.Horizon(now, obs, equ.ra, equ.dec, "normal");
@@ -3398,8 +3604,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         document.getElementById("headerLocName").textContent = state.location.name;
         const coordText = formatDecimalCoords(state.location.lat, state.location.lon);
         document.getElementById("headerLocCoords").textContent = coordText;
+        const modeLabel = state.navalMsTick ? "Live 50ms Naval telemetry (20Hz)" : "Live 200ms topocentric DMS";
         document.getElementById("observerMetaLine").textContent =
-          `${coordText}, ${state.location.elev} m · Atmospheric refraction enabled · Live 200ms topocentric DMS`;
+          `${coordText}, ${state.location.elev} m · Atmospheric refraction enabled · ${modeLabel}`;
       }
 
       function renderSummaryStrip() {
@@ -3813,16 +4020,249 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         });
       }
 
-      function updateDetailModalUI() {
+      function updateCardsLiveFast() {
+        const page = state.page;
+        BODIES.forEach((b) => {
+          const ref = state.cardRefs[b.key], live = state.liveData[b.key];
+          if (!ref || !live || ref.el.style.display === "none") return;
+          if (page !== "home" && page !== b.cat && page !== "now" && page !== "tonight" && page !== "starsdeep") return;
+          ref.alt.className = "dms-value " + (live.isAbove ? "alt-above" : "alt-below");
+          ref.alt.textContent = formatSignedDMS(live.altitude);
+          ref.az.textContent = formatAzimuthDMS(live.azimuth);
+          ref.compass.textContent = getCompassDir(live.azimuth);
+        });
+      }
+
+      function formatJplTimestampUtc(d) {
+        const p = n => String(n).padStart(2, "0");
+        return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+      }
+
+      function parseHorizonsResponse(resultText) {
+        if (typeof resultText !== "string") return { ok: false, error: "Empty Horizons response." };
+        if (/No matches found/i.test(resultText) || /Multiple major-bodies match/i.test(resultText)) {
+          return { ok: false, error: "Object not uniquely matched in Horizons." };
+        }
+        const soeIdx = resultText.indexOf("$$SOE");
+        const eoeIdx = resultText.indexOf("$$EOE");
+        if (soeIdx === -1 || eoeIdx === -1 || eoeIdx <= soeIdx) {
+          return { ok: false, error: "Horizons did not return ephemeris rows." };
+        }
+        const preLines = resultText.slice(0, soeIdx).trim().split(/\r?\n/);
+        let headerLine = "";
+        for (let i = preLines.length - 1; i >= 0; i--) {
+          if (preLines[i].includes("Date__") && preLines[i].includes(",")) {
+            headerLine = preLines[i];
+            break;
+          }
+        }
+        const dataLines = resultText.slice(soeIdx + 5, eoeIdx).trim().split(/\r?\n/).filter(l => l.trim().includes(","));
+        if (!dataLines.length) return { ok: false, error: "No ephemeris data row found." };
+
+        const headers = headerLine ? headerLine.split(",").map(h => h.trim().toLowerCase()) : [];
+        const cols = dataLines[0].split(",").map(c => c.trim());
+        const findCol = (patterns) => headers.findIndex(h => patterns.some(rx => rx.test(h)));
+
+        let deltaIdx = findCol([/^delta$/]);
+        let deldotIdx = findCol([/^deldot$/]);
+        let magIdx = findCol([/^apmag$/, /^t-mag$/, /^v$/]);
+        let nMagIdx = findCol([/^n-mag$/]);
+
+        // Fallback positional parsing for CSV_FORMAT='YES' QUANTITIES='9,20'
+        if (deltaIdx === -1 && cols.length >= 6) deltaIdx = cols.length - 2;
+        if (deldotIdx === -1 && cols.length >= 6) deldotIdx = cols.length - 1;
+        if (magIdx === -1 && cols.length >= 5) magIdx = 3;
+
+        const parseNum = (idx) => {
+          if (idx < 0 || idx >= cols.length) return null;
+          const v = parseFloat(cols[idx]);
+          return Number.isFinite(v) ? v : null;
+        };
+
+        const deltaAU = parseNum(deltaIdx);
+        const deldotKmS = parseNum(deldotIdx);
+        const mag = parseNum(magIdx);
+        const nMag = parseNum(nMagIdx);
+        if (deltaAU === null && deldotKmS === null && mag === null) {
+          return { ok: false, error: "Could not parse Horizons columns." };
+        }
+        return {
+          ok: true,
+          deltaAU,
+          deldotKmS,
+          mag,
+          nMag,
+          epochUtc: cols[0] || ""
+        };
+      }
+
+      function renderJplCard(bodyKey) {
+        const wrap = document.getElementById("detailJplWrap");
+        if (!wrap) return;
+        const meta = BODIES.find(b => b.key === bodyKey);
+        const isSmallBody = meta && (meta.cat === "comets" || meta.cat === "asteroids");
+        wrap.style.display = isSmallBody ? "flex" : "none";
+        if (!isSmallBody) return;
+
+        const badge = document.getElementById("detailJplBadge");
+        const status = document.getElementById("detailJplStatus");
+        const grid = document.getElementById("detailJplGrid");
+        const btn = document.getElementById("detailJplBtn");
+        const entry = state.jplCache[bodyKey];
+
+        if (!entry) {
+          badge.className = "jpl-badge idle";
+          badge.textContent = "Local Engine";
+          status.className = "jpl-status";
+          status.textContent = "Optional live topocentric verification from ssd.jpl.nasa.gov";
+          grid.style.display = "none";
+          btn.textContent = "Fetch NASA JPL Ephemeris";
+          btn.disabled = false;
+          return;
+        }
+
+        if (entry.loading) {
+          badge.className = "jpl-badge idle";
+          badge.textContent = "Querying JPL…";
+          status.className = "jpl-status";
+          status.textContent = "Contacting NASA JPL Horizons API…";
+          btn.disabled = true;
+          return;
+        }
+
+        btn.disabled = false;
+        btn.textContent = entry.live ? "Refresh NASA JPL Ephemeris" : "Retry NASA JPL Ephemeris";
+        grid.style.display = "grid";
+
+        if (entry.live) {
+          badge.className = "jpl-badge live";
+          badge.textContent = "● NASA JPL Live";
+          status.className = "jpl-status ok";
+          status.textContent = `Verified topocentric ephemeris from JPL Horizons (${entry.epochUtc || "live"} UTC)`;
+          document.getElementById("jplDist").textContent =
+            typeof entry.deltaAU === "number" ? `${entry.deltaAU.toFixed(5)} AU` : "—";
+          document.getElementById("jplRate").textContent =
+            typeof entry.deldotKmS === "number" ? `${entry.deldotKmS >= 0 ? "+" : ""}${entry.deldotKmS.toFixed(2)} km/s` : "—";
+          let magStr = typeof entry.mag === "number" ? formatMagnitude(entry.mag) : "—";
+          if (typeof entry.nMag === "number") magStr += ` (N: ${formatMagnitude(entry.nMag)})`;
+          document.getElementById("jplMag").textContent = magStr;
+          document.getElementById("jplTime").textContent = `JPL · ${entry.fetchedLabel}`;
+        } else {
+          badge.className = "jpl-badge fallback";
+          badge.textContent = "Engine Fallback";
+          status.className = "jpl-status warn";
+          status.textContent = `${entry.error} — showing astronomy-engine Keplerian fallback.`;
+          const live = state.liveData[bodyKey] || {};
+          const st = state.staticData[bodyKey] || {};
+          document.getElementById("jplDist").textContent =
+            typeof live.geoDist === "number" ? `${live.geoDist.toFixed(4)} AU` : "—";
+          document.getElementById("jplRate").textContent = "N/A (offline)";
+          document.getElementById("jplMag").textContent = formatMagnitude(st.mag);
+          document.getElementById("jplTime").textContent = `Local · ${entry.fetchedLabel}`;
+        }
+      }
+
+      async function fetchJplEphemeris(bodyKey) {
+        const meta = BODIES.find(b => b.key === bodyKey);
+        if (!meta || (meta.cat !== "comets" && meta.cat !== "asteroids")) return;
+        const cmd = JPL_COMMANDS[bodyKey] || bodyKey;
+
+        if (state.jplAbort) {
+          try { state.jplAbort.abort(); } catch (_e) {}
+        }
+        const controller = new AbortController();
+        state.jplAbort = controller;
+        const timer = window.setTimeout(() => controller.abort(), 10000);
+
+        state.jplCache[bodyKey] = { loading: true };
+        if (state.detailBody === bodyKey) renderJplCard(bodyKey);
+
+        const now = getSimTime();
+        const stop = new Date(now.getTime() + 60000);
+        const startStr = formatJplTimestampUtc(now);
+        const stopStr = formatJplTimestampUtc(stop);
+        const elevKm = ((state.location.elev || 0) / 1000).toFixed(4);
+        const siteCoord = `${state.location.lon.toFixed(5)},${state.location.lat.toFixed(5)},${elevKm}`;
+
+        const params = new URLSearchParams({
+          format: "json",
+          COMMAND: `'${cmd}'`,
+          OBJ_DATA: "'NO'",
+          MAKE_EPHEM: "'YES'",
+          EPHEM_TYPE: "'OBSERVER'",
+          CENTER: "'coord@399'",
+          COORD_TYPE: "'GEODETIC'",
+          SITE_COORD: `'${siteCoord}'`,
+          START_TIME: `'${startStr}'`,
+          STOP_TIME: `'${stopStr}'`,
+          STEP_SIZE: "'1m'",
+          QUANTITIES: "'9,20'",
+          CSV_FORMAT: "'YES'"
+        });
+
+        const url = `https://ssd.jpl.nasa.gov/api/horizons.api?${params.toString()}`;
+        const fetchedLabel = `${formatClockTime(new Date(), true, false)} UTC`;
+
+        try {
+          const resp = await fetch(url, { method: "GET", signal: controller.signal });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const json = await resp.json();
+          const parsed = parseHorizonsResponse(json && json.result);
+          if (!parsed.ok) throw new Error(parsed.error);
+          state.jplCache[bodyKey] = {
+            live: true,
+            deltaAU: parsed.deltaAU,
+            deldotKmS: parsed.deldotKmS,
+            mag: parsed.mag,
+            nMag: parsed.nMag,
+            epochUtc: parsed.epochUtc,
+            fetchedLabel
+          };
+        } catch (err) {
+          const reason = err && err.name === "AbortError"
+            ? "Horizons request timed out"
+            : "Horizons unavailable (CORS / offline)";
+          state.jplCache[bodyKey] = {
+            live: false,
+            error: reason,
+            fetchedLabel
+          };
+        } finally {
+          window.clearTimeout(timer);
+          if (state.jplAbort === controller) state.jplAbort = null;
+          if (state.detailBody === bodyKey) renderJplCard(bodyKey);
+        }
+      }
+
+      function updateDetailNavalUI(now, live) {
+        const badge = document.getElementById("detailNavalBadge");
+        if (badge) {
+          badge.className = "naval-badge" + (state.navalMsTick ? " hz" : "");
+          badge.textContent = state.navalMsTick ? "USNO · 20Hz" : "USNO · 5Hz";
+        }
+        const nav = computeNavalTelemetry(now, state.location.lon, live.ra);
+        const jdEl = document.getElementById("detailJD");
+        if (jdEl) jdEl.textContent = nav.jd.toFixed(5);
+        const mjdEl = document.getElementById("detailMJD");
+        if (mjdEl) mjdEl.textContent = nav.mjd.toFixed(5);
+        const gmstEl = document.getElementById("detailGMST");
+        if (gmstEl) gmstEl.textContent = formatRA(nav.gmstHours);
+        const lastEl = document.getElementById("detailLAST");
+        if (lastEl) lastEl.textContent = formatRA(nav.lastHours);
+        const ghaEl = document.getElementById("detailGHA");
+        if (ghaEl) ghaEl.textContent = Number.isFinite(nav.ghaDeg) ? formatAlmanacAngle(nav.ghaDeg) : "—";
+        const lhaEl = document.getElementById("detailLHA");
+        if (lhaEl) lhaEl.textContent = Number.isFinite(nav.lhaDeg) ? formatAlmanacAngle(nav.lhaDeg) : "—";
+      }
+
+      function updateDetailModalUI(fastOnly) {
         if (!state.detailBody) return;
         const meta = BODIES.find(b => b.key === state.detailBody);
         const live = state.liveData[state.detailBody];
         const st = state.staticData[state.detailBody] || {};
         if (!meta || !live) return;
 
-        document.getElementById("detailModalName").textContent = meta.name;
-        document.getElementById("detailModalSubtitle").textContent = `${meta.type} · Topocentric JNow`;
-
+        const now = getSimTime();
         const pill = document.getElementById("detailModalPill");
         const altEl = document.getElementById("detailAlt");
         if (live.isAbove) {
@@ -3838,12 +4278,18 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         altEl.textContent = formatSignedDMS(live.altitude);
         document.getElementById("detailAz").textContent = formatAzimuthDMS(live.azimuth);
         document.getElementById("detailCompass").textContent = getCompassDir(live.azimuth);
-        const now = getSimTime();
+        document.getElementById("detailRA").textContent = formatRA(live.ra);
+        document.getElementById("detailDec").textContent = formatSignedDMS(live.dec);
+        updateDetailNavalUI(now, live);
+
+        if (fastOnly) return;
+
+        document.getElementById("detailModalName").textContent = meta.name;
+        document.getElementById("detailModalSubtitle").textContent = `${meta.type} · Topocentric JNow`;
+
         const nowMs = now.getTime();
         const rts = getNextRts(meta.key, now);
 
-        document.getElementById("detailRA").textContent = formatRA(live.ra);
-        document.getElementById("detailDec").textContent = formatSignedDMS(live.dec);
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
         document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
@@ -3869,7 +4315,12 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           helioPhase = `${live.helioDist.toFixed(3)} AU${pPct}`;
         }
         document.getElementById("detailHelioPhase").textContent = helioPhase;
-        drawAltGraph(st);
+        const wallNow = performance.now();
+        if (state.lastAltGraphBody !== meta.key || wallNow - state.lastAltGraphMs > 1000) {
+          drawAltGraph(st);
+          state.lastAltGraphBody = meta.key;
+          state.lastAltGraphMs = wallNow;
+        }
       }
 
       /* =========================================================
@@ -4509,8 +4960,22 @@ body[data-page="tonight"] .highlights-banner{display:flex}
       }
 
       /* =========================================================
-       * Main Real-Time Tick Loop (200ms)
+       * Main Real-Time Tick Loop (50ms / 20Hz Naval or 200ms)
        * ========================================================= */
+      function collectFastTickKeys() {
+        const keys = new Set();
+        const page = state.page;
+        if (state.detailBody) keys.add(state.detailBody);
+        if (state.view === "radar" && state.selectedBody) keys.add(state.selectedBody);
+        if (!["radar", "solar", "events"].includes(page)) {
+          BODIES.forEach((b) => {
+            const ref = state.cardRefs[b.key];
+            if (ref && ref.el.style.display !== "none") keys.add(b.key);
+          });
+        }
+        return keys;
+      }
+
       function tick() {
         const now = advanceSimClock();
         document.getElementById("clockLocal").textContent = formatClockTime(now, false);
@@ -4519,32 +4984,52 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 
         if (!state.engineReady) return;
 
+        const wallNow = performance.now();
+        const prevCacheKey = state.staticCacheKey;
         computeStaticDayData(now);
-        const moonPhaseDeg = computeLivePositions(now);
+        const cacheChanged = prevCacheKey !== state.staticCacheKey;
+        const doSlow = state.forceSlowUpdate || cacheChanged || (wallNow - state.lastSlowTickMs >= 250);
 
-        // Redraw planet canvases only on first paint or meaningful moon phase shift
-        if (Math.abs(moonPhaseDeg - state.lastMoonCanvasPhase) > 0.25) {
-          paintAllBodyCanvases(moonPhaseDeg);
-        }
+        if (doSlow) {
+          state.forceSlowUpdate = false;
+          state.lastSlowTickMs = wallNow;
+          const moonPhaseDeg = computeLivePositions(now, null);
 
-        updateCardsUI();
+          if (Math.abs(moonPhaseDeg - state.lastMoonCanvasPhase) > 0.25) {
+            paintAllBodyCanvases(moonPhaseDeg);
+          }
 
-        if (state.view === "radar") {
-          updateInspectorPanel();
-          drawSkyDome();
-        }
+          updateCardsUI();
 
-        if (state.page === "solar" && !orr.timer) drawOrrery();
+          if (state.view === "radar") {
+            updateInspectorPanel();
+            drawSkyDome();
+          }
 
-        if (state.page === "events") {
-          const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${state.showerYear}`;
-          if (state.lastEventsDayKey !== dk) renderEvents();
-        }
+          if (state.page === "solar" && !orr.timer) drawOrrery();
 
-        if (state.detailBody) {
-          updateDetailModalUI();
-          if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
-            renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
+          if (state.page === "events") {
+            const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${state.showerYear}`;
+            if (state.lastEventsDayKey !== dk) renderEvents();
+          }
+
+          if (state.detailBody) {
+            updateDetailModalUI(false);
+            if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
+              renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
+            }
+          }
+        } else {
+          // Ultra-light 50ms / 20Hz live path (only visible cards + open detail modal + AR pointer)
+          computeLivePositions(now, collectFastTickKeys());
+          if (!["radar", "solar", "events"].includes(state.page)) {
+            updateCardsLiveFast();
+          }
+          if (state.view === "radar" && arState.active) {
+            drawSkyDome();
+          }
+          if (state.detailBody) {
+            updateDetailModalUI(true);
           }
         }
       }
@@ -4560,6 +5045,8 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         saveLocation(state.location);
         state.hasSavedLocation = true;
         state.staticCacheKey = "";
+        state.jplCache = {};
+        state.forceSlowUpdate = true;
         buildObserver();
         renderHeaderLocation();
         tick();
@@ -4593,6 +5080,8 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           "info",
           `Active: ${formatDecimalCoords(state.location.lat, state.location.lon)}`
         );
+        const msToggle = document.getElementById("msTickToggle");
+        if (msToggle) msToggle.checked = Boolean(state.navalMsTick);
         modal.classList.add("open");
       }
 
@@ -4622,7 +5111,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
             renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
           }
         }
-        updateDetailModalUI();
+        state.lastAltGraphBody = "";
+        renderJplCard(bodyKey);
+        updateDetailModalUI(false);
         document.getElementById("detailModal").classList.add("open");
       }
 
@@ -4644,6 +5135,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         document.getElementById("viewRadar").classList.toggle("active", page === "radar");
         document.querySelectorAll("[data-go]").forEach(n => n.classList.toggle("active", n.dataset.go === page));
         document.getElementById("crumb").innerHTML = `<a data-go="home">Home</a> » ${PAGES[page]}`;
+        state.forceSlowUpdate = true;
         if (page === "radar") { updateInspectorPanel(); requestAnimationFrame(drawSkyDome); }
         else if (page === "solar") drawOrrery();
         else if (page === "events") renderEvents();
@@ -4728,6 +5220,19 @@ body[data-page="tonight"] .highlights-banner{display:flex}
             updateCardsUI();
           });
         });
+
+        const msTickToggle = document.getElementById("msTickToggle");
+        if (msTickToggle) {
+          msTickToggle.checked = Boolean(state.navalMsTick);
+          msTickToggle.addEventListener("change", () => setNavalMsTick(msTickToggle.checked));
+        }
+
+        const jplBtn = document.getElementById("detailJplBtn");
+        if (jplBtn) {
+          jplBtn.addEventListener("click", () => {
+            if (state.detailBody) fetchJplEphemeris(state.detailBody);
+          });
+        }
 
         document.getElementById("exportBtn").addEventListener("click", () => {
           const a = document.createElement("a");
@@ -4955,7 +5460,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           const mm = String(d.getMonth() + 1).padStart(2, "0");
           const dd = String(d.getDate()).padStart(2, "0");
           twJumpDate.value = `${yy}-${mm}-${dd}`;
-          twJumpTime.value = formatClockTime(d, false);
+          twJumpTime.value = formatClockTime(d, false, false);
         }
 
         function applyJumpDateTime() {
@@ -5093,8 +5598,9 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         state.engineReady = true;
         if (window.THREE) initThreeEngine();
         buildObserver();
+        state.forceSlowUpdate = true;
         tick();
-        state.tickTimer = window.setInterval(tick, 200);
+        restartTickTimer();
 
         // Only request GPS automatically on first launch when no location is saved yet
         if (!state.hasSavedLocation) {
