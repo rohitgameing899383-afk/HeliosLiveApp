@@ -1548,6 +1548,24 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         state.lastMoonCanvasPhase = moonPhaseDeg;
       }
 
+      function dayTime(d, st) {
+        return d ? formatTime12h(d, st.dayStart) + (d < Date.now() ? " (passed)" : "") : "—";
+      }
+
+      function nextTransit(key, st) {
+        if (!(st.next > Date.now())) {
+          const b = BODIES.find(q => q.key === key), now = new Date();
+          if (b.orbit) st.next = findPeak(b, dayCurve(b, new Date(now.getFullYear(), now.getMonth(), now.getDate()+1))).time;
+          else {
+            if (b.star) equatorOf(b, now);
+            st.next = Astronomy.SearchHourAngle(b.star ? Astronomy.Body.Star1 : getBodyEnum(key), state.observer, 0, now, +1).time.date;
+          }
+        }
+        const days = Math.round((new Date(st.next).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000);
+        const day = days === 0 ? "today" : days === 1 ? "tomorrow" : st.next.toLocaleDateString([], { day:"numeric", month:"short" });
+        return `${formatTime12h(st.next)} ${day}`;
+      }
+
       function updateCardsUI() {
         const page = state.page, seen = {};
         BODIES.forEach(b => {
@@ -1558,7 +1576,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
           ref.el.style.display = show ? "" : "none";
           if (!show) return;
           seen[b.cat] = true;
-          const time = d => d ? formatTime12h(d, st.dayStart) : "—";
+          const time = d => dayTime(d, st);
           const arrow = (el, up, title) => { el.textContent = up ? "▲" : "▼"; el.className = up ? "up" : "down"; el.title = title; };
           ref.el.classList.toggle("is-above", live.isAbove);
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
@@ -1606,9 +1624,9 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         document.getElementById("inspectorMag").textContent = formatMagnitude(st.mag);
         document.getElementById("inspectorDist").textContent = formatDistance(meta.key, live.geoDist);
         document.getElementById("inspectorRiseSet").textContent =
-          `${st.riseDate ? formatTime12h(st.riseDate, st.dayStart) : "—"} / ${st.setDate ? formatTime12h(st.setDate, st.dayStart) : "—"}`;
+          `${st.riseDate ? dayTime(st.riseDate, st) : "—"} / ${st.setDate ? dayTime(st.setDate, st) : "—"}`;
         document.getElementById("inspectorTransit").textContent =
-          st.transitDate ? formatTime12h(st.transitDate, st.dayStart) : "—";
+          st.transitDate ? dayTime(st.transitDate, st) : "—";
 
         renderBodyCanvas(document.getElementById("inspectorCanvas"), meta.key, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
@@ -1654,10 +1672,10 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
         document.getElementById("detailCompass").textContent = getCompassDir(live.azimuth);
         document.getElementById("detailRA").textContent = formatRA(live.ra);
         document.getElementById("detailDec").textContent = formatSignedDMS(live.dec);
-        document.getElementById("detailRise").textContent = st.riseDate ? formatTime12h(st.riseDate, st.dayStart) : "No rise";
+        document.getElementById("detailRise").textContent = st.riseDate ? dayTime(st.riseDate, st) : "No rise";
         const tAlt = typeof st.transitAlt === "number" ? ` (${st.transitAlt.toFixed(1)}°)` : "";
-        document.getElementById("detailTransit").textContent = st.transitDate ? `${formatTime12h(st.transitDate, st.dayStart)}${tAlt}` : "—";
-        document.getElementById("detailSet").textContent = st.setDate ? formatTime12h(st.setDate, st.dayStart) : "No set";
+        document.getElementById("detailTransit").textContent = st.transitDate ? `${dayTime(st.transitDate, st)}${tAlt}${st.transitDate < Date.now() ? ". Next: " + nextTransit(meta.key, st) : ""}` : "—";
+        document.getElementById("detailSet").textContent = st.setDate ? dayTime(st.setDate, st) : "No set";
         document.getElementById("detailMag").textContent = formatMagnitude(st.mag);
         document.getElementById("detailGeoDist").textContent = formatDistanceLong(meta.key, live.geoDist);
 
