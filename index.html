@@ -98,6 +98,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .rts-status-tag{font-size:9.5px;font-weight:700;letter-spacing:.02em;min-height:1.2em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .rts-status-tag.passed{color:var(--text-muted);opacity:.78}
 .rts-status-tag.upcoming{color:var(--gold)}
+.rts-status-tag.sets-soon{color:var(--gold);opacity:1;font-weight:700}
 .rts-status-tag.none{color:var(--text-muted);opacity:.62;font-weight:600}
 @media(max-width:420px){.rts-col{padding:0 2px}.rts-col .metric-val{font-size:.76rem}.rts-day-tag{font-size:9.5px;letter-spacing:0}.rts-status-tag{font-size:9px;letter-spacing:0}.rts-cycle-head,.rts-cycle-foot{padding:5px 8px}.rts-foot-val{font-size:.75rem}}
 .card-telemetry{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1d1d1d;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
@@ -1764,6 +1765,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
         const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
         const diff = Math.round((d1 - d0) / 86400000);
+        if (diff === 1 && refDate.getHours() >= 18 && eventDate.getHours() < 5) return "After Midnight";
         const dayLabel = diff === 0
           ? "Today"
           : diff === 1
@@ -4184,10 +4186,23 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return `${list[0].label} in ${formatCountdown(list[0].ms - nowMs)}`;
       }
 
-      function updateCardToday(ref, key, now) {
+      // Body still above the horizon after today's earlier set: the upcoming set
+      // (e.g. 12:28 AM tomorrow) comes before the next rise, so "Passed" is wrong.
+      function getPendingSetCountdownMs(live, todaySet, rts, nowMs) {
+        if (!live || !(live.altitude > 0) || !rts || !rts.set) return null;
+        const setMs = rts.set.getTime();
+        if (!Number.isFinite(setMs) || setMs <= nowMs) return null;
+        if (todaySet && todaySet.getTime() > nowMs) return null;
+        if (rts.rise && rts.rise.getTime() < setMs) return null;
+        return setMs - nowMs;
+      }
+
+      function updateCardToday(ref, key, now, live, rts) {
         const t = getTodayRts(key, now), nowMs = now.getTime();
+        const setsSoonMs = getPendingSetCountdownMs(live, t.set, rts, nowMs);
         const events = [["Rise", t.rise], ["Transit", t.transit], ["Set", t.set]];
-        const sig = t.obsKey + events.map(([, dt]) => !dt ? "n" : dt.getTime() <= nowMs ? "p" : "u").join("");
+        let sig = t.obsKey + events.map(([, dt]) => !dt ? "n" : dt.getTime() <= nowMs ? "p" : "u").join("");
+        if (setsSoonMs !== null) sig += "|s" + Math.floor(setsSoonMs / 60000);
         if (ref.todaySig === sig) return;
         ref.todaySig = sig;
         ref.tDate.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
@@ -4198,6 +4213,10 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           ref[`t${name}Tag`].textContent = !dt ? "" : passed ? "Passed" : "Today";
           ref[`t${name}Tag`].className = "rts-status-tag " + (!dt ? "none" : passed ? "passed" : "upcoming");
         });
+        if (setsSoonMs !== null) {
+          ref.tSetTag.textContent = `Sets in ${formatCountdown(setsSoonMs)}`;
+          ref.tSetTag.className = "rts-status-tag sets-soon";
+        }
         ref.tMax.textContent = t.maxAltSource === "transit" ? formatAltDegMin(t.maxAlt) : "—";
       }
 
@@ -4214,7 +4233,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           if (!show) return;
           seen[b.cat] = true;
           const rts = getNextRts(b.key, now);
-          updateCardToday(ref, b.key, now);
+          updateCardToday(ref, b.key, now, live, rts);
           const arrow = (el, up, title) => { el.textContent = up ? "▲" : "▼"; el.className = up ? "up" : "down"; el.title = title; };
           ref.el.classList.toggle("is-above", live.isAbove);
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
@@ -4666,7 +4685,8 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         if (todayDateEl) {
           todayDateEl.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
         }
-        const applyTodayCell = (colId, valId, tagId, dt) => {
+        const detailSetsSoonMs = getPendingSetCountdownMs(live, todayRts.set, rts, nowMs);
+        const applyTodayCell = (colId, valId, tagId, dt, setsSoonMs) => {
           const colEl = document.getElementById(colId);
           const valEl = document.getElementById(valId);
           const tagEl = document.getElementById(tagId);
@@ -4687,10 +4707,14 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             tagEl.textContent = "Upcoming";
             tagEl.className = "rts-status-tag upcoming";
           }
+          if (typeof setsSoonMs === "number") {
+            tagEl.textContent = `Sets in ${formatCountdown(setsSoonMs)}`;
+            tagEl.className = "rts-status-tag sets-soon";
+          }
         };
         applyTodayCell("detailTodayRiseCol", "detailTodayRise", "detailTodayRiseTag", todayRts.rise);
         applyTodayCell("detailTodayTransitCol", "detailTodayTransit", "detailTodayTransitTag", todayRts.transit);
-        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set);
+        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set, detailSetsSoonMs);
         const tMaxEl = document.getElementById("detailTodayMaxAlt");
         const tMaxNoteEl = document.getElementById("detailTodayMaxAltNote");
         if (tMaxEl && tMaxNoteEl) {
