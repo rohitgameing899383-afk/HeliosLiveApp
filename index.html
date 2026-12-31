@@ -72,7 +72,19 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .dms-grid,.detail-metrics,.inspector-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dms-value{font-size:1rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dms-label,.compass-tag{font-size:.74rem;color:var(--text-muted)}.compass-tag{margin-left:5px;color:var(--gold)}
-.rts-row{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:6px 0}
+.rts-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:7px 0;align-items:stretch}
+.rts-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:0 4px;min-width:0}
+.rts-col+.rts-col{border-left:1px solid rgba(255,255,255,.08)}
+.rts-col .metric-label{font-size:.7rem;white-space:nowrap}
+.rts-col .metric-val{font-size:.84rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rts-day-tag{font-size:.64rem;font-weight:700;color:var(--gold);min-height:.95em;line-height:.95em;letter-spacing:.02em;white-space:nowrap}
+.rts-detail-row{background:#181818;border:1px solid var(--line);border-radius:6px;padding:9px 0}
+.card-telemetry{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1d1d1d;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+.card-telemetry .metric-col{align-items:center;gap:1px;min-width:0}
+.card-telemetry .metric-col+.metric-col{border-left:1px solid rgba(255,255,255,.08)}
+.card-telemetry .metric-label{font-size:.68rem;white-space:nowrap}
+.card-telemetry .metric-val{font-size:.8rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text-primary)}
+.next-event-val{color:var(--gold)!important;font-weight:600!important}
 .vis-note{display:none;font-size:.72rem;font-weight:500;padding:3px 8px;border-radius:4px;align-self:center;letter-spacing:.01em}
 .vis-note.never-rises{display:inline-block;color:#e5a93b;background:rgba(229,169,59,.10);border:1px solid rgba(229,169,59,.28)}
 .vis-note.circumpolar{display:inline-block;color:#7dd3fc;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.28)}
@@ -633,38 +645,56 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         <canvas id="altGraph" style="width:100%;height:180px;display:block;" aria-label="24 hour altitude graph"></canvas>
       </div>
 
+      <div class="rts-row rts-detail-row" aria-label="Next Rise, Transit, and Set">
+        <div class="rts-col">
+          <span class="metric-label">Next Rise</span>
+          <span class="metric-val mono" id="detailRise">--</span>
+          <span class="rts-day-tag" id="detailRiseDay"></span>
+        </div>
+        <div class="rts-col">
+          <span class="metric-label">Next Transit</span>
+          <span class="metric-val mono" id="detailTransit">--</span>
+          <span class="rts-day-tag" id="detailTransitDay"></span>
+        </div>
+        <div class="rts-col">
+          <span class="metric-label">Next Set</span>
+          <span class="metric-val mono" id="detailSet">--</span>
+          <span class="rts-day-tag" id="detailSetDay"></span>
+        </div>
+      </div>
+
       <div class="detail-metrics">
         <div class="detail-box">
+          <span class="metric-label">Max Transit Altitude</span>
+          <span class="val mono" id="detailMaxTransitAlt">--</span>
+        </div>
+        <div class="detail-box">
+          <span class="metric-label">Next Event</span>
+          <span class="val mono next-event-val" id="detailNextEvent">--</span>
+        </div>
+        <div class="detail-box">
           <span class="metric-label">Right Ascension (JNow)</span>
-          <span class="val" id="detailRA">--</span>
+          <span class="val mono" id="detailRA">--</span>
         </div>
         <div class="detail-box">
           <span class="metric-label">Declination (JNow)</span>
-          <span class="val" id="detailDec">--</span>
-        </div>
-        <div class="detail-box">
-          <span class="metric-label">Local Rise</span>
-          <span class="val" id="detailRise">--</span>
-        </div>
-        <div class="detail-box">
-          <span class="metric-label">Local Transit (Max Alt)</span>
-          <span class="val" id="detailTransit">--</span>
-        </div>
-        <div class="detail-box">
-          <span class="metric-label">Local Set</span>
-          <span class="val" id="detailSet">--</span>
+          <span class="val mono" id="detailDec">--</span>
         </div>
         <div class="detail-box">
           <span class="metric-label">Visual Magnitude</span>
-          <span class="val" id="detailMag">--</span>
+          <span class="val mono" id="detailMag">--</span>
         </div>
         <div class="detail-box">
           <span class="metric-label">Earth Distance</span>
-          <span class="val" id="detailGeoDist">--</span>
+          <span class="val mono" id="detailGeoDist">--</span>
         </div>
         <div class="detail-box">
           <span class="metric-label">Sun Distance / Phase</span>
-          <span class="val" id="detailHelioPhase">--</span>
+          <span class="val mono" id="detailHelioPhase">--</span>
+        </div>
+        <div class="detail-box">
+          <span class="metric-label">Transit Azimuth</span>
+          <span class="val mono" id="detailTransitAz">--</span>
         </div>
       </div>
 
@@ -1227,6 +1257,16 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         return dirs[idx];
       }
 
+      function getDayOffsetTag(eventDate, refDate) {
+        if (!eventDate || !(eventDate instanceof Date) || isNaN(eventDate.getTime()) || !refDate) return "";
+        const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+        const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
+        const diff = Math.round((d1 - d0) / 86400000);
+        if (diff === 1) return "+1d";
+        if (diff >= 2) return `+${diff}d`;
+        return "";
+      }
+
       function formatTime12h(date, refDayStart) {
         if (!date || !(date instanceof Date) || isNaN(date.getTime())) return "—";
         let hours = date.getHours();
@@ -1236,15 +1276,29 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         if (hours === 0) hours = 12;
         const hh = String(hours).padStart(2, "0");
         const mm = String(minutes).padStart(2, "0");
-        let suffix = "";
-        if (refDayStart) {
-          const dayDiff = Math.floor(
-            (new Date(date.getFullYear(), date.getMonth(), date.getDate()) -
-              new Date(refDayStart.getFullYear(), refDayStart.getMonth(), refDayStart.getDate())) / 86400000
-          );
-          if (dayDiff > 0) suffix = " +1d";
-        }
-        return `${hh}:${mm} ${ampm}${suffix}`;
+        const tag = refDayStart ? getDayOffsetTag(date, refDayStart) : "";
+        return `${hh}:${mm} ${ampm}${tag ? " " + tag : ""}`;
+      }
+
+      function formatAltDegMin(deg) {
+        if (typeof deg !== "number" || !Number.isFinite(deg)) return "—";
+        const sign = deg < 0 ? "-" : "";
+        const totalMin = Math.round(Math.abs(deg) * 60);
+        const d = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${sign}${d}° ${String(m).padStart(2, "0")}'`;
+      }
+
+      function formatCountdown(diffMs) {
+        if (!Number.isFinite(diffMs) || diffMs <= 0) return "< 1m";
+        const totalMin = Math.floor(diffMs / 60000);
+        if (totalMin < 1) return "< 1m";
+        const d = Math.floor(totalMin / 1440);
+        const h = Math.floor((totalMin % 1440) / 60);
+        const m = totalMin % 60;
+        if (d > 0) return `${d}d ${h}h ${String(m).padStart(2, "0")}m`;
+        if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+        return `${m}m`;
       }
 
       function formatClockTime(date, useUtc) {
@@ -3321,9 +3375,12 @@ body[data-page="tonight"] .highlights-banner{display:flex}
               <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
               <span class="horizon-pill"></span>
-              <div class="rts-row">${["Rise","Transit","Set"].map(n => `<div class="metric-col"><span class="metric-label">${n}</span>${r(n.toLowerCase())}</div>`).join("")}</div>
+              <div class="rts-row">${[["Rise","rise"],["Transit","transit"],["Set","set"]].map(([lbl,k]) => `<div class="rts-col"><span class="metric-label">Next ${lbl}</span>${r(k)}<span class="rts-day-tag" data-role="${k}Day"></span></div>`).join("")}</div>
               <div class="vis-note" data-role="visnote"></div>
-              <div><span class="metric-label">Today’s max altitude</span> ${r("peak")}</div>
+              <div class="card-telemetry">
+                <div class="metric-col"><span class="metric-label">Max Transit Altitude</span><span class="metric-val mono" data-role="peak">—</span></div>
+                <div class="metric-col"><span class="metric-label">Next Event</span><span class="metric-val mono next-event-val" data-role="nextEvent">—</span></div>
+              </div>
               <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
             grid.appendChild(el);
             const ref = { el, canvas: el.querySelector(".vis-stage canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
@@ -3403,27 +3460,109 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         state.lastMoonCanvasPhase = moonPhaseDeg;
       }
 
-      function dayTime(d, st) {
-        return d ? formatTime12h(d, st.dayStart) + (d < simNowMs() ? " (passed)" : "") : "—";
+      function getRefractionMode() {
+        return state.useRefraction === false ? false : "normal";
       }
 
-      function nextTransit(key, st) {
-        const nowMs = simNowMs();
-        if (!(st.next > nowMs) || (st.next - nowMs) > 2 * 86400000) {
-          const b = BODIES.find(q => q.key === key), now = new Date(nowMs);
-          if (b.orbit) st.next = findPeak(b, dayCurve(b, new Date(now.getFullYear(), now.getMonth(), now.getDate()+1))).time;
-          else {
-            if (b.star) equatorOf(b, now);
-            st.next = Astronomy.SearchHourAngle(b.star ? Astronomy.Body.Star1 : getBodyEnum(key), state.observer, 0, now, +1).time.date;
+      const nextRtsCache = {};
+      const RTS_RECOMPUTE_MS = 30 * 60 * 1000;
+
+      function computeForwardOrbitRts(b, startDate) {
+        const startMs = startDate.getTime();
+        const endMs = startMs + 48 * 3600000;
+        const stepMs = 20 * 60000;
+        const pts = [];
+        for (let t = startMs; t <= endMs; t += stepMs) {
+          pts.push([t, altAt(b, t)]);
+        }
+        const rise = crossing(b, pts, 1);
+        const set = crossing(b, pts, -1);
+        let transit = null;
+        for (let k = 1; k < pts.length - 1; k++) {
+          if (pts[k][1] >= pts[k - 1][1] && pts[k][1] > pts[k + 1][1]) {
+            let lo = pts[k - 1][0], hi = pts[k + 1][0];
+            for (let j = 0; j < 20; j++) {
+              const m = lo + (hi - lo) / 3, n = hi - (hi - lo) / 3;
+              if (altAt(b, m) < altAt(b, n)) lo = m; else hi = n;
+            }
+            const peakMs = (lo + hi) / 2;
+            if (peakMs > startMs) { transit = new Date(peakMs); break; }
           }
         }
-        const days = Math.round((new Date(st.next).setHours(0,0,0,0) - new Date(nowMs).setHours(0,0,0,0)) / 86400000);
-        const day = days === 0 ? "today" : days === 1 ? "tomorrow" : st.next.toLocaleDateString([], { day:"numeric", month:"short" });
-        return `${formatTime12h(st.next)} ${day}`;
+        return { rise, transit, set };
+      }
+
+      function getNextRts(key, date) {
+        const nowMs = date.getTime();
+        const obs = state.observer;
+        const refMode = getRefractionMode();
+        const obsKey = `${state.location.lat.toFixed(5)}_${state.location.lon.toFixed(5)}_${state.location.elev || 0}_${refMode}`;
+        const cached = nextRtsCache[key];
+
+        if (cached && cached.obsKey === obsKey) {
+          const movedBack = nowMs < cached.computedAtMs - 60000;
+          const stale = (nowMs - cached.computedAtMs) > RTS_RECOMPUTE_MS;
+          const eventPassed =
+            (cached.rise && cached.rise.getTime() <= nowMs) ||
+            (cached.transit && cached.transit.getTime() <= nowMs) ||
+            (cached.set && cached.set.getTime() <= nowMs);
+          if (!movedBack && !stale && !eventPassed) {
+            return cached;
+          }
+        }
+
+        const b = BODIES.find(q => q.key === key);
+        if (!b || !obs || !state.engineReady) {
+          return { obsKey, computedAtMs: nowMs, rise: null, transit: null, transitAlt: null, transitAz: null, set: null };
+        }
+
+        let rise = null, transit = null, set = null;
+        if (b.orbit) {
+          const oRts = computeForwardOrbitRts(b, date);
+          rise = oRts.rise;
+          transit = oRts.transit;
+          set = oRts.set;
+        } else {
+          if (b.star) equatorOf(b, date);
+          const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
+          try { rise = extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, +1, date, 2)); } catch (_e) { rise = null; }
+          try { transit = extractAstroDate(Astronomy.SearchHourAngle(bodyId, obs, 0, date, +1)); } catch (_e) { transit = null; }
+          try { set = extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, -1, date, 2)); } catch (_e) { set = null; }
+        }
+
+        let transitAlt = null;
+        let transitAz = null;
+        if (transit) {
+          try {
+            const eqT = equatorOf(b, transit);
+            const horT = Astronomy.Horizon(transit, obs, eqT.ra, eqT.dec, refMode);
+            if (typeof horT.altitude === "number") transitAlt = horT.altitude;
+            if (typeof horT.azimuth === "number") transitAz = horT.azimuth;
+          } catch (_e) {
+            transitAlt = null;
+            transitAz = null;
+          }
+        }
+
+        const entry = { obsKey, computedAtMs: nowMs, rise, transit, transitAlt, transitAz, set };
+        nextRtsCache[key] = entry;
+        return entry;
+      }
+
+      function getNextEventText(rts, nowMs) {
+        const list = [];
+        if (rts.rise && rts.rise.getTime() > nowMs) list.push({ label: "Rise", ms: rts.rise.getTime() });
+        if (rts.transit && rts.transit.getTime() > nowMs) list.push({ label: "Transit", ms: rts.transit.getTime() });
+        if (rts.set && rts.set.getTime() > nowMs) list.push({ label: "Sets", ms: rts.set.getTime() });
+        if (!list.length) return "—";
+        list.sort((a, b) => a.ms - b.ms);
+        return `${list[0].label} in ${formatCountdown(list[0].ms - nowMs)}`;
       }
 
       function updateCardsUI() {
         const page = state.page, seen = {};
+        const now = getSimTime();
+        const nowMs = now.getTime();
         BODIES.forEach(b => {
           const ref = state.cardRefs[b.key], live = state.liveData[b.key], st = state.staticData[b.key];
           if (!ref || !live || !st) return;
@@ -3432,7 +3571,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           ref.el.style.display = show ? "" : "none";
           if (!show) return;
           seen[b.cat] = true;
-          const time = d => dayTime(d, st);
+          const rts = getNextRts(b.key, now);
           const arrow = (el, up, title) => { el.textContent = up ? "▲" : "▼"; el.className = up ? "up" : "down"; el.title = title; };
           ref.el.classList.toggle("is-above", live.isAbove);
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
@@ -3444,12 +3583,19 @@ body[data-page="tonight"] .highlights-banner{display:flex}
           arrow(ref.atrend, live.azimuth < 180, live.azimuth < 180 ? "Rising" : "Setting");
           ref.mag.textContent = formatMagnitude(st.mag);
           if (Math.abs(st.mtrend) > 0.001) arrow(ref.mtrend, st.mtrend < 0, st.mtrend < 0 ? "Brightening" : "Fading");
-          ref.rise.textContent = time(st.riseDate); ref.transit.textContent = time(st.transitDate); ref.set.textContent = time(st.setDate);
+
+          ref.rise.textContent = rts.rise ? formatTime12h(rts.rise) : "—";
+          ref.transit.textContent = rts.transit ? formatTime12h(rts.transit) : "—";
+          ref.set.textContent = rts.set ? formatTime12h(rts.set) : "—";
+          if (ref.riseDay) ref.riseDay.textContent = getDayOffsetTag(rts.rise, now);
+          if (ref.transitDay) ref.transitDay.textContent = getDayOffsetTag(rts.transit, now);
+          if (ref.setDay) ref.setDay.textContent = getDayOffsetTag(rts.set, now);
+
           if (ref.visnote) {
-            if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate) {
+            if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate && !rts.rise) {
               ref.visnote.className = "vis-note never-rises";
               ref.visnote.textContent = "Never rises at this latitude (max alt < 0°)";
-            } else if (st.minAlt > 0 && !st.riseDate && !st.setDate) {
+            } else if (st.minAlt > 0 && !st.riseDate && !st.setDate && !rts.set) {
               ref.visnote.className = "vis-note circumpolar";
               ref.visnote.textContent = "Circumpolar — never sets at this latitude";
             } else {
@@ -3457,11 +3603,18 @@ body[data-page="tonight"] .highlights-banner{display:flex}
               ref.visnote.textContent = "";
             }
           }
-          ref.peak.textContent = `${st.peak.alt.toFixed(1)}° at ${time(st.peak.time)}`;
+          if (ref.peak) {
+            const pAlt = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
+            ref.peak.textContent = typeof pAlt === "number" ? formatAltDegMin(pAlt) : "—";
+            ref.peak.title = typeof pAlt === "number" ? `${pAlt.toFixed(1)}°` : "";
+          }
+          if (ref.nextEvent) {
+            ref.nextEvent.textContent = getNextEventText(rts, nowMs);
+          }
           const lit = (b.isPlanet || b.key === "Moon") && typeof live.phaseFraction === "number" ? `, ${(live.phaseFraction*100).toFixed(0)}% lit` : "";
           ref.info.textContent = `Distance ${formatDistance(b.key, live.geoDist)}${lit}`;
           if (b.key === "Jupiter" && state.showJupMoonsCard && ref.jupCanvas) {
-            renderJupiterMoonsView(ref.jupCanvas, ref.jupList, getSimTime());
+            renderJupiterMoonsView(ref.jupCanvas, ref.jupList, now);
           }
           if (ref.pin) {
             const pinned = isPinned(b.key);
@@ -3571,10 +3724,12 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         document.getElementById("inspectorAz").textContent = `${formatAzimuthDMS(live.azimuth)} ${getCompassDir(live.azimuth)}`;
         document.getElementById("inspectorMag").textContent = formatMagnitude(st.mag);
         document.getElementById("inspectorDist").textContent = formatDistance(meta.key, live.geoDist);
+        const now = getSimTime();
+        const rts = getNextRts(meta.key, now);
         document.getElementById("inspectorRiseSet").textContent =
-          `${st.riseDate ? dayTime(st.riseDate, st) : "—"} / ${st.setDate ? dayTime(st.setDate, st) : "—"}`;
+          `${rts.rise ? formatTime12h(rts.rise, now) : "—"} / ${rts.set ? formatTime12h(rts.set, now) : "—"}`;
         document.getElementById("inspectorTransit").textContent =
-          st.transitDate ? dayTime(st.transitDate, st) : "—";
+          rts.transit ? formatTime12h(rts.transit, now) : "—";
 
         renderBodyCanvas(document.getElementById("inspectorCanvas"), meta.key, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
@@ -3618,12 +3773,24 @@ body[data-page="tonight"] .highlights-banner{display:flex}
         altEl.textContent = formatSignedDMS(live.altitude);
         document.getElementById("detailAz").textContent = formatAzimuthDMS(live.azimuth);
         document.getElementById("detailCompass").textContent = getCompassDir(live.azimuth);
+        const now = getSimTime();
+        const nowMs = now.getTime();
+        const rts = getNextRts(meta.key, now);
+
         document.getElementById("detailRA").textContent = formatRA(live.ra);
         document.getElementById("detailDec").textContent = formatSignedDMS(live.dec);
-        document.getElementById("detailRise").textContent = st.riseDate ? dayTime(st.riseDate, st) : "No rise";
-        const tAlt = typeof st.transitAlt === "number" ? ` (${st.transitAlt.toFixed(1)}°)` : "";
-        document.getElementById("detailTransit").textContent = st.transitDate ? `${dayTime(st.transitDate, st)}${tAlt}${st.transitDate < simNowMs() ? ". Next: " + nextTransit(meta.key, st) : ""}` : "—";
-        document.getElementById("detailSet").textContent = st.setDate ? dayTime(st.setDate, st) : "No set";
+        document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
+        document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
+        document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
+        document.getElementById("detailRiseDay").textContent = getDayOffsetTag(rts.rise, now);
+        document.getElementById("detailTransitDay").textContent = getDayOffsetTag(rts.transit, now);
+        document.getElementById("detailSetDay").textContent = getDayOffsetTag(rts.set, now);
+        const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
+        document.getElementById("detailMaxTransitAlt").textContent =
+          typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)} (${maxAltVal.toFixed(1)}°)` : "—";
+        document.getElementById("detailNextEvent").textContent = getNextEventText(rts, nowMs);
+        document.getElementById("detailTransitAz").textContent =
+          typeof rts.transitAz === "number" ? `${rts.transitAz.toFixed(1)}° ${getCompassDir(rts.transitAz)}` : "—";
         document.getElementById("detailMag").textContent = formatMagnitude(st.mag);
         document.getElementById("detailGeoDist").textContent = formatDistanceLong(meta.key, live.geoDist);
 
