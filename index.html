@@ -4214,6 +4214,8 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           ref[`t${name}Tag`].className = "rts-status-tag " + (!dt ? "none" : passed ? "passed" : "upcoming");
         });
         if (setsSoonMs !== null) {
+          ref.tSetCol.className = "rts-col is-upcoming";
+          ref.tSet.textContent = formatTime12h(rts.set, now);
           ref.tSetTag.textContent = `Sets in ${formatCountdown(setsSoonMs)}`;
           ref.tSetTag.className = "rts-status-tag sets-soon";
         }
@@ -4708,6 +4710,8 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             tagEl.className = "rts-status-tag upcoming";
           }
           if (typeof setsSoonMs === "number") {
+            colEl.className = "rts-col is-upcoming";
+            valEl.textContent = formatTime12h(rts.set, now);
             tagEl.textContent = `Sets in ${formatCountdown(setsSoonMs)}`;
             tagEl.className = "rts-status-tag sets-soon";
           }
