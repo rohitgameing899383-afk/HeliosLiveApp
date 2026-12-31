@@ -19,6 +19,17 @@
   <!-- 100% Real-Time Astronomical Engine (jsDelivr CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 
+  <!-- Three.js (jsDelivr CDN, ES Module) for Photorealistic 3D Textured Bodies -->
+  <script type="module">
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+      window.THREE = THREE;
+      window.dispatchEvent(new Event("helios-three-ready"));
+    } catch (_err) {
+      // Offline / CDN unavailable: Helios Live stays seamlessly on procedural 2D Canvas fallback.
+    }
+  </script>
+
   <style>
 :root{--bg:#141414;--card:#262626;--line:#383838;--gold:#e5a93b;--text-primary:#e8e8e8;--text-muted:#b0b0b0;--above-green:#2ecc71;--below-red:#e74c3c;--navy:#162032}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1411,16 +1422,674 @@ body[data-page="tonight"] .watchlist-section{display:block}
         } else { glow(g,140,140,95,"#ffe8bd77","#ffe8bd00"); stars(2400,75,"#ffeccbcc"); glow(g,140,140,28,"#fff5dddd","#fff5dd00"); }
       }
 
+      /* ---------- Sun Scale Reference Markers (TheSkyLive-style) ---------- */
+      function drawSunScaleMarkers(g, sunPxR) {
+        const jupR = Math.max(4, sunPxR / 9.96);
+        const earthR = Math.max(1.2, sunPxR / 109.3);
+        const cx = 256;
+
+        // Miniature Jupiter disk (accurate ~1/9.96 solar diameter ratio)
+        const jy = 216;
+        g.save();
+        g.beginPath();
+        g.arc(cx, jy, jupR, 0, Math.PI * 2);
+        g.clip();
+        const jg = g.createLinearGradient(cx, jy - jupR, cx, jy + jupR);
+        jg.addColorStop(0.0, "#8f7a64");
+        jg.addColorStop(0.22, "#d8c4a6");
+        jg.addColorStop(0.38, "#b07b54");
+        jg.addColorStop(0.55, "#e6d6bc");
+        jg.addColorStop(0.72, "#aa6f4c");
+        jg.addColorStop(0.88, "#cbb89c");
+        jg.addColorStop(1.0, "#7c6b58");
+        g.fillStyle = jg;
+        g.fillRect(cx - jupR, jy - jupR, jupR * 2, jupR * 2);
+        // Subtle Great Red Spot hint
+        g.fillStyle = "rgba(182, 82, 54, 0.85)";
+        g.beginPath();
+        g.ellipse(cx + jupR * 0.22, jy + jupR * 0.28, jupR * 0.22, jupR * 0.12, 0, 0, Math.PI * 2);
+        g.fill();
+        // Tiny limb shading
+        const jl = g.createRadialGradient(cx - jupR * 0.2, jy - jupR * 0.2, jupR * 0.1, cx, jy, jupR);
+        jl.addColorStop(0, "rgba(255,255,255,0.12)");
+        jl.addColorStop(1, "rgba(0,0,0,0.52)");
+        g.fillStyle = jl;
+        g.fillRect(cx - jupR, jy - jupR, jupR * 2, jupR * 2);
+        g.restore();
+
+        // Subtle dark halo behind labels for legibility over solar corona
+        g.save();
+        g.font = "500 10.5px Roboto, sans-serif";
+        g.textAlign = "right";
+        g.textBaseline = "middle";
+        g.lineWidth = 3;
+        g.strokeStyle = "rgba(0,0,0,0.85)";
+        g.fillStyle = "#e8e8e8";
+        g.strokeText("Jupiter to scale", 272, 236);
+        g.fillText("Jupiter to scale", 272, 236);
+
+        // Earth dot (accurate ~1/109.3 solar diameter ratio, kept crisply visible)
+        const ey = 256;
+        const eg = g.createRadialGradient(cx, ey, 0, cx, ey, earthR * 2.4);
+        eg.addColorStop(0, "rgba(96, 178, 255, 0.55)");
+        eg.addColorStop(1, "rgba(77, 163, 255, 0)");
+        g.fillStyle = eg;
+        g.beginPath();
+        g.arc(cx, ey, earthR * 2.4, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#4da3ff";
+        g.beginPath();
+        g.arc(cx, ey, earthR, 0, Math.PI * 2);
+        g.fill();
+
+        g.strokeText("Earth to scale", 272, 270);
+        g.fillText("Earth to scale", 272, 270);
+        g.restore();
+      }
+
+      /* ---------- Three.js Photorealistic 2K Equirectangular Renderer ---------- */
+      const TEXTURE_PATHS = {
+        Sun:        "textures/2k_sun.jpg",
+        Moon:       "textures/2k_moon.jpg",
+        Mercury:    "textures/2k_mercury.jpg",
+        Venus:      "textures/2k_venus_atmosphere.jpg",
+        Mars:       "textures/2k_mars.jpg",
+        Jupiter:    "textures/2k_jupiter.jpg",
+        Saturn:     "textures/2k_saturn.jpg",
+        SaturnRing: "textures/2k_saturn_ring_alpha.png",
+        Uranus:     "textures/2k_uranus.jpg",
+        Neptune:    "textures/2k_neptune.jpg",
+        MilkyWay:   "textures/2k_stars_milky_way.jpg"
+      };
+      const ATMO_TINTS = {
+        Moon:    [0.0, 0.0, 0.0],
+        Mercury: [0.6, 0.58, 0.56],
+        Venus:   [0.98, 0.85, 0.58],
+        Mars:    [0.92, 0.52, 0.34],
+        Jupiter: [0.92, 0.82, 0.68],
+        Saturn:  [0.94, 0.86, 0.64],
+        Uranus:  [0.56, 0.86, 0.94],
+        Neptune: [0.36, 0.58, 0.98]
+      };
+      const ATMO_STRENGTH = {
+        Moon: 0.0, Mercury: 0.0, Venus: 0.24, Mars: 0.14,
+        Jupiter: 0.10, Saturn: 0.10, Uranus: 0.18, Neptune: 0.22
+      };
+      const LIMB_POWER = {
+        Moon: 0.28, Mercury: 0.24, Venus: 0.42, Mars: 0.26,
+        Jupiter: 0.46, Saturn: 0.44, Uranus: 0.40, Neptune: 0.42
+      };
+      const RING_INNER = 1.24, RING_OUTER = 2.27;
+
+      // Also preload Milky Way as HTML Image so 2D Sky Dome Radar / Orrery work even without WebGL
+      const milkyWayImg = { el: null, ready: false };
+      (function loadMilkyWayImage() {
+        const img = new Image();
+        img.onload = () => {
+          milkyWayImg.el = img;
+          milkyWayImg.ready = true;
+          if (state.page === "solar") drawOrrery();
+          if (state.view === "radar") drawSkyDome();
+        };
+        img.onerror = () => { milkyWayImg.ready = false; };
+        img.src = TEXTURE_PATHS.MilkyWay;
+      })();
+
+      const GL3D = {
+        ready: false,
+        failed: false,
+        isSoftwareGl: false,
+        renderer: null,
+        scene: null,
+        camera: null,
+        tex: {},
+        texFailed: {},
+        bgMesh: null,
+        bgMat: null,
+        sunGroup: null,
+        sunMat: null,
+        sunCoronaMat: null,
+        bodyMesh: null,
+        bodyMat: null,
+        saturnGroup: null,
+        saturnBodyMat: null,
+        saturnRingMat: null,
+        sunPxR: 100
+      };
+
+      function detectSoftwareWebGL() {
+        try {
+          const gl = document.createElement("canvas").getContext("webgl2") ||
+                     document.createElement("canvas").getContext("webgl");
+          if (!gl) return true;
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+          const gpu = String(gl.getParameter(param) || "");
+          const lose = gl.getExtension("WEBGL_lose_context");
+          if (lose) lose.loseContext();
+          return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        } catch (_e) {
+          return true;
+        }
+      }
+
+      function computeBodyLightVec(key) {
+        const meta = BODIES.find(b => b.key === key) || {};
+        const live = state.liveData[key] || {};
+        if (key === "Moon") {
+          const ph = state.liveData.Moon ? state.liveData.Moon.phaseDeg * D2R : Math.PI;
+          return [Math.sin(ph), 0, -Math.cos(ph)];
+        }
+        let a = (live.phaseAngle || 0) * D2R, side = 1;
+        if (meta.orbit && state.liveData.Sun) {
+          const denom = 2 * live.helioDist * live.geoDist;
+          if (denom > 0) {
+            a = Math.acos(Math.max(-1, Math.min(1, (live.helioDist ** 2 + live.geoDist ** 2 - state.liveData.Sun.geoDist ** 2) / denom)));
+          }
+        }
+        if (state.liveData.Sun && typeof live.ra === "number") {
+          side = ((live.ra - state.liveData.Sun.ra + 24) % 24) < 12 ? 1 : -1;
+        }
+        return [side * Math.sin(a), 0, Math.cos(a)];
+      }
+
+      function getSaturnTiltRad() {
+        const t = state.staticData.Saturn && typeof state.staticData.Saturn.ringTilt === "number"
+          ? state.staticData.Saturn.ringTilt
+          : 8;
+        return (Math.sign(t) || 1) * Math.max(3, Math.abs(t)) * D2R;
+      }
+
+      function repaintVisibleBodyCanvases(targetKey) {
+        document.querySelectorAll(`canvas[data-k="${targetKey}"]`).forEach((cv) => {
+          renderBodyCanvas(cv, targetKey);
+        });
+      }
+
+      function initThreeEngine() {
+        if (GL3D.ready || GL3D.failed || !window.THREE) return;
+        const THREE = window.THREE;
+        try {
+          GL3D.isSoftwareGl = detectSoftwareWebGL();
+          const renderer = new THREE.WebGLRenderer({
+            antialias: !GL3D.isSoftwareGl,
+            alpha: false,
+            preserveDrawingBuffer: true,
+            powerPreference: "high-performance"
+          });
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+          renderer.toneMapping = THREE.NoToneMapping;
+          renderer.setPixelRatio(1);
+          renderer.setSize(S, S, false);
+          renderer.setClearColor(0x000000, 1);
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+          camera.position.set(0, 0, 4.0);
+          camera.lookAt(0, 0, 0);
+
+          const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1;
+
+          // Subtle Milky Way / starfield backdrop quad behind every 3D body
+          const bgMat = new THREE.ShaderMaterial({
+            uniforms: {
+              uBgMap: { value: null },
+              uHasBg: { value: 0.0 },
+              uSeed:  { value: 0.0 }
+            },
+            depthWrite: false,
+            vertexShader: `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uBgMap;
+              uniform float uHasBg;
+              uniform float uSeed;
+              varying vec2 vUv;
+              float hash21(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+              }
+              void main() {
+                vec3 col = vec3(0.0);
+                if (uHasBg > 0.5) {
+                  vec2 uv = fract(vUv * vec2(0.55, 0.55) + vec2(uSeed * 0.17, uSeed * 0.09));
+                  vec3 mw = texture2D(uBgMap, uv).rgb;
+                  col = mw * 0.055;
+                } else {
+                  vec2 cell = floor(vUv * 90.0 + uSeed * 13.0);
+                  float h = hash21(cell);
+                  if (h > 0.992) col = vec3(0.55, 0.65, 0.85) * ((h - 0.992) * 85.0);
+                }
+                float vig = 1.0 - smoothstep(0.35, 0.92, length(vUv - 0.5) * 1.4);
+                col *= (0.45 + 0.55 * vig);
+                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
+              }
+            `
+          });
+          // Match frustum coverage at z = -8 (dist = 12)
+          const bgHalf = Math.tan(17 * D2R) * 12 * 1.04;
+          const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(bgHalf * 2, bgHalf * 2), bgMat);
+          bgMesh.position.set(0, 0, -8);
+          scene.add(bgMesh);
+
+          // Shared high-resolution sphere geometry
+          const sphereGeo = new THREE.SphereGeometry(1, 64, 48);
+
+          // --- Photorealistic Planet / Moon ShaderMaterial ---
+          const makePlanetMat = (isSaturn) => new THREE.ShaderMaterial({
+            uniforms: {
+              uMap:          { value: null },
+              uRingMap:      { value: null },
+              uHasRingMap:   { value: 0.0 },
+              uLightDir:     { value: new THREE.Vector3(0, 0, 1) },
+              uLocalLightDir:{ value: new THREE.Vector3(0, 0, 1) },
+              uIsMoon:       { value: 0.0 },
+              uIsSaturn:     { value: isSaturn ? 1.0 : 0.0 },
+              uEarthshine:   { value: 0.0 },
+              uLimbPower:    { value: 0.35 },
+              uAtmoTint:     { value: new THREE.Vector3(0.8, 0.85, 1.0) },
+              uAtmoStrength: { value: 0.12 },
+              uRingInner:    { value: RING_INNER },
+              uRingOuter:    { value: RING_OUTER }
+            },
+            vertexShader: `
+              uniform float uIsSaturn;
+              varying vec2 vUv;
+              varying vec3 vNormalWorld;
+              varying vec3 vNormalLocal;
+              varying vec3 vPosLocal;
+              void main() {
+                vUv = uv;
+                // Align Saturn ring-shadow coords with saturnGroup space (mesh is rotated -PI/2 around Y)
+                vPosLocal = uIsSaturn > 0.5 ? vec3(-position.z, position.y, position.x) : position;
+                vNormalLocal = normalize(normal);
+                vNormalWorld = normalize(mat3(modelMatrix) * normal);
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uMap;
+              uniform sampler2D uRingMap;
+              uniform float uHasRingMap;
+              uniform vec3 uLightDir;
+              uniform vec3 uLocalLightDir;
+              uniform float uIsMoon;
+              uniform float uIsSaturn;
+              uniform float uEarthshine;
+              uniform float uLimbPower;
+              uniform vec3 uAtmoTint;
+              uniform float uAtmoStrength;
+              uniform float uRingInner;
+              uniform float uRingOuter;
+              varying vec2 vUv;
+              varying vec3 vNormalWorld;
+              varying vec3 vNormalLocal;
+              varying vec3 vPosLocal;
+
+              void main() {
+                vec3 N = normalize(vNormalWorld);
+                vec3 V = vec3(0.0, 0.0, 1.0);
+                vec3 L = normalize(uLightDir);
+
+                vec3 albedo = texture2D(uMap, vUv).rgb;
+                float ndotl = dot(N, L);
+                float mu = clamp(dot(N, V), 0.0, 1.0);
+
+                // Soft realistic terminator shadow curve
+                float termMask = smoothstep(-0.085, 0.22, ndotl);
+                float diffuse = mix(pow(max(ndotl, 0.0), 0.88), max(ndotl, 0.0), 0.45);
+                float lit = diffuse * termMask * 1.18;
+
+                // Subtle limb darkening
+                float limb = mix(1.0, pow(max(mu, 0.001), uLimbPower), 0.72);
+
+                // Saturn ring shadow projected onto Saturn's cloud tops
+                if (uIsSaturn > 0.5 && uHasRingMap > 0.5 && abs(uLocalLightDir.y) > 0.005) {
+                  float t = -vPosLocal.y / uLocalLightDir.y;
+                  if (t > 0.0) {
+                    vec3 hit = vPosLocal + uLocalLightDir * t;
+                    float r = length(hit.xz);
+                    if (r >= uRingInner && r <= uRingOuter) {
+                      float ru = (r - uRingInner) / (uRingOuter - uRingInner);
+                      vec4 rc = texture2D(uRingMap, vec2(ru, 0.5));
+                      float ra = rc.a < 0.99 ? rc.a : dot(rc.rgb, vec3(0.333));
+                      float penumbra = smoothstep(0.0, 0.03, r - uRingInner) * smoothstep(0.0, 0.03, uRingOuter - r);
+                      lit *= (1.0 - clamp(ra, 0.0, 1.0) * 0.68 * penumbra);
+                    }
+                  }
+                }
+
+                // Subtle Earthshine on unlit side of the Moon (plus faint cosmic fill on planets)
+                float earthMask = pow(max(mu, 0.0), 0.55);
+                vec3 nightFill = uIsMoon > 0.5
+                  ? albedo * vec3(0.65, 0.78, 1.05) * uEarthshine * earthMask
+                  : albedo * vec3(0.0020, 0.0024, 0.0036);
+
+                vec3 col = albedo * lit * limb + nightFill;
+
+                // Subtle atmospheric Fresnel scatter on sunlit limb
+                float fresnel = pow(1.0 - mu, 3.2);
+                float sunFacing = smoothstep(-0.18, 0.45, ndotl);
+                col += uAtmoTint * fresnel * sunFacing * uAtmoStrength;
+
+                // Subtle gentle highlight roll-off + sRGB encode
+                col = col / (vec3(1.0) + col * 0.10);
+                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
+              }
+            `
+          });
+
+          const bodyMat = makePlanetMat(false);
+          const bodyMesh = new THREE.Mesh(sphereGeo, bodyMat);
+          bodyMesh.scale.setScalar(0.96);
+          bodyMesh.rotation.y = -Math.PI / 2; // Prime meridian (u=0.5, Moon near side) faces camera (+Z)
+          bodyMesh.visible = false;
+          scene.add(bodyMesh);
+
+          // --- Saturn Group (tilted sphere + radial translucent ring) ---
+          const saturnGroup = new THREE.Group();
+          const saturnBodyMat = makePlanetMat(true);
+          const saturnBody = new THREE.Mesh(sphereGeo, saturnBodyMat);
+          saturnBody.rotation.y = -Math.PI / 2;
+          saturnGroup.add(saturnBody);
+
+          const ringGeo = new THREE.RingGeometry(RING_INNER, RING_OUTER, 128, 1);
+          // Remap RingGeometry UVs radially so u=0 is inner edge, u=1 is outer edge
+          const rPos = ringGeo.attributes.position;
+          const rUv = ringGeo.attributes.uv;
+          for (let i = 0; i < rPos.count; i++) {
+            const x = rPos.getX(i), y = rPos.getY(i);
+            const dist = Math.hypot(x, y);
+            const u = Math.max(0, Math.min(1, (dist - RING_INNER) / (RING_OUTER - RING_INNER)));
+            rUv.setXY(i, u, 0.5);
+          }
+          ringGeo.rotateX(-Math.PI / 2);
+
+          const saturnRingMat = new THREE.ShaderMaterial({
+            uniforms: {
+              uRingMap:       { value: null },
+              uLocalLightDir: { value: new THREE.Vector3(0, 0, 1) },
+              uRingInner:     { value: RING_INNER },
+              uRingOuter:     { value: RING_OUTER }
+            },
+            transparent: true,
+            side: THREE.DoubleSide,
+            depthWrite: true,
+            vertexShader: `
+              varying vec2 vUv;
+              varying vec3 vPosLocal;
+              void main() {
+                vUv = uv;
+                vPosLocal = position;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uRingMap;
+              uniform vec3 uLocalLightDir;
+              varying vec2 vUv;
+              varying vec3 vPosLocal;
+              void main() {
+                vec4 rc = texture2D(uRingMap, vec2(vUv.x, 0.5));
+                float alpha = rc.a < 0.99 ? rc.a : smoothstep(0.05, 0.45, dot(rc.rgb, vec3(0.333)));
+                if (alpha < 0.01) discard;
+
+                // Soft sphere shadow cast by Saturn onto the far side of its rings
+                vec3 L = normalize(uLocalLightDir);
+                float b = dot(vPosLocal, L);
+                float shadow = 1.0;
+                if (b < 0.0) {
+                  float disc = b * b - (dot(vPosLocal, vPosLocal) - 1.0);
+                  float soft = smoothstep(-0.08, 0.14, -disc);
+                  shadow = mix(0.11, 1.0, soft);
+                }
+
+                // Slight translucent scattering warmth
+                vec3 col = rc.rgb * mix(0.12, 1.15, shadow);
+                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), clamp(alpha * 0.96, 0.0, 1.0));
+              }
+            `
+          });
+          const ringMesh = new THREE.Mesh(ringGeo, saturnRingMat);
+          saturnGroup.add(ringMesh);
+          saturnGroup.scale.setScalar(0.49);
+          saturnGroup.visible = false;
+          scene.add(saturnGroup);
+
+          // --- Sun Group (2k_sun.jpg with Eddington solar limb darkening + soft corona) ---
+          const sunGroup = new THREE.Group();
+          const sunR = 0.87;
+          GL3D.sunPxR = Math.round((sunR / (Math.tan(17 * D2R) * 4.0)) * (S / 2));
+
+          const sunCoronaMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0.0 } },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            vertexShader: `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform float uTime;
+              varying vec2 vUv;
+              void main() {
+                vec2 p = (vUv - 0.5) * 2.0;
+                float r = length(p);
+                float ang = atan(p.y, p.x);
+                float wave = 0.94 + 0.06 * sin(ang * 7.0 + uTime * 0.8) * cos(ang * 4.0 - uTime * 0.5);
+                float halo = exp(-max(0.0, r - 0.56) * 5.2) * wave;
+                float outer = smoothstep(1.0, 0.62, r);
+                float intensity = halo * outer * 0.88;
+                vec3 col = mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.78, 0.28), smoothstep(0.95, 0.58, r)) * intensity;
+                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), clamp(intensity, 0.0, 1.0));
+              }
+            `
+          });
+          const coronaQuad = new THREE.Mesh(new THREE.PlaneGeometry(sunR * 2.85, sunR * 2.85), sunCoronaMat);
+          coronaQuad.position.z = -0.05;
+          sunGroup.add(coronaQuad);
+
+          const sunMat = new THREE.ShaderMaterial({
+            uniforms: {
+              uMap:  { value: null },
+              uTime: { value: 0.0 }
+            },
+            vertexShader: `
+              varying vec2 vUv;
+              varying vec3 vNormalWorld;
+              void main() {
+                vUv = uv;
+                vNormalWorld = normalize(mat3(modelMatrix) * normal);
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uMap;
+              uniform float uTime;
+              varying vec2 vUv;
+              varying vec3 vNormalWorld;
+              void main() {
+                vec3 N = normalize(vNormalWorld);
+                float mu = clamp(N.z, 0.0, 1.0);
+
+                // Gentle photosphere rotation drift
+                vec2 uv = vec2(fract(vUv.x + uTime * 0.008), vUv.y);
+                vec3 tex = texture2D(uMap, uv).rgb;
+
+                // Physical Eddington/quadratic solar limb darkening + warm edge reddening
+                float ld = 0.26 + 0.86 * mu - 0.12 * mu * mu;
+                vec3 warmTint = mix(vec3(1.08, 0.44, 0.12), vec3(1.16, 1.04, 0.88), pow(mu, 0.48));
+                vec3 col = tex * ld * warmTint * 1.48;
+
+                // Soft glowing chromosphere rim
+                float rim = pow(1.0 - mu, 4.0);
+                col += vec3(1.0, 0.46, 0.08) * rim * 0.52;
+
+                // Gentle highlight roll-off + sRGB encode
+                col = col / (vec3(1.0) + col * 0.22);
+                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
+              }
+            `
+          });
+          const sunMesh = new THREE.Mesh(sphereGeo, sunMat);
+          sunMesh.scale.setScalar(sunR);
+          sunGroup.add(sunMesh);
+          sunGroup.visible = false;
+          scene.add(sunGroup);
+
+          Object.assign(GL3D, {
+            renderer, scene, camera, bgMesh, bgMat,
+            sunGroup, sunMat, sunCoronaMat,
+            bodyMesh, bodyMat,
+            saturnGroup, saturnBodyMat, saturnRingMat,
+            ready: true
+          });
+
+          // Load all 2K equirectangular textures asynchronously
+          const loader = new THREE.TextureLoader();
+          Object.entries(TEXTURE_PATHS).forEach(([key, url]) => {
+            loader.load(
+              url,
+              (tex) => {
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.anisotropy = maxAniso;
+                if (key === "SaturnRing") {
+                  tex.wrapS = THREE.ClampToEdgeWrapping;
+                  tex.wrapT = THREE.ClampToEdgeWrapping;
+                } else {
+                  tex.wrapS = THREE.RepeatWrapping;
+                  tex.wrapT = THREE.ClampToEdgeWrapping;
+                }
+                tex.needsUpdate = true;
+                GL3D.tex[key] = tex;
+
+                if (key === "MilkyWay") {
+                  GL3D.bgMat.uniforms.uBgMap.value = tex;
+                  GL3D.bgMat.uniforms.uHasBg.value = 1.0;
+                  // Refresh cached 3D renders so all cards gain the subtle Milky Way backdrop
+                  Object.keys(ART).forEach(k => { if (k.includes("|3d|")) delete ART[k]; });
+                  document.querySelectorAll("canvas[data-k]").forEach(cv => renderBodyCanvas(cv, cv.dataset.k));
+                  if (state.page === "solar") drawOrrery();
+                  if (state.view === "radar") drawSkyDome();
+                } else if (key === "SaturnRing") {
+                  GL3D.saturnRingMat.uniforms.uRingMap.value = tex;
+                  GL3D.saturnBodyMat.uniforms.uRingMap.value = tex;
+                  GL3D.saturnBodyMat.uniforms.uHasRingMap.value = 1.0;
+                  Object.keys(ART).forEach(k => { if (k.startsWith("Saturn|")) delete ART[k]; });
+                  repaintVisibleBodyCanvases("Saturn");
+                } else {
+                  Object.keys(ART).forEach(k => { if (k.startsWith(key + "|")) delete ART[k]; });
+                  repaintVisibleBodyCanvases(key);
+                }
+              },
+              undefined,
+              () => {
+                // Individual texture failed (offline / missing) -> keep procedural 2D Canvas fallback
+                GL3D.texFailed[key] = true;
+              }
+            );
+          });
+
+          // Initial upgrade pass for already-mounted canvases
+          document.querySelectorAll("canvas[data-k]").forEach(cv => renderBodyCanvas(cv, cv.dataset.k));
+        } catch (_err) {
+          GL3D.failed = true;
+          GL3D.ready = false;
+        }
+      }
+
+      function canRender3D(key) {
+        if (!GL3D.ready || !window.THREE) return false;
+        if (!GL3D.tex[key]) return false;
+        if (key === "Saturn" && !GL3D.tex.SaturnRing) return false;
+        return true;
+      }
+
+      function renderThreeToCanvas2D(key, outCanvas, timeSec) {
+        const THREE = window.THREE;
+        if (!canRender3D(key)) return false;
+
+        const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) * 0.13;
+        GL3D.bgMat.uniforms.uSeed.value = seed;
+
+        GL3D.sunGroup.visible = false;
+        GL3D.bodyMesh.visible = false;
+        GL3D.saturnGroup.visible = false;
+
+        if (key === "Sun") {
+          GL3D.sunMat.uniforms.uMap.value = GL3D.tex.Sun;
+          GL3D.sunMat.uniforms.uTime.value = timeSec || 0;
+          GL3D.sunCoronaMat.uniforms.uTime.value = timeSec || 0;
+          GL3D.sunGroup.visible = true;
+        } else if (key === "Saturn") {
+          const L = computeBodyLightVec("Saturn");
+          const tilt = getSaturnTiltRad();
+          // Rotate world light vector into Saturn's tilted local space (inverse X rotation = -tilt)
+          const c = Math.cos(-tilt), s = Math.sin(-tilt);
+          const localL = [L[0], L[1] * c - L[2] * s, L[1] * s + L[2] * c];
+
+          GL3D.saturnGroup.rotation.x = tilt;
+          GL3D.saturnBodyMat.uniforms.uMap.value = GL3D.tex.Saturn;
+          GL3D.saturnBodyMat.uniforms.uLightDir.value.set(L[0], L[1], L[2]).normalize();
+          GL3D.saturnBodyMat.uniforms.uLocalLightDir.value.set(localL[0], localL[1], localL[2]).normalize();
+          GL3D.saturnBodyMat.uniforms.uIsMoon.value = 0.0;
+          GL3D.saturnBodyMat.uniforms.uEarthshine.value = 0.0;
+          GL3D.saturnBodyMat.uniforms.uLimbPower.value = LIMB_POWER.Saturn;
+          GL3D.saturnBodyMat.uniforms.uAtmoTint.value.set(...ATMO_TINTS.Saturn);
+          GL3D.saturnBodyMat.uniforms.uAtmoStrength.value = ATMO_STRENGTH.Saturn;
+          GL3D.saturnRingMat.uniforms.uRingMap.value = GL3D.tex.SaturnRing;
+          GL3D.saturnRingMat.uniforms.uLocalLightDir.value.set(localL[0], localL[1], localL[2]).normalize();
+          GL3D.saturnGroup.visible = true;
+        } else {
+          const L = computeBodyLightVec(key);
+          const isMoon = key === "Moon";
+          const earthshine = isMoon ? 0.006 + 0.028 * (1.0 - Math.max(-1.0, Math.min(1.0, L[2]))) * 0.5 : 0.0;
+          const tint = ATMO_TINTS[key] || [0.8, 0.85, 1.0];
+
+          GL3D.bodyMesh.rotation.x = isMoon ? 0.06 : 0.05;
+          GL3D.bodyMesh.rotation.y = -Math.PI / 2;
+          GL3D.bodyMat.uniforms.uMap.value = GL3D.tex[key];
+          GL3D.bodyMat.uniforms.uLightDir.value.set(L[0], L[1], L[2]).normalize();
+          GL3D.bodyMat.uniforms.uIsMoon.value = isMoon ? 1.0 : 0.0;
+          GL3D.bodyMat.uniforms.uEarthshine.value = earthshine;
+          GL3D.bodyMat.uniforms.uLimbPower.value = LIMB_POWER[key] || 0.3;
+          GL3D.bodyMat.uniforms.uAtmoTint.value.set(tint[0], tint[1], tint[2]);
+          GL3D.bodyMat.uniforms.uAtmoStrength.value = ATMO_STRENGTH[key] || 0.0;
+          GL3D.bodyMesh.visible = true;
+        }
+
+        GL3D.renderer.render(GL3D.scene, GL3D.camera);
+        if (outCanvas.width !== S) outCanvas.width = outCanvas.height = S;
+        const g = outCanvas.getContext("2d");
+        g.drawImage(GL3D.renderer.domElement, 0, 0, S, S);
+        if (key === "Sun") drawSunScaleMarkers(g, GL3D.sunPxR);
+        return true;
+      }
+
+      window.addEventListener("helios-three-ready", initThreeEngine);
+
       function artFor(key, frame) {
         const meta = BODIES.find(b => b.key === key), live = state.liveData[key] || {};
         const cv = document.createElement("canvas"); cv.width = cv.height = S;
+        if (TEXTURE_PATHS[key] && renderThreeToCanvas2D(key, cv, frame * 0.6)) {
+          return cv;
+        }
         const g = cv.getContext("2d"), seed = [...key].reduce((a,c) => a*31+c.charCodeAt(0), 7), r = seededRand(seed);
         starfield(g, seed);
         if (key === "Sun") {
           glow(g,140,140,140,"rgba(255,170,40,.9)","rgba(255,90,0,0)");
           sphere(g,key,100,[0,0,1],0,frame*.45);
-          g.fillStyle = "#4da3ff"; g.beginPath(); g.arc(258,252,100/109,0,7); g.fill();
-          g.fillStyle = "#ddd"; g.font = "11px Roboto"; g.textAlign = "right"; g.fillText("Earth to scale",272,271);
+          drawSunScaleMarkers(g, 100);
         } else if (meta.cat === "stars") {
           const c = STARCOL[key] || "#fff";
           glow(g,140,140,105,c+"88",c+"00"); spikes(g,140,140,138,c); glow(g,140,140,42,c,c+"00"); glow(g,140,140,20,"#fff",c+"00");
@@ -1434,14 +2103,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
           glow(g,0,0,40,"rgba(90,255,200,.85)","rgba(0,200,200,0)"); glow(g,0,0,9,"#fff","rgba(200,255,240,0)"); g.restore();
           if (live.helioDist > 4) { g.fillStyle = "#e5a93b"; g.font = "11px Roboto"; g.fillText("Illustration: dormant at this distance",8,272); }
         } else {
-          const ph = state.liveData.Moon ? state.liveData.Moon.phaseDeg*D2R : Math.PI;
-          let L = [Math.sin(ph), 0, -Math.cos(ph)];
-          if (key !== "Moon") {
-            let a = (live.phaseAngle || 0)*D2R, side = 1;
-            if (meta.orbit && state.liveData.Sun) a = Math.acos(Math.max(-1,Math.min(1,(live.helioDist**2+live.geoDist**2-state.liveData.Sun.geoDist**2)/(2*live.helioDist*live.geoDist))));
-            if (state.liveData.Sun) side = ((live.ra-state.liveData.Sun.ra+24)%24) < 12 ? 1 : -1;
-            L = [side*Math.sin(a), 0, Math.cos(a)];
-          }
+          const L = computeBodyLightVec(key);
           const t = state.staticData.Saturn ? state.staticData.Saturn.ringTilt || 8 : 8;
           const tilt = key === "Saturn" ? (Math.sign(t) || 1)*Math.max(3,Math.abs(t))*D2R : .05;
           sphere(g,key,key === "Saturn" ? 59 : meta.cat === "asteroids" ? 92 : 112, L, tilt, 0);
@@ -1451,7 +2113,8 @@ body[data-page="tonight"] .watchlist-section{display:block}
 
       function artKey(key, frame) {
         const l = state.liveData[key] || {}, moon = state.liveData.Moon || {};
-        return `${key}|${key === "Sun" ? frame : ""}|${key === "Moon" ? Math.round(moon.phaseDeg || 0) : Math.round(l.phaseAngle || 0)}|${getSimTime().toDateString()}`;
+        const mode = canRender3D(key) ? "3d" : "2d";
+        return `${key}|${mode}|${key === "Sun" ? frame : ""}|${key === "Moon" ? Math.round(moon.phaseDeg || 0) : Math.round(l.phaseAngle || 0)}|${getSimTime().toDateString()}`;
       }
       function blit(canvas, img) {
         if (canvas.width !== S) canvas.width = canvas.height = S;
@@ -1476,6 +2139,16 @@ body[data-page="tonight"] .watchlist-section{display:block}
       function animateSun() {
         const list = [...document.querySelectorAll('canvas[data-k="Sun"]')].filter(c => c.getClientRects().length);
         if (!list.length || !state.liveData.Sun || document.hidden) return;
+        if (canRender3D("Sun")) {
+          if (!GL3D.sunFrame) {
+            GL3D.sunFrame = document.createElement("canvas");
+            GL3D.sunFrame.width = GL3D.sunFrame.height = S;
+          }
+          if (renderThreeToCanvas2D("Sun", GL3D.sunFrame, performance.now() * 0.001)) {
+            list.forEach(c => blit(c, GL3D.sunFrame));
+            return;
+          }
+        }
         const t = performance.now()/900, a = Math.floor(t)%3, b = (a+1)%3;
         const [p,q] = [a,b].map(f => ART[artKey("Sun",f)] || (ART[artKey("Sun",f)] = artFor("Sun",f)));
         list.forEach(c => { blit(c,p); const g = c.getContext("2d"); g.globalAlpha = t%1; g.drawImage(q,0,0); g.globalAlpha = 1; });
@@ -1552,10 +2225,21 @@ body[data-page="tonight"] .watchlist-section{display:block}
         cv.width = cv.height = w*dpr; g.scale(dpr,dpr);
         const nowMs = simNowMs();
         if (!orr.paths || Math.abs(nowMs - orr.pathsEpoch) > 30*86400000) orr.paths = orbitPaths();
+        // Subtle Milky Way starfield backdrop (keeps orbit lines and labels crisp)
+        if (milkyWayImg.ready && milkyWayImg.el) {
+          g.save();
+          g.fillStyle = "#04060b";
+          g.fillRect(0, 0, w, w);
+          g.globalAlpha = 0.28;
+          g.drawImage(milkyWayImg.el, 0, 0, w, w);
+          g.restore();
+          g.fillStyle = "rgba(6, 9, 16, 0.42)";
+          g.fillRect(0, 0, w, w);
+        }
         const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(nowMs+orr.offset*86400000);
         g.lineWidth = 1; g.font = "11px Roboto";
-        orr.paths.forEach((path,i) => { g.strokeStyle = i < 9 ? "#444" : "#2a6e78"; g.beginPath(); path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p))); g.stroke(); });
-        const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#ddd"; if (name) g.fillText(name,x+r+2,y-2); };
+        orr.paths.forEach((path,i) => { g.strokeStyle = i < 9 ? "rgba(130, 140, 160, 0.46)" : "rgba(42, 130, 145, 0.65)"; g.beginPath(); path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p))); g.stroke(); });
+        const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#e8e8e8"; if (name) g.fillText(name,x+r+2,y-2); };
         mark("Sun",[0,0],"#ffc233",6);
         PLANETS.forEach(([n]) => { const b = BODIES.find(q => q.key === n), p = planetXY(n,date); mark(orr.span > 10 && Math.hypot(...p) < 3 ? "" : n, p, b ? b.color : "#4da3ff", 3.5); });
         const jd = Astronomy.MakeTime(date).tt+2451545;
@@ -2104,15 +2788,29 @@ body[data-page="tonight"] .watchlist-section{display:block}
         const pad = 34;
         const R = Math.max(80, size / 2 - pad);
 
-        // Deep sky dome disk background
-        const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
-        bgGrad.addColorStop(0, "#2c2c2c");
-        bgGrad.addColorStop(0.65, "#1b1b1b");
-        bgGrad.addColorStop(1, "#141414");
-        ctx.fillStyle = bgGrad;
+        // Deep sky dome disk background (+ subtle Milky Way texture when available)
+        ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.clip();
+        const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
+        bgGrad.addColorStop(0, "#23262e");
+        bgGrad.addColorStop(0.65, "#15171c");
+        bgGrad.addColorStop(1, "#0d0f14");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        if (milkyWayImg.ready && milkyWayImg.el) {
+          ctx.globalAlpha = 0.24;
+          ctx.drawImage(milkyWayImg.el, cx - R, cy - R, R * 2, R * 2);
+          ctx.globalAlpha = 1;
+          // Soft dark vignette so altitude rings, constellations & labels remain crisp
+          const vig = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R);
+          vig.addColorStop(0, "rgba(10, 14, 22, 0.22)");
+          vig.addColorStop(1, "rgba(8, 10, 16, 0.62)");
+          ctx.fillStyle = vig;
+          ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        }
+        ctx.restore();
 
         // Concentric Altitude Circles (0°, 30°, 60°)
         [0, 30, 60].forEach((alt) => {
@@ -2890,6 +3588,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
         }
 
         state.engineReady = true;
+        if (window.THREE) initThreeEngine();
         buildObserver();
         tick();
         state.tickTimer = window.setInterval(tick, 200);
