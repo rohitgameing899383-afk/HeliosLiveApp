@@ -33,7 +33,8 @@
   <style>
 :root{--bg:#141414;--card:#262626;--line:#383838;--gold:#e5a93b;--text-primary:#e8e8e8;--text-muted:#b0b0b0;--above-green:#2ecc71;--below-red:#e74c3c;--navy:#162032}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text-primary);font:14px/1.45 Roboto,system-ui,sans-serif;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--bg);color:var(--text-primary);font:14px/1.45 Roboto,system-ui,sans-serif;padding-bottom:calc(132px + env(safe-area-inset-bottom));overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 .mono{font-variant-numeric:tabular-nums}
 a{color:var(--gold);text-decoration:underline;cursor:pointer}
@@ -58,7 +59,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .summary-cell{padding:10px;text-align:center}.summary-label,.summary-sub,.metric-label,.body-type,.input-hint,.modal-subtitle,.radar-sub{color:var(--text-muted);font-size:.76rem}
 .summary-label svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}.summary-value{font-size:1.1rem}
 .section-meta{color:var(--text-muted);font-size:.74rem;margin-bottom:8px}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
 .cat-head{grid-column:1/-1;font-size:1.05rem;border-bottom:1px solid var(--line);padding:8px 0 4px}
 .body-card{padding:12px;text-align:center;display:flex;flex-direction:column;gap:8px}
 .body-card h2{font-size:1.25rem}
@@ -110,7 +111,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .card-links{display:flex;justify-content:center;gap:10px}
 .empty-state{grid-column:1/-1;text-align:center;padding:30px}
 .view-panel{display:none}.view-panel.active{display:block}
-.radar-layout{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.radar-layout{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .radar-card,.inspector-card{padding:12px;min-width:0}
 .radar-header,.inspector-header,.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .radar-stage{max-width:560px;aspect-ratio:1;margin:auto}#skyDomeCanvas{width:100%;height:100%}
@@ -220,7 +221,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 body[data-page="tonight"] .watchlist-section{display:block}
 .watchlist-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:1rem;font-weight:700;color:var(--gold)}
 .watchlist-count{font-size:.74rem;font-weight:500;color:var(--text-muted)}
-.watchlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.watchlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px}
 .watchlist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:8px 10px;transition:border-color .15s}
 .watchlist-item:hover{border-color:var(--gold)}
 .watchlist-item-main{display:flex;flex-direction:column;min-width:0;text-align:left;cursor:pointer;background:none;border:0;padding:0;flex:1}
@@ -269,7 +270,7 @@ body[data-page="tonight"] .watchlist-section{display:block}
 body[data-page="tonight"] .highlights-banner{display:flex}
 .hl-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.98rem;font-weight:700;color:var(--gold)}
 .hl-sub{font-size:.7rem;font-weight:500;color:var(--text-muted)}
-.hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
 .hl-item{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .hl-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600}
 .hl-val{font-size:.82rem;color:var(--text-primary);font-weight:500;line-height:1.35}
@@ -279,7 +280,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .shower-year-select{background:#000;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.8rem;color:var(--gold);font-weight:700;color-scheme:dark}
 .shower-year-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 9px;font-size:.78rem;font-weight:700;color:var(--text-primary)}
 .shower-year-btn:hover{border-color:var(--gold);color:var(--gold)}
-.shower-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.shower-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px}
 .shower-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .shower-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shower-name{font-size:.92rem;font-weight:700;color:var(--text-primary)}
@@ -324,7 +325,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .eclipse-slider-labels{display:flex;align-items:center;justify-content:space-between;font-size:.67rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .eclipse-slider-row{display:flex;align-items:center;gap:8px}
 .eclipse-phase-slider{flex:1;accent-color:var(--gold);cursor:pointer;height:6px}
-.eclipse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.eclipse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:9px}
 .eclipse-card{background:#181a20;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
 .eclipse-card:hover{border-color:rgba(229,169,59,.65);background:#1d2028}
 .eclipse-card.selected{border-color:var(--gold);background:#202127;box-shadow:0 0 14px rgba(229,169,59,.18)}
@@ -341,6 +342,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .eclipse-stats strong{color:var(--text-primary);font-weight:600}
 .eclipse-vis-box{border-radius:6px;padding:6px 8px;font-size:.72rem;line-height:1.38;font-variant-numeric:tabular-nums}
 .eclipse-vis-box.visible{background:rgba(46,204,113,.09);border:1px solid rgba(46,204,113,.38);color:#c8f7dc}
+.eclipse-vis-box.partial{background:rgba(229,169,59,.11);border:1px solid rgba(229,169,59,.48);color:#ffd275}
 .eclipse-vis-box.hidden{background:rgba(255,255,255,.03);border:1px solid #2b2e38;color:var(--text-muted)}
 .eclipse-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;border-top:1px solid rgba(255,255,255,.06)}
 .eclipse-preview-tag{font-size:.69rem;color:var(--text-muted)}
@@ -415,6 +417,57 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 @keyframes hsSpinRev{to{transform:rotate(-360deg)}}
 @keyframes hsPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.hs-orbit,.hs-orbit-inner,.hs-sun{animation:none}}
+/* Part 1 & Part 2 Enhancements (Night-Vision safe high-R palette) */
+.orrery-legend{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;max-width:640px;margin:6px auto 2px;font-size:.72rem;color:var(--text-muted)}
+.orrery-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.orrery-swatch-planet{display:inline-block;width:18px;height:0;border-top:2px solid #b8b8b8}
+.orrery-swatch-comet{display:inline-block;width:18px;height:0;border-top:2px dashed #e5a93b}
+.orrery-swatch-dwarf{display:inline-block;width:18px;height:0;border-top:1.5px solid #d6d3d1}
+.obs-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;min-height:22px}
+.obs-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:.69rem;font-weight:700;letter-spacing:.01em;border:1px solid;white-space:nowrap;line-height:1.25}
+.obs-badge.naked{color:#d7e8d0;background:rgba(215,232,208,.1);border-color:rgba(215,232,208,.36)}
+.obs-badge.bino{color:#fde68a;background:rgba(229,169,59,.13);border-color:rgba(229,169,59,.44)}
+.obs-badge.scope{color:#f5c563;background:rgba(217,119,6,.16);border-color:rgba(245,158,11,.46)}
+.obs-badge.dso{color:#e6c4b8;background:rgba(230,196,184,.12);border-color:rgba(230,196,184,.36)}
+.obs-badge.solar-warn{color:#ffd275;background:rgba(229,169,59,.15);border-color:rgba(229,169,59,.5)}
+.dir-cue{font-size:.71rem;font-weight:600;color:#ffd275;font-variant-numeric:tabular-nums;white-space:nowrap}
+.darksky-card{background:var(--card);border:1px solid rgba(229,169,59,.36);border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px}
+body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
+.darksky-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.darksky-title{font-size:.86rem;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:6px}
+.darksky-score{font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:4px;border:1px solid rgba(229,169,59,.45);background:rgba(229,169,59,.12);color:#ffd275;white-space:nowrap}
+.darksky-score.good{color:#d7e8d0;border-color:rgba(215,232,208,.42);background:rgba(215,232,208,.1)}
+.darksky-score.fair{color:#ffd275;border-color:rgba(229,169,59,.48);background:rgba(229,169,59,.12)}
+.darksky-score.poor{color:#ff9c8a;border-color:rgba(255,156,138,.45);background:rgba(231,76,60,.14)}
+.darksky-meter{height:6px;border-radius:999px;background:#141414;overflow:hidden;border:1px solid #333}
+.darksky-meter-fill{height:100%;border-radius:999px;transition:width .3s ease}
+.darksky-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px 12px;font-size:.74rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.darksky-meta strong{color:var(--text-primary);font-weight:600}
+.plan-events-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.plan-events-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.plan-events-title{font-size:1.02rem;font-weight:700;color:var(--gold);margin:0}
+.plan-events-sub{font-size:.72rem;color:var(--text-muted)}
+.plan-events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}
+.plan-event-card{background:#181a20;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.plan-event-card:hover{border-color:rgba(229,169,59,.55)}
+.plan-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.plan-event-badge{font-size:.64rem;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:4px;border:1px solid;text-transform:uppercase;white-space:nowrap}
+.plan-event-badge.opp{color:#111;background:#e5a93b;border-color:#ffd275}
+.plan-event-badge.conj{color:#ffd275;background:rgba(229,169,59,.14);border-color:rgba(229,169,59,.52)}
+.plan-event-date{font-size:.78rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.plan-event-name{font-size:.9rem;font-weight:700;color:var(--text-primary)}
+.plan-event-detail{font-size:.74rem;color:var(--text-muted);line-height:1.35;font-variant-numeric:tabular-nums}
+.plan-event-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:5px;border-top:1px solid rgba(255,255,255,.06)}
+.plan-sim-btn{background:rgba(229,169,59,.14);border:1px solid rgba(229,169,59,.55);color:#ffd275;border-radius:5px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
+.plan-sim-btn:hover{background:var(--gold);color:#111;border-color:#ffd675}
+.alt-chart-wrap{display:flex;flex-direction:column;gap:5px}
+.alt-chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.alt-chart-readout{font-size:.72rem;font-weight:600;color:#ffd275;font-variant-numeric:tabular-nums;min-height:1.25em}
+#altGraph{width:100%;height:200px;display:block;touch-action:none;cursor:crosshair;border-radius:6px;border:1px solid var(--line);background:#141414}
+.alt-chart-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;font-size:.66rem;color:var(--text-muted)}
+.alt-leg-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.alt-leg-swatch{display:inline-block;width:10px;height:8px;border-radius:2px;border:1px solid rgba(255,255,255,.16)}
+.alt-leg-dot{display:inline-block;width:7px;height:7px;border-radius:50%}
 </style>
 </head>
 <body data-page="home">
@@ -562,6 +615,21 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       <div class="summary-cell"><div class="summary-label">Astronomical dusk</div><div class="summary-value" id="twDusk">—</div><div class="summary-sub" id="twDuskEnd">Sun at −18°, setting</div></div>
       </section>
 
+    <section class="darksky-card" id="darkSkyCard" aria-label="Tonight's Dark-Sky Window and Stargazing Index">
+      <div class="darksky-head">
+        <span class="darksky-title">✦ Tonight’s Stargazing Window</span>
+        <span class="darksky-score fair" id="darkSkyScore">Calculating…</span>
+      </div>
+      <div class="darksky-meter" role="progressbar" aria-label="Dark-sky quality score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="darkSkyBarWrap">
+        <div class="darksky-meter-fill" id="darkSkyBar" style="width:0%;background:#e5a93b;"></div>
+      </div>
+      <div class="darksky-meta" id="darkSkyMeta">
+        <span>Dark window: <strong id="darkSkyWindow">—</strong></span>
+        <span>Moonless: <strong id="darkSkyMoonless">—</strong></span>
+        <span>Moon impact: <strong id="darkSkyMoonInfo">—</strong></span>
+      </div>
+    </section>
+
     <section id="viewEphemeris" class="view-panel active">
       <section class="highlights-banner" id="highlightsBanner" aria-label="Tonight's Sky Highlights">
         <div class="hl-head">
@@ -598,7 +666,13 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
     </section>
 <section id="viewSolar" class="view-panel" aria-label="Solar System map">
 <div class="tools"><button class="radar-toggle-btn" id="zInner">Inner</button><button class="radar-toggle-btn" id="zOuter">Outer</button><button class="radar-toggle-btn" id="zIn" aria-label="Zoom in">+</button><button class="radar-toggle-btn" id="zOut" aria-label="Zoom out">−</button><button class="radar-toggle-btn" id="play">Play</button><button class="radar-toggle-btn" id="today">Now</button></div>
-<canvas id="orrery"></canvas><input type="range" id="scrub" min="-30" max="365" value="0" aria-label="Days from today"><p class="section-meta" id="scrubLabel"></p></section>
+<canvas id="orrery"></canvas>
+<div class="orrery-legend" aria-label="Orbit line legend">
+  <span class="orrery-legend-item"><span class="orrery-swatch-planet" aria-hidden="true"></span>Planets</span>
+  <span class="orrery-legend-item"><span class="orrery-swatch-comet" aria-hidden="true"></span>Comets</span>
+  <span class="orrery-legend-item"><span class="orrery-swatch-dwarf" aria-hidden="true"></span>Ceres</span>
+</div>
+<input type="range" id="scrub" min="-30" max="365" value="0" aria-label="Days from today"><p class="section-meta" id="scrubLabel"></p></section>
 <section id="viewEvents" class="view-panel" aria-label="Upcoming and historical eclipses and events">
   <div id="eclipseModule" class="eclipse-module" aria-label="Solar and Lunar Eclipse Engine">
     <div class="eclipse-mod-head">
@@ -653,6 +727,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
     </div>
     <div id="eclipseGrid" class="eclipse-grid"></div>
   </div>
+  <div id="planetaryHighlights" class="plan-events-section" aria-label="Planetary Conjunctions and Oppositions"></div>
   <div id="eventsList" class="events"></div>
 </section>
 <section id="viewRadar" class="view-panel" aria-label="360 Degree Sky Dome Radar">
@@ -936,9 +1011,22 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         </div>
       </div>
 
-      <div>
-        <span class="metric-label">Altitude over today (hours in device time; shading shows day and twilight)</span>
-        <canvas id="altGraph" style="width:100%;height:180px;display:block;" aria-label="24 hour altitude graph"></canvas>
+      <div class="alt-chart-wrap">
+        <div class="alt-chart-head">
+          <span class="metric-label">24h Altitude &amp; Visibility (drag or hover chart to scrub)</span>
+          <span class="alt-chart-readout" id="altGraphReadout"></span>
+        </div>
+        <canvas id="altGraph" aria-label="Interactive 24 hour altitude and visibility chart"></canvas>
+        <div class="alt-chart-legend" aria-label="Altitude chart legend">
+          <span class="alt-leg-item"><span class="alt-leg-swatch" style="background:#26364d;"></span>Day</span>
+          <span class="alt-leg-item"><span class="alt-leg-swatch" style="background:#2e2a38;"></span>Civil</span>
+          <span class="alt-leg-item"><span class="alt-leg-swatch" style="background:#22202c;"></span>Nautical</span>
+          <span class="alt-leg-item"><span class="alt-leg-swatch" style="background:#181820;"></span>Astro</span>
+          <span class="alt-leg-item"><span class="alt-leg-swatch" style="background:#0e0e12;"></span>Night</span>
+          <span class="alt-leg-item"><span class="alt-leg-dot" style="background:#d7e8d0;"></span>Rise</span>
+          <span class="alt-leg-item"><span class="alt-leg-dot" style="background:#ffd275;"></span>Transit</span>
+          <span class="alt-leg-item"><span class="alt-leg-dot" style="background:#ff9c8a;"></span>Set</span>
+        </div>
       </div>
 
       <div class="rts-line" aria-label="Next rise, transit and set">
@@ -1276,48 +1364,395 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return null;
       }
 
+      function formatDurHm(hrs) {
+        if (!Number.isFinite(hrs) || hrs <= 0) return "0h 0m";
+        const mins = Math.round(hrs * 60);
+        const h = Math.floor(mins / 60), m = mins % 60;
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+      }
+
+      function computeAndRenderDarkSky(obs, dayStart, noon) {
+        const scoreEl = document.getElementById("darkSkyScore");
+        const barEl = document.getElementById("darkSkyBar");
+        const barWrap = document.getElementById("darkSkyBarWrap");
+        const winEl = document.getElementById("darkSkyWindow");
+        const mlEl = document.getElementById("darkSkyMoonless");
+        const miEl = document.getElementById("darkSkyMoonInfo");
+        if (!scoreEl || !barEl || !winEl || !mlEl || !miEl) return;
+
+        try {
+          const A = Astronomy;
+          const noonMs = noon ? +noon : (+dayStart + 43200000);
+          const noonDate = new Date(noonMs);
+          let eveDusk = null, mornDawn = null;
+          try { eveDusk = extractAstroDate(A.SearchAltitude(A.Body.Sun, obs, -1, noonDate, 1, -18)); } catch (_e) {}
+          if (eveDusk) {
+            try { mornDawn = extractAstroDate(A.SearchAltitude(A.Body.Sun, obs, +1, eveDusk, 1, -18)); } catch (_e) {}
+          }
+
+          let mode = "normal", winStartMs = 0, winEndMs = 0;
+          if (eveDusk && mornDawn && +mornDawn > +eveDusk) {
+            winStartMs = +eveDusk;
+            winEndMs = +mornDawn;
+          } else {
+            // Polar / high-latitude edge case fallback
+            let maxSun = -90;
+            for (let i = 0; i <= 24; i++) {
+              const d = new Date(noonMs + i * 3600000);
+              const eq = A.Equator(A.Body.Sun, d, obs, true, true);
+              const alt = A.Horizon(d, obs, eq.ra, eq.dec, false).altitude;
+              if (alt > maxSun) maxSun = alt;
+            }
+            if (maxSun <= -18) {
+              mode = "polar_night";
+              winStartMs = noonMs;
+              winEndMs = noonMs + 86400000;
+            } else {
+              mode = "no_astro_night";
+            }
+          }
+
+          if (mode === "no_astro_night") {
+            scoreEl.className = "darksky-score poor";
+            scoreEl.textContent = "5% · No Dark Sky";
+            barEl.style.width = "5%";
+            barEl.style.background = "#e74c3c";
+            if (barWrap) barWrap.setAttribute("aria-valuenow", "5");
+            winEl.textContent = "No astro night (Sun > −18°)";
+            mlEl.textContent = "0h 0m";
+            miEl.textContent = "Twilight persists all night";
+            return;
+          }
+
+          const totalHrs = (winEndMs - winStartMs) / 3600000;
+          const midDate = new Date((winStartMs + winEndMs) / 2);
+          let moonFrac = 0;
+          try { moonFrac = A.Illumination(A.Body.Moon, midDate).phase_fraction || 0; } catch (_e) {}
+          const moonPct = Math.round(moonFrac * 100);
+
+          const samples = 24;
+          let moonlessCount = 0;
+          let qualSum = 0;
+          let maxMoonAlt = -90;
+          for (let i = 0; i <= samples; i++) {
+            const tMs = winStartMs + (winEndMs - winStartMs) * (i / samples);
+            const d = new Date(tMs);
+            let mAlt = -90;
+            try {
+              const eqM = A.Equator(A.Body.Moon, d, obs, true, true);
+              mAlt = A.Horizon(d, obs, eqM.ra, eqM.dec, false).altitude;
+            } catch (_e) {}
+            if (mAlt > maxMoonAlt) maxMoonAlt = mAlt;
+            if (mAlt <= 0) {
+              moonlessCount++;
+              qualSum += 1;
+            } else {
+              const altWeight = Math.min(1, 0.45 + mAlt / 60);
+              qualSum += Math.max(0.05, 1 - moonFrac * 0.85 * altWeight);
+            }
+          }
+          const moonlessFrac = moonlessCount / (samples + 1);
+          const moonlessHrs = totalHrs * moonlessFrac;
+          const score = Math.max(0, Math.min(100, Math.round((qualSum / (samples + 1)) * 100)));
+
+          let mRise = null, mSet = null;
+          try {
+            const mr = extractAstroDate(A.SearchRiseSet(A.Body.Moon, obs, +1, new Date(winStartMs - 3600000), 1.5));
+            if (mr && +mr >= winStartMs && +mr <= winEndMs) mRise = mr;
+          } catch (_e) {}
+          try {
+            const ms = extractAstroDate(A.SearchRiseSet(A.Body.Moon, obs, -1, new Date(winStartMs - 3600000), 1.5));
+            if (ms && +ms >= winStartMs && +ms <= winEndMs) mSet = ms;
+          } catch (_e) {}
+
+          const rating = score >= 80 ? "Prime Dark Sky" : score >= 60 ? "Good" : score >= 35 ? "Moderate" : "Bright Moon";
+          const cls = score >= 65 ? "good" : score >= 35 ? "fair" : "poor";
+          const barCol = score >= 65 ? "#d7e8d0" : score >= 35 ? "#e5a93b" : "#e74c3c";
+          scoreEl.className = `darksky-score ${cls}`;
+          scoreEl.textContent = `${score}% · ${rating}`;
+          barEl.style.width = `${score}%`;
+          barEl.style.background = barCol;
+          if (barWrap) barWrap.setAttribute("aria-valuenow", String(score));
+
+          winEl.textContent = mode === "polar_night"
+            ? "All-night dark (24h polar)"
+            : `${formatTime12h(new Date(winStartMs), dayStart)} – ${formatTime12h(new Date(winEndMs), dayStart)} (${formatDurHm(totalHrs)})`;
+          mlEl.textContent = `${formatDurHm(moonlessHrs)}${moonlessCount === samples + 1 ? " (Full window)" : ""}`;
+
+          const impactParts = [`${moonPct}% lit`];
+          if (maxMoonAlt <= 0) impactParts.push("Below horizon");
+          else if (mRise && mSet) impactParts.push(`Rises ${formatTime12h(mRise, dayStart)}, sets ${formatTime12h(mSet, dayStart)}`);
+          else if (mRise) impactParts.push(`Rises ${formatTime12h(mRise, dayStart)}`);
+          else if (mSet) impactParts.push(`Sets ${formatTime12h(mSet, dayStart)}`);
+          else impactParts.push("Up all dark window");
+          miEl.textContent = impactParts.join(" · ");
+        } catch (_e) {
+          scoreEl.className = "darksky-score fair";
+          scoreEl.textContent = "Unavailable";
+          winEl.textContent = "—";
+          mlEl.textContent = "—";
+          miEl.textContent = "—";
+        }
+      }
+
       function renderTwilight(obs, dayStart, noon) {
         const mid = noon ? +noon : +dayStart+43200000;
-        const find = (dir, alt) => extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, new Date(dir > 0 ? mid-43200000 : mid), 1, alt));
+        const find = (dir, alt) => {
+          try { return extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, new Date(dir > 0 ? mid-43200000 : mid), 1, alt)); }
+          catch (_e) { return null; }
+        };
         const f = d => d ? formatTime12h(d, dayStart) : "None";
-        const set = (id, v) => { document.getElementById(id).textContent = v; };
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         set("twDawn", f(find(1,-18))); set("twDusk", f(find(-1,-18)));
         set("twAm", f(find(1,-4))); set("twAmEnd", "Until " + f(find(1,6)));
         set("twPm", f(find(-1,6))); set("twPmEnd", "Until " + f(find(-1,-4)));
+        computeAndRenderDarkSky(obs, dayStart, noon);
       }
 
-      function drawAltGraph(st) {
-        const c = document.getElementById("altGraph"), pts = st.curve;
-        if (!pts) return;
-        const w = c.clientWidth || 420, h = 180, d = window.devicePixelRatio || 1;
-        c.width = w*d; c.height = h*d;
-        const g = c.getContext("2d"); g.scale(d,d);
-        const t0 = pts[0][0], t1 = pts[pts.length-1][0];
-        const X = t => 34+(t-t0)/(t1-t0)*(w-48), Y = a => 6+(90-a)/180*(h-26);
-        const sun = state.staticData.Sun.curve;
-        for (let k=1;k<sun.length;k++) {
-          const a = sun[k][1];
-          g.fillStyle = a > 0 ? "#1c3254" : a > -6 ? "#172540" : a > -18 ? "#101a30" : "#141414";
-          g.fillRect(X(sun[k-1][0]), 6, X(sun[k][0])-X(sun[k-1][0])+1, h-26);
+      const altGraphState = { bound: false, st: null, bodyKey: null, scrubMs: null };
+
+      function interpolateCurveAlt(pts, tMs) {
+        if (!pts || !pts.length) return null;
+        if (tMs <= pts[0][0]) return pts[0][1];
+        if (tMs >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+        let lo = 0, hi = pts.length - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (pts[mid][0] <= tMs) lo = mid; else hi = mid;
         }
-        g.font = "10px 'Roboto', monospace"; g.fillStyle = "#9fb0cc"; g.lineWidth = 1;
-        [90,45,0,-45,-90].forEach(a => {
-          g.fillText(a+"°", 2, Y(a)+3);
-          g.strokeStyle = a ? "#1d2a44" : "#9fb0cc";
-          g.beginPath(); g.moveTo(34,Y(a)); g.lineTo(w-14,Y(a)); g.stroke();
+        const p0 = pts[lo], p1 = pts[hi];
+        const f = (tMs - p0[0]) / Math.max(1, p1[0] - p0[0]);
+        return p0[1] + (p1[1] - p0[1]) * f;
+      }
+
+      function skyPhaseLabel(sunAlt) {
+        if (sunAlt === null) return "";
+        if (sunAlt > 0) return "Day";
+        if (sunAlt > -6) return "Civil Twilight";
+        if (sunAlt > -12) return "Nautical Twilight";
+        if (sunAlt > -18) return "Astro Twilight";
+        return "Night";
+      }
+
+      function findCurveCrossing(pts, dir) {
+        if (!pts || pts.length < 2) return null;
+        for (let k = 1; k < pts.length; k++) {
+          const prev = pts[k - 1], cur = pts[k];
+          if (dir > 0 && prev[1] <= 0 && cur[1] > 0) {
+            const f = (0 - prev[1]) / Math.max(1e-6, cur[1] - prev[1]);
+            return prev[0] + (cur[0] - prev[0]) * f;
+          }
+          if (dir < 0 && prev[1] >= 0 && cur[1] < 0) {
+            const f = prev[1] / Math.max(1e-6, prev[1] - cur[1]);
+            return prev[0] + (cur[0] - prev[0]) * f;
+          }
+        }
+        return null;
+      }
+
+      function bindAltGraphEvents() {
+        if (altGraphState.bound) return;
+        const c = document.getElementById("altGraph");
+        if (!c) return;
+        altGraphState.bound = true;
+
+        const updateScrub = (clientX) => {
+          const st = altGraphState.st;
+          if (!st || !st.curve || !st.curve.length) return;
+          const rect = c.getBoundingClientRect();
+          const padL = 34, padR = 14;
+          const plotW = Math.max(1, rect.width - padL - padR);
+          const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padL));
+          const t0 = st.curve[0][0], t1 = st.curve[st.curve.length - 1][0];
+          altGraphState.scrubMs = t0 + (relX / plotW) * (t1 - t0);
+          drawAltGraph(st, altGraphState.bodyKey);
+        };
+
+        c.addEventListener("pointerdown", (e) => {
+          try { c.setPointerCapture(e.pointerId); } catch (_err) {}
+          updateScrub(e.clientX);
         });
-        g.textAlign = "center";
-        [0,6,12,18,24].forEach(hr => g.fillText(String(hr).padStart(2,"0"), X(+new Date(st.dayStart.getFullYear(), st.dayStart.getMonth(), st.dayStart.getDate(), hr)), h-5));
-        g.strokeStyle = "#e5a93b"; g.lineWidth = 2; g.beginPath();
-        pts.forEach((p,k) => k ? g.lineTo(X(p[0]),Y(p[1])) : g.moveTo(X(p[0]),Y(p[1])));
-        g.stroke();
-        const dot = (t,a,col) => { g.fillStyle = col; g.beginPath(); g.arc(X(t),Y(a),4,0,7); g.fill(); };
-        dot(+st.peak.time, st.peak.alt, "#fbbf24");
-        const now = simNowMs(), live = state.liveData[state.detailBody];
-        if (now >= t0 && now <= t1) {
-          g.strokeStyle = "#e8eef9"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(now),6); g.lineTo(X(now),h-20); g.stroke();
-          dot(now, live.altitude, live.isAbove ? "#2ecc71" : "#e74c3c");
-        }
+        c.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch" && e.buttons === 0) return;
+          updateScrub(e.clientX);
+        });
+        const clearScrub = () => {
+          if (altGraphState.scrubMs === null) return;
+          altGraphState.scrubMs = null;
+          if (altGraphState.st) drawAltGraph(altGraphState.st, altGraphState.bodyKey);
+        };
+        c.addEventListener("pointerleave", clearScrub);
+        c.addEventListener("pointercancel", clearScrub);
+      }
+
+      function drawAltGraph(st, bodyKeyArg) {
+        try {
+          bindAltGraphEvents();
+          const c = document.getElementById("altGraph");
+          if (!c || !st || !st.curve || !st.curve.length) return;
+          const pts = st.curve;
+          const bodyKey = bodyKeyArg || state.detailBody;
+          if (altGraphState.bodyKey !== bodyKey) {
+            altGraphState.scrubMs = null;
+          }
+          altGraphState.st = st;
+          altGraphState.bodyKey = bodyKey;
+
+          const w = c.clientWidth || 420, h = 200, d = Math.min(window.devicePixelRatio || 1, 2);
+          c.width = w * d; c.height = h * d;
+          const g = c.getContext("2d"); g.scale(d, d);
+          const padL = 34, padR = 14, padT = 14, padB = 22;
+          const plotW = Math.max(10, w - padL - padR);
+          const plotH = Math.max(10, h - padT - padB);
+          const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+          const X = t => padL + (t - t0) / Math.max(1, t1 - t0) * plotW;
+          const Y = a => padT + (90 - a) / 180 * plotH;
+
+          // Day / Civil / Nautical / Astronomical / Night background bands
+          const sunCurve = state.staticData.Sun && state.staticData.Sun.curve ? state.staticData.Sun.curve : null;
+          if (sunCurve && sunCurve.length > 1) {
+            for (let k = 1; k < sunCurve.length; k++) {
+              const a = (sunCurve[k - 1][1] + sunCurve[k][1]) / 2;
+              g.fillStyle = a > 0 ? "#26364d"
+                : a > -6 ? "#2e2a38"
+                : a > -12 ? "#22202c"
+                : a > -18 ? "#181820"
+                : "#0e0e12";
+              const x0 = X(sunCurve[k - 1][0]), x1 = X(sunCurve[k][0]);
+              g.fillRect(x0, padT, Math.max(1, x1 - x0 + 0.8), plotH);
+            }
+          } else {
+            g.fillStyle = "#141414";
+            g.fillRect(padL, padT, plotW, plotH);
+          }
+
+          // Grid lines & highlighted 0° Horizon line
+          g.font = "10px 'Roboto', monospace";
+          g.textAlign = "left";
+          [90, 45, 0, -45, -90].forEach(a => {
+            g.strokeStyle = a === 0 ? "#d4d4d4" : "rgba(255,255,255,0.09)";
+            g.lineWidth = a === 0 ? 1.3 : 1;
+            g.beginPath(); g.moveTo(padL, Y(a)); g.lineTo(w - padR, Y(a)); g.stroke();
+            g.fillStyle = a === 0 ? "#e8e8e8" : "#b0b0b0";
+            g.fillText(`${a}°`, 2, Y(a) + 3);
+          });
+          g.textAlign = "right";
+          g.fillStyle = "rgba(232,232,232,0.72)";
+          g.font = "600 9px 'Roboto', sans-serif";
+          g.fillText("Horizon 0°", w - padR - 2, Y(0) - 3);
+
+          // Time axis ticks
+          g.textAlign = "center";
+          g.font = "10px 'Roboto', monospace";
+          g.fillStyle = "#b0b0b0";
+          [0, 6, 12, 18, 24].forEach(hr => {
+            const tickMs = +new Date(st.dayStart.getFullYear(), st.dayStart.getMonth(), st.dayStart.getDate(), hr);
+            if (tickMs >= t0 - 60000 && tickMs <= t1 + 60000) {
+              const lbl = hr === 0 ? "00h" : hr === 24 ? "24h" : `${String(hr).padStart(2, "0")}h`;
+              g.fillText(lbl, X(tickMs), h - 6);
+            }
+          });
+
+          // Altitude curve (subtle shadow fill above horizon)
+          g.save();
+          g.beginPath();
+          g.rect(padL, padT, plotW, Y(0) - padT);
+          g.clip();
+          g.fillStyle = "rgba(229, 169, 59, 0.14)";
+          g.beginPath();
+          g.moveTo(X(pts[0][0]), Y(0));
+          pts.forEach(p => g.lineTo(X(p[0]), Y(p[1])));
+          g.lineTo(X(pts[pts.length - 1][0]), Y(0));
+          g.closePath();
+          g.fill();
+          g.restore();
+
+          g.strokeStyle = "#e5a93b";
+          g.lineWidth = 2.2;
+          g.beginPath();
+          pts.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])));
+          g.stroke();
+
+          // Rise, Transit (Peak), Set markers inside the 24h window
+          const markers = [];
+          const riseMs = (st.riseDate && +st.riseDate >= t0 && +st.riseDate <= t1)
+            ? +st.riseDate
+            : findCurveCrossing(pts, 1);
+          const setMs = (st.setDate && +st.setDate >= t0 && +st.setDate <= t1)
+            ? +st.setDate
+            : findCurveCrossing(pts, -1);
+          const peakMs = (st.peak && +st.peak.time >= t0 && +st.peak.time <= t1) ? +st.peak.time : null;
+          if (riseMs !== null) markers.push({ type: "Rise", ms: riseMs, alt: 0, col: "#d7e8d0" });
+          if (peakMs !== null) markers.push({ type: "Peak", ms: peakMs, alt: st.peak.alt, col: "#ffd275" });
+          if (setMs !== null) markers.push({ type: "Set", ms: setMs, alt: 0, col: "#ff9c8a" });
+
+          markers.sort((a, b) => a.ms - b.ms);
+          let lastLabelX = -999;
+          markers.forEach((m) => {
+            const mx = X(m.ms), my = Y(m.alt);
+            g.fillStyle = m.col;
+            g.beginPath(); g.arc(mx, my, 4, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = "#141414"; g.lineWidth = 1; g.stroke();
+
+            const clampedX = Math.max(padL + 22, Math.min(w - padR - 22, mx));
+            const tooClose = Math.abs(clampedX - lastLabelX) < 52;
+            const dy = m.type === "Peak" ? -8 : (tooClose ? 14 : -8);
+            const ly = Math.max(padT + 9, Math.min(h - padB - 4, my + dy));
+            g.font = "600 9.5px 'Roboto', sans-serif";
+            g.textAlign = "center";
+            g.fillStyle = m.col;
+            g.fillText(`${m.type} ${formatTime12h(new Date(m.ms), st.dayStart).replace(/\s/g, "")}`, clampedX, ly);
+            lastLabelX = clampedX;
+          });
+
+          // Live "Now" marker
+          const now = simNowMs();
+          const live = state.liveData[bodyKey];
+          if (now >= t0 && now <= t1 && live) {
+            g.strokeStyle = "rgba(232,232,232,0.72)";
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(X(now), padT); g.lineTo(X(now), h - padB); g.stroke();
+            g.fillStyle = live.isAbove ? "#d7e8d0" : "#ff9c8a";
+            g.beginPath(); g.arc(X(now), Y(live.altitude), 4.2, 0, Math.PI * 2); g.fill();
+          }
+
+          // Interactive scrub crosshair & readout
+          const readoutEl = document.getElementById("altGraphReadout");
+          if (altGraphState.scrubMs !== null && altGraphState.scrubMs >= t0 && altGraphState.scrubMs <= t1) {
+            const sMs = altGraphState.scrubMs;
+            const sAlt = interpolateCurveAlt(pts, sMs);
+            const sunAlt = sunCurve ? interpolateCurveAlt(sunCurve, sMs) : null;
+            const sx = X(sMs), sy = Y(sAlt);
+            g.save();
+            g.strokeStyle = "#ffd275";
+            g.setLineDash([3, 3]);
+            g.lineWidth = 1.2;
+            g.beginPath(); g.moveTo(sx, padT); g.lineTo(sx, h - padB); g.stroke();
+            g.restore();
+
+            g.fillStyle = "#ffd275";
+            g.beginPath(); g.arc(sx, sy, 5, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = "#141414"; g.lineWidth = 1.4; g.stroke();
+
+            let azStr = "";
+            try {
+              const bMeta = BODIES.find(q => q.key === bodyKey);
+              if (bMeta && state.observer) {
+                const sd = new Date(sMs);
+                const eq = equatorOf(bMeta, sd);
+                const hor = calibratedHorizon(sd, state.observer, eq.ra, eq.dec, getRefractionMode());
+                azStr = ` · Az ${Math.round(hor.azimuth)}° ${getCompassDir(hor.azimuth)}`;
+              }
+            } catch (_e) {}
+            const phase = skyPhaseLabel(sunAlt);
+            if (readoutEl) {
+              readoutEl.textContent = `${formatTime12h(new Date(sMs), st.dayStart)} · ${sAlt >= 0 ? "+" : ""}${sAlt.toFixed(1)}°${azStr}${phase ? ` · ${phase}` : ""}`;
+            }
+          } else if (readoutEl && live) {
+            const phaseNow = sunCurve ? skyPhaseLabel(interpolateCurveAlt(sunCurve, now)) : "";
+            readoutEl.textContent = `Now: ${live.altitude >= 0 ? "+" : ""}${live.altitude.toFixed(1)}° · ${getCompassDir(live.azimuth)}${phaseNow ? ` · ${phaseNow}` : ""}`;
+          }
+        } catch (_e) {}
       }
 
       const initialLocationState = loadSavedLocationInfo();
@@ -4605,11 +5040,18 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       const planetXY = (n,d) => { const v = Astronomy.HelioVector(Astronomy.Body[n],d); return ecl([v.x,v.y,v.z]); };
       const orbiters = () => BODIES.filter(b => b.cat === "comets" || b.key === "Ceres");
       function orbitPaths() {
-        const now = simNowMs(), out = PLANETS.map(([n,per]) => Array.from({length:121}, (_,i) => planetXY(n, new Date(now+(i/120-.5)*per*86400000))));
+        const now = simNowMs();
+        const out = PLANETS.map(([n,per]) => ({
+          kind: "planet",
+          pts: Array.from({length:121}, (_,i) => planetXY(n, new Date(now+(i/120-.5)*per*86400000)))
+        }));
         orr.pathsEpoch = now;
         orbiters().forEach(b => {
           const o = b.orbit, a = o.q/Math.abs(1-o.e), n = 0.01720209895/Math.pow(a,1.5);
-          out.push(Array.from({length:241}, (_,i) => { const u = (i/120-1)*(o.e < 1 ? Math.PI : .25), M = o.e < 1 ? u-o.e*Math.sin(u) : o.e*Math.sinh(u)-u; return ecl(cometHelio(o, o.tp+M/n)); }));
+          out.push({
+            kind: b.cat === "comets" ? "comet" : "asteroid",
+            pts: Array.from({length:241}, (_,i) => { const u = (i/120-1)*(o.e < 1 ? Math.PI : .25), M = o.e < 1 ? u-o.e*Math.sin(u) : o.e*Math.sinh(u)-u; return ecl(cometHelio(o, o.tp+M/n)); })
+          });
         });
         return out;
       }
@@ -4633,12 +5075,32 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         }
         const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(nowMs+orr.offset*86400000);
         g.lineWidth = 1; g.font = "11px Roboto";
-        orr.paths.forEach((path,i) => { g.strokeStyle = i < 9 ? "rgba(130, 140, 160, 0.46)" : "rgba(42, 130, 145, 0.65)"; g.beginPath(); path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p))); g.stroke(); });
+        orr.paths.forEach((entry) => {
+          const path = Array.isArray(entry) ? entry : entry.pts;
+          const kind = Array.isArray(entry) ? "planet" : entry.kind;
+          if (kind === "comet") {
+            g.strokeStyle = "rgba(229, 169, 59, 0.56)";
+            g.setLineDash([4, 4]);
+            g.lineWidth = 1;
+          } else if (kind === "asteroid") {
+            g.strokeStyle = "rgba(214, 211, 209, 0.46)";
+            g.setLineDash([]);
+            g.lineWidth = 1;
+          } else {
+            g.strokeStyle = "rgba(184, 184, 184, 0.46)";
+            g.setLineDash([]);
+            g.lineWidth = 1.1;
+          }
+          g.beginPath();
+          path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p)));
+          g.stroke();
+        });
+        g.setLineDash([]);
         const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#e8e8e8"; if (name) g.fillText(name,x+r+2,y-2); };
         mark("Sun",[0,0],"#ffc233",6);
-        PLANETS.forEach(([n]) => { const b = BODIES.find(q => q.key === n), p = planetXY(n,date); mark(orr.span > 10 && Math.hypot(...p) < 3 ? "" : n, p, b ? b.color : "#4da3ff", 3.5); });
+        PLANETS.forEach(([n]) => { const b = BODIES.find(q => q.key === n), p = planetXY(n,date); mark(orr.span > 10 && Math.hypot(...p) < 3 ? "" : n, p, b ? b.color : "#e5a93b", 3.5); });
         const jd = Astronomy.MakeTime(date).tt+2451545;
-        orbiters().forEach(b => mark(b.name, ecl(cometHelio(b.orbit,jd)), "#67e8f9", 3));
+        orbiters().forEach(b => mark(b.name, ecl(cometHelio(b.orbit,jd)), b.key === "Ceres" ? "#d6d3d1" : "#ffd275", b.key === "Ceres" ? 3 : 2.6));
         document.getElementById("scrubLabel").textContent = `${date.toLocaleString([], {dateStyle:"medium", timeStyle:"short"})} (${orr.offset >= 0 ? "+" : ""}${orr.offset} days). View radius ${orr.span.toFixed(1)} AU.`;
       }
 
@@ -4865,6 +5327,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         }
 
         const partialDurMs = Math.max(0, c4Ms - c1Ms);
+        const isPartialHorizon = Boolean(localVisible && Number.isFinite(localPeakAlt) && localPeakAlt <= 0);
         return {
           id: `S-${Math.round(gPeakMs / 86400000)}`,
           kind: "solar",
@@ -4882,6 +5345,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           magnitude,
           ratio: geom.ratio,
           localVisible,
+          isPartialHorizon,
           localPeakAlt,
           localPeakMs,
           localStartMs: localVisible ? c1Ms : null,
@@ -4925,6 +5389,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         const peakAlt = ecMoonAlt(peakMs, obs, refr);
         if (peakAlt > maxAlt) maxAlt = peakAlt;
         const localVisible = maxAlt > 0;
+        const isPartialHorizon = Boolean(localVisible && peakAlt <= 0);
 
         return {
           id: `L-${Math.round(peakMs / 86400000)}`,
@@ -4950,12 +5415,26 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           penumRatio: geom.penumRatio,
           offsetRatio: geom.offsetRatio,
           localVisible,
+          isPartialHorizon,
           localPeakAlt: localVisible ? peakAlt : maxAlt,
           localPeakMs: peakMs,
           localStartMs: localVisible ? localStartMs : null,
           localEndMs: localVisible ? localEndMs : null,
           hasExactLocalDur: true
         };
+      }
+
+      function ecFormatChronoTimes(ev) {
+        try {
+          const items = [];
+          if (Number.isFinite(ev.localStartMs)) items.push({ ms: ev.localStartMs, txt: `<strong>${ecFmtLocal(ev.localStartMs)}</strong>` });
+          if (Number.isFinite(ev.localPeakMs)) items.push({ ms: ev.localPeakMs, txt: `Peak <strong>${ecFmtLocal(ev.localPeakMs)}</strong>` });
+          if (Number.isFinite(ev.localEndMs)) items.push({ ms: ev.localEndMs, txt: `<strong>${ecFmtLocal(ev.localEndMs)}</strong>` });
+          items.sort((a, b) => a.ms - b.ms);
+          return items.map(x => x.txt).join(" → ");
+        } catch (_e) {
+          return "";
+        }
       }
 
       function ecMatchesFilter(ev, filter) {
@@ -5433,8 +5912,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         }
         if (metaEl) {
           const magStr = `Mag ${ev.magnitude.toFixed(2)} · ${(ev.obscuration * 100).toFixed(0)}%`;
+          const partialHz = Boolean(ev.isPartialHorizon || (ev.localVisible && Number.isFinite(ev.localPeakAlt) && ev.localPeakAlt <= 0));
           const altStr = ev.localVisible && Number.isFinite(ev.localPeakAlt)
-            ? ` · Peak Alt ${ev.localPeakAlt.toFixed(0)}°`
+            ? (partialHz ? ` · Partial at rise/set (peak ${ev.localPeakAlt.toFixed(0)}°)` : ` · Peak Alt ${ev.localPeakAlt.toFixed(0)}°`)
             : ` · Not visible locally`;
           metaEl.textContent = `${magStr}${altStr}`;
         }
@@ -5528,8 +6008,12 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
               const localKindNote = (ev.kind === "solar" && ev.localSubtype !== ev.subtype)
                 ? ` (${ecEsc(ev.localSubtype)} locally)`
                 : "";
+              const isPartialHz = Boolean(ev.isPartialHorizon || (ev.localVisible && Number.isFinite(ev.localPeakAlt) && ev.localPeakAlt <= 0));
+              const chronoLine = ecFormatChronoTimes(ev);
               const visHtml = ev.localVisible
-                ? `<div class="eclipse-vis-box visible">✓ Visible from ${ecEsc(locName)}${localKindNote} · Alt <strong>${ev.localPeakAlt.toFixed(0)}°</strong> at peak<br>Local: <strong>${ecFmtLocal(ev.localStartMs)}</strong> → Peak <strong>${ecFmtLocal(ev.localPeakMs)}</strong> → <strong>${ecFmtLocal(ev.localEndMs)}</strong></div>`
+                ? (isPartialHz
+                  ? `<div class="eclipse-vis-box partial">◐ Partially visible at rise/set · Peak below horizon (${ev.localPeakAlt.toFixed(0)}°)${chronoLine ? `<br>Local: ${chronoLine}` : ""}</div>`
+                  : `<div class="eclipse-vis-box visible">✓ Visible from ${ecEsc(locName)}${localKindNote} · Alt <strong>${ev.localPeakAlt.toFixed(0)}°</strong> at peak${chronoLine ? `<br>Local: ${chronoLine}` : ""}</div>`)
                 : `<div class="eclipse-vis-box hidden">Not visible from ${ecEsc(locName)} (below horizon at peak) · Global simulation available</div>`;
 
               return `<article class="eclipse-card${selectedCls}" data-ec-idx="${idx}" tabindex="0" role="button" aria-label="Preview ${ecEsc(badgeTxt)} eclipse on ${ecEsc(ecFmtDate(ev.peakMs))}">
@@ -5679,9 +6163,183 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         }
       }
 
+      /* Planetary Conjunctions & Oppositions Finder (Next 365 Days) */
+      const planHighlightsState = { cacheKey: "", items: [] };
+
+      function geoSepDegFromVectors(v1, v2) {
+        const m1 = Math.hypot(v1.x, v1.y, v1.z);
+        const m2 = Math.hypot(v2.x, v2.y, v2.z);
+        if (!m1 || !m2) return 180;
+        const dot = (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (m1 * m2);
+        return Math.acos(Math.max(-1, Math.min(1, dot))) / D2R;
+      }
+
+      function computePlanetaryHighlights(startDate) {
+        const A = Astronomy;
+        const startMs = startDate.getTime();
+        const endMs = startMs + 365 * 86400000;
+        const cacheKey = `${Math.floor(startMs / 86400000)}`;
+        if (planHighlightsState.cacheKey === cacheKey) return planHighlightsState.items;
+
+        const items = [];
+
+        // 1. Oppositions of outer planets (Mars, Jupiter, Saturn, Uranus, Neptune)
+        const outerPlanets = ["Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
+        outerPlanets.forEach((name) => {
+          try {
+            const body = A.Body[name];
+            if (!body || typeof A.SearchRelativeLongitude !== "function") return;
+            const res = A.SearchRelativeLongitude(body, 0.0, startDate);
+            const dt = extractAstroDate(res);
+            if (!dt) return;
+            const ms = dt.getTime();
+            if (ms < startMs || ms > endMs) return;
+            let magStr = "", distStr = "", elongStr = "";
+            try {
+              const ill = A.Illumination(body, dt);
+              if (Number.isFinite(ill.mag)) magStr = `Mag ${formatMagnitude(ill.mag)}`;
+              if (Number.isFinite(ill.geo_dist)) distStr = `${ill.geo_dist.toFixed(2)} AU`;
+            } catch (_e) {}
+            try {
+              const el = A.Elongation(body, dt);
+              if (el && Number.isFinite(el.elongation)) elongStr = `Elong ${el.elongation.toFixed(0)}°`;
+            } catch (_e) {}
+            items.push({
+              type: "opposition",
+              ms,
+              primaryBody: name,
+              title: `${name} at Opposition`,
+              detail: [magStr, distStr, elongStr, "Peak brightness & all-night visibility"].filter(Boolean).join(" · ")
+            });
+          } catch (_e) {}
+        });
+
+        // 2. Close Planetary Conjunctions (<= 2.5° geocentric separation)
+        const conjPlanets = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
+        const vecCache = {};
+        const vecAt = (pName, ms) => {
+          const key = `${pName}_${Math.round(ms)}`;
+          if (!vecCache[key]) vecCache[key] = A.GeoVector(A.Body[pName], new Date(ms), true);
+          return vecCache[key];
+        };
+
+        const days = 365;
+        for (let i = 0; i < conjPlanets.length; i++) {
+          for (let j = i + 1; j < conjPlanets.length; j++) {
+            const pA = conjPlanets[i], pB = conjPlanets[j];
+            try {
+              const samples = [];
+              for (let d = 0; d <= days; d++) {
+                const ms = startMs + d * 86400000;
+                const sep = geoSepDegFromVectors(vecAt(pA, ms), vecAt(pB, ms));
+                samples.push([ms, sep]);
+              }
+              let lastAddedMs = -Infinity;
+              for (let k = 1; k < samples.length - 1; k++) {
+                const prev = samples[k - 1], cur = samples[k], next = samples[k + 1];
+                if (cur[1] <= prev[1] && cur[1] <= next[1] && cur[1] < 3.4) {
+                  // Golden-section refinement to < 2 min accuracy
+                  let lo = prev[0], hi = next[0];
+                  const invPhi = (Math.sqrt(5) - 1) / 2;
+                  let cMs = hi - invPhi * (hi - lo);
+                  let dMs = lo + invPhi * (hi - lo);
+                  const sepFn = ms => geoSepDegFromVectors(
+                    A.GeoVector(A.Body[pA], new Date(ms), true),
+                    A.GeoVector(A.Body[pB], new Date(ms), true)
+                  );
+                  let fC = sepFn(cMs), fD = sepFn(dMs);
+                  for (let it = 0; it < 16; it++) {
+                    if (fC < fD) { hi = dMs; dMs = cMs; fD = fC; cMs = hi - invPhi * (hi - lo); fC = sepFn(cMs); }
+                    else { lo = cMs; cMs = dMs; fC = fD; dMs = lo + invPhi * (hi - lo); fD = sepFn(dMs); }
+                  }
+                  const bestMs = (lo + hi) / 2;
+                  const bestSep = sepFn(bestMs);
+                  if (bestSep <= 2.5 && bestMs >= startMs && bestMs <= endMs && bestMs - lastAddedMs > 5 * 86400000) {
+                    lastAddedMs = bestMs;
+                    const bestDt = new Date(bestMs);
+                    let sunElongNote = "";
+                    try {
+                      const elA = A.Elongation(A.Body[pA], bestDt);
+                      if (elA && Number.isFinite(elA.elongation)) {
+                        sunElongNote = elA.elongation < 12 ? " · Very close to Sun" : ` · ${elA.elongation.toFixed(0)}° from Sun`;
+                      }
+                    } catch (_e) {}
+                    items.push({
+                      type: "conjunction",
+                      ms: bestMs,
+                      primaryBody: pA,
+                      title: `${pA} & ${pB} Conjunction`,
+                      detail: `Closest separation ${bestSep.toFixed(2)}°${sunElongNote}`
+                    });
+                  }
+                }
+              }
+            } catch (_e) {}
+          }
+        }
+
+        items.sort((a, b) => a.ms - b.ms);
+        planHighlightsState.cacheKey = cacheKey;
+        planHighlightsState.items = items;
+        return items;
+      }
+
+      function simulatePlanetaryEventInSky(idx) {
+        const ev = planHighlightsState.items[idx];
+        if (!ev) return;
+        state.simTimeMs = ev.ms;
+        state.lastWallMs = Date.now();
+        state.simOffsetActive = true;
+        state.timeSpeed = 0;
+        state.lastNonZeroSpeed = 1;
+        state.staticCacheKey = "";
+        state.forceSlowUpdate = true;
+        state.selectedBody = ev.primaryBody || "Jupiter";
+        syncSpeedControls();
+        go("radar");
+        tick();
+      }
+
+      function renderPlanetaryHighlights() {
+        const box = document.getElementById("planetaryHighlights");
+        if (!box || !state.engineReady) return;
+        try {
+          const now = getSimTime();
+          const items = computePlanetaryHighlights(now);
+          const countTxt = `${items.length} event${items.length === 1 ? "" : "s"} in next 365 days`;
+          if (!items.length) {
+            box.innerHTML = `<div class="plan-events-head"><h2 class="plan-events-title">Planetary Highlights</h2><span class="plan-events-sub">${countTxt}</span></div><div class="eclipse-empty">No oppositions or close planetary conjunctions (&le; 2.5°) in the next 365 days.</div>`;
+            return;
+          }
+          const cards = items.map((ev, idx) => {
+            const dStr = new Date(ev.ms).toLocaleString([], { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+            const isOpp = ev.type === "opposition";
+            return `<article class="plan-event-card">
+              <div class="plan-event-top">
+                <span class="plan-event-badge ${isOpp ? "opp" : "conj"}">${isOpp ? "Opposition" : "Conjunction"}</span>
+                <span class="plan-event-date">${ecEsc(dStr)}</span>
+              </div>
+              <div class="plan-event-name">${ecEsc(ev.title)}</div>
+              <div class="plan-event-detail">${ecEsc(ev.detail)}</div>
+              <div class="plan-event-foot">
+                <span class="metric-label">Primary: ${ecEsc(ev.primaryBody)}</span>
+                <button type="button" class="plan-sim-btn" data-plan-sim="${idx}">Simulate in Sky</button>
+              </div>
+            </article>`;
+          }).join("");
+          box.innerHTML = `<div class="plan-events-head"><h2 class="plan-events-title">Planetary Highlights</h2><span class="plan-events-sub">${countTxt} · Oppositions &amp; conjunctions &le; 2.5°</span></div><div class="plan-events-grid">${cards}</div>`;
+          box.querySelectorAll(".plan-sim-btn").forEach((btn) => {
+            btn.addEventListener("click", () => simulatePlanetaryEventInSky(Number(btn.dataset.planSim)));
+          });
+        } catch (_e) {
+          box.innerHTML = `<div class="plan-events-head"><h2 class="plan-events-title">Planetary Highlights</h2></div><div class="eclipse-empty">Unable to compute planetary highlights right now.</div>`;
+        }
+      }
+
       function renderEvents() {
         if (!state.engineReady) return;
         renderEclipseModule(false);
+        renderPlanetaryHighlights();
         const A = Astronomy, now = getSimTime();
         const curYear = now.getFullYear();
         if (!Number.isFinite(state.showerYear)) state.showerYear = curYear;
@@ -6050,6 +6708,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
               <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
               <span class="horizon-pill"></span>
+              <div class="obs-row"><span class="obs-badge" data-role="obsbadge"></span><span class="dir-cue" data-role="dircue"></span></div>
               <div class="rts-row rts-4">${[["Rise","rise"],["Transit","transit"],["Set","set"],["Max Alt","peak"]].map(([lbl,k]) => `<div class="rts-col"><span class="metric-label">${lbl}</span>${r(k)}</div>`).join("")}</div>
               <div class="vis-note" data-role="visnote"></div>
               <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
@@ -6222,6 +6881,20 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return entry;
       }
 
+      function getObservabilityInfo(mag, cat) {
+        if (cat === "sun") return { cls: "solar-warn", label: "⚠ Solar Filter Required" };
+        if (typeof mag !== "number" || !Number.isFinite(mag)) return null;
+        if (mag <= 5.5) return { cls: "naked", label: "👁 Naked Eye" };
+        if (mag <= 9.5) return { cls: "bino", label: "🔭 Binoculars" };
+        if (mag <= 13.5) return { cls: "scope", label: "🔭 Telescope" };
+        return { cls: "dso", label: "🌌 Deep Space / Imaging" };
+      }
+
+      function formatDirCue(live) {
+        if (!live || !live.isAbove || !Number.isFinite(live.altitude) || !Number.isFinite(live.azimuth)) return "";
+        return `Look ${getCompassDir(live.azimuth)} · ${Math.max(0, Math.round(live.altitude))}° up`;
+      }
+
       function updateCardsUI() {
         const page = state.page, seen = {};
         const now = getSimTime();
@@ -6239,6 +6912,21 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           ref.el.classList.toggle("is-above", live.isAbove);
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
           ref.pill.textContent = live.isAbove ? "ABOVE THE HORIZON" : "BELOW THE HORIZON";
+          if (ref.obsbadge) {
+            const obsInfo = getObservabilityInfo(st.mag, b.cat);
+            if (obsInfo) {
+              ref.obsbadge.style.display = "";
+              ref.obsbadge.className = `obs-badge ${obsInfo.cls}`;
+              ref.obsbadge.textContent = obsInfo.label;
+            } else {
+              ref.obsbadge.style.display = "none";
+            }
+          }
+          if (ref.dircue) {
+            const cue = formatDirCue(live);
+            ref.dircue.textContent = cue;
+            ref.dircue.style.display = cue ? "" : "none";
+          }
           ref.alt.className = "dms-value " + (live.isAbove ? "alt-above" : "alt-below");
           ref.alt.textContent = formatSignedDMS(live.altitude);
           ref.az.textContent = formatAzimuthDMS(live.azimuth);
@@ -6415,6 +7103,11 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           ref.alt.textContent = formatSignedDMS(live.altitude);
           ref.az.textContent = formatAzimuthDMS(live.azimuth);
           ref.compass.textContent = getCompassDir(live.azimuth);
+          if (ref.dircue) {
+            const cue = formatDirCue(live);
+            ref.dircue.textContent = cue;
+            ref.dircue.style.display = cue ? "" : "none";
+          }
         });
       }
 
@@ -6703,7 +7396,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         document.getElementById("detailHelioPhase").textContent = helioPhase;
         const graphKey = `${meta.key}_${st.dayStart ? st.dayStart.getTime() : 0}_${Math.floor(now.getTime() / 60000)}`;
         if (state.lastAltGraphKey !== graphKey) {
-          drawAltGraph(st);
+          drawAltGraph(st, meta.key);
           state.lastAltGraphKey = graphKey;
         }
       }
