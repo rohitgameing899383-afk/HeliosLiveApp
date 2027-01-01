@@ -995,6 +995,14 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         Halley: "90000030",
         Encke: "90000002",
         "C/2023 A3": "C/2023 A3",
+        "45P": "DES=45P;CAP",
+        "104P": "DES=104P;CAP",
+        "7P": "DES=7P;CAP",
+        "12P": "DES=12P;CAP",
+        "67P": "DES=67P;CAP",
+        "55P": "DES=55P;CAP",
+        "109P": "DES=109P;CAP",
+        "C/2020 F3": "C/2020 F3",
         Ceres: "1;",
         Vesta: "4;",
         Pallas: "2;",
@@ -1027,27 +1035,41 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       [["Sirius",6.752481,-16.716116,-1.46,8.6,-546,-1223],["Canopus",6.399197,-52.695661,-0.74,310,20,23],["Alpha Centauri",14.660137,-60.833976,-0.27,4.37,-3679,474],["Arcturus",14.261021,19.18241,-0.05,36.7,-1093,-2000],["Vega",18.615649,38.78369,0.03,25,201,286],["Capella",5.278155,45.997991,0.08,42.9,76,-427],["Rigel",5.242298,-8.201638,0.13,860,1,0],["Procyon",7.655033,5.224988,0.34,11.46,-715,-1037],["Achernar",1.628557,-57.236753,0.46,139,87,-38],["Betelgeuse",5.919529,7.407064,0.5,550,28,11],["Hadar",14.063723,-60.373035,0.61,390,-33,-23],["Altair",19.846388,8.868321,0.76,16.7,536,385]]
       .forEach(([name,ra,dec,mag,ly,pmRa,pmDec]) => BODIES.push({ key:name, name, type:"Star", color:"#bfdbfe", radius:4.5, star:{ra,dec,mag,ly,pmRa,pmDec} }));
       /* Heliocentric J2000 ecliptic osculating elements; tp is perihelion (JD, TT) */
-      [["Halley","1P comet",0.58597811,0.96714291,162.262691,58.420081,111.332486,2446467.39532],
-       ["Encke","2P comet",0.3386646,0.8472982,11.34798,334.01955,187.28403,2461446.72907],
-       ["C/2023 A3","Comet",0.3915872,1.0001493,139.10944,21.59947,308.53212,2460581.25385],
-       ["Ceres","Dwarf planet",2.5451594,0.0796923,10.588028,80.24896,73.294215,2461599.8415]]
-      .forEach(([name,type,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type, color:"#a5f3fc", radius:4.5, orbit:{q,e,i,node,peri,tp} }));
+      [["Halley","1P/Halley","Halley-type comet",0.58597811,0.96714291,162.262691,58.420081,111.332486,2446467.39532,5.5,10.0,true],
+       ["Encke","2P/Encke","Encke-type comet",0.3386646,0.8472982,11.34798,334.01955,187.28403,2461446.72907,11.5,15.0,true],
+       ["C/2023 A3","C/2023 A3 (Tsuchinshan–ATLAS)","Non-periodic comet",0.3915872,1.0001493,139.10944,21.59947,308.53212,2460581.25385,4.5,10.0,true],
+       ["45P","45P/Honda–Mrkos–Pajdušáková","Jupiter-family comet",0.5562,0.8184,4.248,88.985,326.265,2461649.0,13.5,20.0,true],
+       ["104P","104P/Kowal 2","Jupiter-family comet",1.0725,0.6659,5.702,246.178,191.945,2461691.6,9.6,10.0,true],
+       ["7P","7P/Pons–Winnecke","Jupiter-family comet",1.1312,0.6598,22.335,93.418,172.504,2461643.5,10.7,10.0,true],
+       ["12P","12P/Pons–Brooks","Halley-type comet",0.7808,0.9545,74.185,255.891,199.028,2460421.6,5.0,10.0,true],
+       ["67P","67P/Churyumov–Gerasimenko","Jupiter-family comet",1.2106,0.6498,3.871,36.332,22.141,2461870.5,11.2,10.0,true],
+       ["55P","55P/Tempel–Tuttle","Halley-type comet",0.9764,0.9055,162.486,235.258,172.498,2463013.5,9.0,10.0,true],
+       ["109P","109P/Swift–Tuttle","Halley-type comet",0.9595,0.9632,113.454,139.381,152.983,2448969.0,4.5,10.0,true],
+       ["C/2020 F3","C/2020 F3 (NEOWISE)","Long-period comet",0.2947,0.9992,128.937,61.010,37.278,2459034.18,7.5,10.0,true],
+       ["Ceres","Ceres","Dwarf planet",2.5451594,0.0796923,10.588028,80.24896,73.294215,2461599.8415,3.35,0,false]]
+      .forEach(([key,name,type,q,e,i,node,peri,tp,H,K,isComet]) => BODIES.push({ key, name, type, color: isComet ? "#a5f3fc" : "#d6d3d1", radius:4.5, orbit: isComet ? {q,e,i,node,peri,tp,H,K,isComet:true} : {q,e,i,node,peri,tp,H,isComet:false} }));
 
       /* Pluto, deep sky (J2000 RA h, Dec deg, mag, ly), asteroids (H = absolute magnitude) */
       BODIES.push({ key:"Pluto", name:"Pluto", type:"Dwarf planet", isPlanet:true, color:"#cbb59a", radius:4.5 });
       [["M31","Andromeda Galaxy","Galaxy",0.712314,41.26875,3.4,2500000],["M42","Orion Nebula","Nebula",5.588139,-5.391111,4,1344],["M45","Pleiades","Cluster",3.79,24.117,1.6,444],["M44","Beehive","Cluster",8.67,19.667,3.7,610],["M13","Hercules Cluster","Cluster",16.694898,36.461319,5.8,22200],["M8","Lagoon Nebula","Nebula",18.060278,-24.386667,6,4100],["M57","Ring Nebula","Nebula",18.893082,33.029134,8.8,2300],["M51","Whirlpool Galaxy","Galaxy",13.497972,47.195258,8.4,23000000],["LMC","Large Magellanic Cloud","Galaxy",5.392917,-69.756111,0.9,163000],["NGC 5139","Omega Centauri","Cluster",13.446128,-47.479,3.9,17000]]
       .forEach(([key,n,type,ra,dec,mag,ly]) => BODIES.push({ key, name:`${key} ${n}`, type, color:"#c4b5fd", radius:4.5, star:{ra,dec,mag,ly,pmRa:0,pmDec:0} }));
       [["Vesta",3.25,2.14836191,0.09020374,7.14392555,103.70129,151.46865,2460901.5874],["Pallas",4.11,2.13062147,0.2307001,34.93279322,172.88662,310.96992,2461695.0312],["Juno",5.19,1.98801755,0.25569998,12.98659237,169.81160,247.89507,2461631.2972]]
-      .forEach(([name,H,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type:"Asteroid", color:"#d6d3d1", radius:4.5, orbit:{H,q,e,i,node,peri,tp} }));
+      .forEach(([name,H,q,e,i,node,peri,tp]) => BODIES.push({ key:name, name, type:"Asteroid", color:"#d6d3d1", radius:4.5, orbit:{H,q,e,i,node,peri,tp,isComet:false} }));
       const CATS = { sun:"Sun & Moon", planets:"Planets", stars:"Bright Stars", deep:"Deep Sky Objects", comets:"Comets", asteroids:"Asteroids" };
       const PAGES = Object.assign({ home:"Major Bodies", tonight:"Tonight", now:"Now", radar:"Sky Radar", solar:"Solar System", events:"Events", starsdeep:"Stars & Deep Sky" }, CATS);
       const SYM = { Sun:"☉",Moon:"☽",Mercury:"☿",Venus:"♀",Mars:"♂",Jupiter:"♃",Saturn:"♄",Uranus:"♅",Neptune:"♆",Pluto:"♇",Ceres:"⚳",Pallas:"⚴",Juno:"⚵",Vesta:"⚶", stars:"★", deep:"✦", comets:"☄", asteroids:"•" };
       BODIES.forEach(b => {
-        if (b.key === "Ceres") { b.type = "Dwarf planet"; b.orbit.H = 3.35; }
-        if (b.key === "Halley") b.name = "1P/Halley";
-        if (b.key === "Encke") b.name = "2P/Encke";
-        b.cat = b.key === "Sun" || b.key === "Moon" ? "sun" : b.isPlanet ? "planets" : b.orbit ? (b.orbit.H ? "asteroids" : "comets") : ["Galaxy","Nebula","Cluster"].includes(b.type) ? "deep" : "stars";
+        if (b.key === "Ceres") { b.type = "Dwarf planet"; b.orbit.H = 3.35; b.orbit.isComet = false; }
+        b.cat = b.key === "Sun" || b.key === "Moon" ? "sun" : b.isPlanet ? "planets" : b.orbit ? (b.orbit.isComet ? "comets" : "asteroids") : ["Galaxy","Nebula","Cluster"].includes(b.type) ? "deep" : "stars";
       });
+
+      function calcOrbitMag(b, eq) {
+        if (!b || !b.orbit || !eq || !(eq.dist > 0) || !(eq.helio > 0)) return null;
+        if (b.orbit.isComet) {
+          return b.orbit.H + 5 * Math.log10(eq.dist) + (b.orbit.K || 10) * Math.log10(eq.helio);
+        }
+        return b.orbit.H + 5 * Math.log10(eq.helio * eq.dist);
+      }
 
       function cometHelio(o, jd) {
         const D = Math.PI/180, e = o.e, a = o.q/Math.abs(1-e), M = 0.01720209895*(jd-o.tp)/Math.pow(a,1.5);
@@ -2053,7 +2075,20 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         g.putImageData(img,0,0);
       }
 
-      const STARCOL = { Sirius:"#c4d6ff", Canopus:"#f6f6ff", "Alpha Centauri":"#fff0d2", Arcturus:"#ffb765", Vega:"#d0ddff", Capella:"#ffe6ac", Rigel:"#a9c4ff", Procyon:"#fbf7ff", Achernar:"#a6bfff", Betelgeuse:"#ff8a48", Hadar:"#96b4ff", Altair:"#e2eaff" };
+      const STARCOL = {
+        Sirius: "#dce8ff",
+        Canopus: "#f7f8ff",
+        "Alpha Centauri": "#ffe7b8",
+        Arcturus: "#ffb469",
+        Vega: "#dce8ff",
+        Capella: "#ffe7b8",
+        Rigel: "#b8d4ff",
+        Procyon: "#f7f8ff",
+        Achernar: "#b8d4ff",
+        Betelgeuse: "#ff8243",
+        Hadar: "#b8d4ff",
+        Altair: "#dce8ff"
+      };
 
       function drawDeep(g, key, r) {
         const gauss = () => (r()+r()+r()-1.5)/1.5, dot = (x,y,c,w) => { g.fillStyle = c; g.fillRect(x,y,w,w); };
@@ -3020,7 +3055,15 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       const COMET_SIG = {
         Halley:      { core: ["#e6f4ff", "#a8d8ff", "#4a86c8"], gas: [100, 190, 255], dustLen: 1.00, ionLen: 1.05, fan: 1.00, curve: 1,  ion: ["#5ce1e6", "#3b82f6"] },
         Encke:       { core: ["#eafff7", "#a7f3d0", "#2dd4bf"], gas: [52, 211, 153],  dustLen: 0.42, ionLen: 1.20, fan: 0.55, curve: -1, ion: ["#5ce1e6", "#22d3ee"] },
-        "C/2023 A3": { core: ["#fffdf5", "#fff2cc", "#ffd275"], gas: [255, 214, 130], dustLen: 1.35, ionLen: 0.90, fan: 1.70, curve: 1,  ion: ["#7dd3fc", "#3b82f6"] }
+        "C/2023 A3": { core: ["#fffdf5", "#fff2cc", "#ffd275"], gas: [255, 214, 130], dustLen: 1.35, ionLen: 0.90, fan: 1.70, curve: 1,  ion: ["#7dd3fc", "#3b82f6"] },
+        "45P":       { core: ["#ebfff9", "#99f6e4", "#14b8a6"], gas: [45, 212, 191],  dustLen: 0.55, ionLen: 0.95, fan: 0.65, curve: 1,  ion: ["#67e8f9", "#0ea5e9"] },
+        "104P":      { core: ["#f0fffd", "#b5f5ec", "#2ca5a0"], gas: [94, 234, 212],  dustLen: 0.72, ionLen: 0.78, fan: 0.85, curve: -1, ion: ["#7dd3fc", "#0284c7"] },
+        "7P":        { core: ["#fff9eb", "#f7deb4", "#c99755"], gas: [240, 200, 135], dustLen: 0.85, ionLen: 0.68, fan: 1.05, curve: 1,  ion: ["#93c5fd", "#3b82f6"] },
+        "12P":       { core: ["#e8fbff", "#8ee3ff", "#2563eb"], gas: [72, 202, 228],  dustLen: 0.95, ionLen: 1.30, fan: 1.15, curve: -1, ion: ["#38bdf8", "#22d3ee"] },
+        "67P":       { core: ["#fff5e6", "#e8d2b0", "#9c7a54"], gas: [218, 185, 138], dustLen: 0.82, ionLen: 0.60, fan: 1.10, curve: 1,  ion: ["#93c5fd", "#60a5fa"] },
+        "55P":       { core: ["#eef4ff", "#bfd4ff", "#5c7cfa"], gas: [130, 170, 255], dustLen: 0.70, ionLen: 1.12, fan: 0.72, curve: -1, ion: ["#a5b4fc", "#3b82f6"] },
+        "109P":      { core: ["#f2f7ff", "#c7dcff", "#3b68d6"], gas: [120, 178, 255], dustLen: 1.18, ionLen: 1.16, fan: 1.25, curve: 1,  ion: ["#60a5fa", "#2563eb"] },
+        "C/2020 F3": { core: ["#fffef4", "#ffeaad", "#f59e0b"], gas: [255, 206, 108], dustLen: 1.48, ionLen: 1.05, fan: 1.85, curve: -1, ion: ["#38bdf8", "#1d4ed8"] }
       };
       const COMET_SIG_DEFAULT = { core: ["#e6f4ff", "#a8d8ff", "#4a86c8"], gas: [100, 190, 255], dustLen: 0.9, ionLen: 1.0, fan: 1.0, curve: 1, ion: ["#5ce1e6", "#3b82f6"] };
       const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`; };
@@ -3151,6 +3194,180 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         g.restore();
       }
 
+      function hexToRgbTuple(hex) {
+        const clean = (hex || "#dce8ff").replace("#", "");
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function drawRealisticStar(g, key, meta, r) {
+        const cx = 140, cy = 140;
+        const hex = STARCOL[key] || "#dce8ff";
+        const [sr, sg, sb] = hexToRgbTuple(hex);
+        const mag = meta && meta.star && Number.isFinite(meta.star.mag) ? meta.star.mag : 0.2;
+        // Scale core intensity, halo reach, and diffraction spikes across Sirius (-1.46) to Altair (+0.76)
+        const bNorm = clamp((0.9 - mag) / 2.36);
+        const scale = 0.62 + 0.44 * bNorm;
+        const coreR = 3.0 + 2.0 * bNorm;
+        const midR = 12.0 + 6.0 * bNorm;
+        const outerR = 48.0 + 27.0 * bNorm;
+
+        // 1. Deep-space background with subtle radial depth (not a flat black box)
+        g.save();
+        g.globalCompositeOperation = "source-over";
+        g.fillStyle = "#020308";
+        g.fillRect(0, 0, S, S);
+        const bgDepth = g.createRadialGradient(cx, cy, 8, cx, cy, S * 0.72);
+        bgDepth.addColorStop(0, `rgba(${Math.round(sr * 0.08 + 8)},${Math.round(sg * 0.08 + 10)},${Math.round(sb * 0.1 + 18)},0.55)`);
+        bgDepth.addColorStop(0.55, "rgba(6,9,18,0.28)");
+        bgDepth.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = bgDepth;
+        g.fillRect(0, 0, S, S);
+
+        // 2. Natural ~160 faint pinpoint background field stars with blackbody tints
+        const fieldTints = [
+          [184, 212, 255], // blue-white
+          [220, 232, 255], // ice-white
+          [246, 247, 255], // neutral white
+          [255, 241, 216], // warm white
+          [255, 212, 160]  // pale amber
+        ];
+        for (let i = 0; i < 160; i++) {
+          const sx = r() * S;
+          const sy = r() * S;
+          const magRand = Math.pow(r(), 2.8);
+          const radius = 0.42 + magRand * 1.15;
+          const alpha = 0.14 + magRand * 0.72;
+          const tint = fieldTints[Math.floor(r() * fieldTints.length)];
+          if (magRand > 0.62) {
+            const hR = radius * 3.8;
+            const fg = g.createRadialGradient(sx, sy, 0, sx, sy, hR);
+            fg.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},${(alpha * 0.42).toFixed(3)})`);
+            fg.addColorStop(1, `rgba(${tint[0]},${tint[1]},${tint[2]},0)`);
+            g.fillStyle = fg;
+            g.beginPath();
+            g.arc(sx, sy, hR, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.fillStyle = `rgba(${tint[0]},${tint[1]},${tint[2]},${alpha.toFixed(3)})`;
+          g.beginPath();
+          g.arc(sx, sy, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // 3. Additive exponential PSF scattering halo + spectral tint + pinpoint white-hot core
+        g.globalCompositeOperation = "lighter";
+
+        // Outer atmospheric scattering halo (zero hard edge)
+        const outerGrad = g.createRadialGradient(cx, cy, 0, cx, cy, outerR);
+        outerGrad.addColorStop(0.0,  `rgba(${sr},${sg},${sb},${(0.24 * scale).toFixed(3)})`);
+        outerGrad.addColorStop(0.18, `rgba(${sr},${sg},${sb},${(0.13 * scale).toFixed(3)})`);
+        outerGrad.addColorStop(0.42, `rgba(${sr},${sg},${sb},${(0.048 * scale).toFixed(3)})`);
+        outerGrad.addColorStop(0.70, `rgba(${sr},${sg},${sb},${(0.014 * scale).toFixed(3)})`);
+        outerGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
+        g.fillStyle = outerGrad;
+        g.beginPath();
+        g.arc(cx, cy, outerR, 0, Math.PI * 2);
+        g.fill();
+
+        // Intermediate Airy / optical wing falloff
+        const wingR = midR * 2.05;
+        const wingGrad = g.createRadialGradient(cx, cy, 0, cx, cy, wingR);
+        wingGrad.addColorStop(0.0,  `rgba(${sr},${sg},${sb},${(0.55 * scale).toFixed(3)})`);
+        wingGrad.addColorStop(0.28, `rgba(${sr},${sg},${sb},${(0.26 * scale).toFixed(3)})`);
+        wingGrad.addColorStop(0.62, `rgba(${sr},${sg},${sb},${(0.065 * scale).toFixed(3)})`);
+        wingGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
+        g.fillStyle = wingGrad;
+        g.beginPath();
+        g.arc(cx, cy, wingR, 0, Math.PI * 2);
+        g.fill();
+
+        // Saturated spectral tint collar (12..18px)
+        const specGrad = g.createRadialGradient(cx, cy, 0, cx, cy, midR);
+        specGrad.addColorStop(0.0,  `rgba(255,255,255,${Math.min(1, 0.92 * scale).toFixed(3)})`);
+        specGrad.addColorStop(0.24, `rgba(${Math.min(255, Math.round(sr * 0.7 + 76))},${Math.min(255, Math.round(sg * 0.7 + 76))},${Math.min(255, Math.round(sb * 0.7 + 76))},${(0.78 * scale).toFixed(3)})`);
+        specGrad.addColorStop(0.55, `rgba(${sr},${sg},${sb},${(0.32 * scale).toFixed(3)})`);
+        specGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
+        g.fillStyle = specGrad;
+        g.beginPath();
+        g.arc(cx, cy, midR, 0, Math.PI * 2);
+        g.fill();
+
+        // 4. Razor-sharp tapered telescope diffraction spikes
+        const drawTaperedSpike = (angle, len, baseW, tipW, colorStops) => {
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const nx = -dy, ny = dx;
+          const bHalf = baseW * 0.5, tHalf = tipW * 0.5;
+          const sgGrad = g.createLinearGradient(cx, cy, cx + dx * len, cy + dy * len);
+          for (const [stop, col] of colorStops) sgGrad.addColorStop(stop, col);
+          g.fillStyle = sgGrad;
+          g.beginPath();
+          g.moveTo(cx + nx * bHalf, cy + ny * bHalf);
+          g.lineTo(cx + dx * len + nx * tHalf, cy + dy * len + ny * tHalf);
+          g.lineTo(cx + dx * len - nx * tHalf, cy + dy * len - ny * tHalf);
+          g.lineTo(cx - nx * bHalf, cy - ny * bHalf);
+          g.closePath();
+          g.fill();
+        };
+
+        const priLen = 78 + 56 * bNorm;
+        const secLen = priLen * 0.44;
+        const priBaseW = 1.15 + 0.30 * bNorm;
+        const secBaseW = 0.65 + 0.18 * bNorm;
+
+        // Subtle chromatic dispersion hints hugging the primary spider-vane spikes near core
+        for (let i = 0; i < 4; i++) {
+          const ang = i * (Math.PI / 2);
+          const dispLen = priLen * 0.34;
+          drawTaperedSpike(ang - 0.012, dispLen, 0.9, 0.15, [
+            [0.0, `rgba(110,185,255,${(0.20 * scale).toFixed(3)})`],
+            [0.45, `rgba(110,185,255,${(0.08 * scale).toFixed(3)})`],
+            [1.0, "rgba(110,185,255,0)"]
+          ]);
+          drawTaperedSpike(ang + 0.012, dispLen * 0.92, 0.9, 0.15, [
+            [0.0, `rgba(255,190,120,${(0.16 * scale).toFixed(3)})`],
+            [0.45, `rgba(255,170,100,${(0.06 * scale).toFixed(3)})`],
+            [1.0, "rgba(255,170,100,0)"]
+          ]);
+        }
+
+        // 4 subtle secondary diagonal spikes (45° offset)
+        for (let i = 0; i < 4; i++) {
+          const ang = Math.PI / 4 + i * (Math.PI / 2);
+          drawTaperedSpike(ang, secLen, secBaseW, 0.15, [
+            [0.0, `rgba(255,255,255,${(0.42 * scale).toFixed(3)})`],
+            [0.2, `rgba(${sr},${sg},${sb},${(0.26 * scale).toFixed(3)})`],
+            [0.65, `rgba(${sr},${sg},${sb},${(0.06 * scale).toFixed(3)})`],
+            [1.0, `rgba(${sr},${sg},${sb},0)`]
+          ]);
+        }
+
+        // 4 primary razor-sharp spider-vane spikes (1.4px center -> 0.2px tip)
+        for (let i = 0; i < 4; i++) {
+          const ang = i * (Math.PI / 2);
+          drawTaperedSpike(ang, priLen, priBaseW, 0.2, [
+            [0.0, `rgba(255,255,255,${Math.min(1, 0.96 * scale).toFixed(3)})`],
+            [0.12, `rgba(255,255,255,${(0.68 * scale).toFixed(3)})`],
+            [0.36, `rgba(${sr},${sg},${sb},${(0.32 * scale).toFixed(3)})`],
+            [0.72, `rgba(${sr},${sg},${sb},${(0.075 * scale).toFixed(3)})`],
+            [1.0, `rgba(${sr},${sg},${sb},0)`]
+          ]);
+        }
+
+        // Final pinpoint white-hot core on top of spike intersection
+        const coreGrad = g.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.9);
+        coreGrad.addColorStop(0.0, "rgba(255,255,255,1)");
+        coreGrad.addColorStop(0.42, "rgba(255,255,255,0.96)");
+        coreGrad.addColorStop(0.72, `rgba(${sr},${sg},${sb},0.55)`);
+        coreGrad.addColorStop(1.0, `rgba(${sr},${sg},${sb},0)`);
+        g.fillStyle = coreGrad;
+        g.beginPath();
+        g.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2);
+        g.fill();
+
+        g.restore();
+      }
+
       function artFor(key, frame) {
         const meta = BODIES.find(b => b.key === key), live = state.liveData[key] || {};
         const cv = document.createElement("canvas"); cv.width = cv.height = S;
@@ -3158,14 +3375,15 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           return cv;
         }
         const g = cv.getContext("2d"), seed = [...key].reduce((a,c) => a*31+c.charCodeAt(0), 7), r = seededRand(seed);
+        if (meta.cat === "stars") {
+          drawRealisticStar(g, key, meta, r);
+          return cv;
+        }
         starfield(g, seed);
         if (key === "Sun") {
           glow(g,140,140,140,"rgba(255,170,40,.9)","rgba(255,90,0,0)");
           sphere(g,key,100,[0,0,1],0,frame*.45);
           drawSunScaleMarkers(g, 100);
-        } else if (meta.cat === "stars") {
-          const c = STARCOL[key] || "#fff";
-          glow(g,140,140,105,c+"88",c+"00"); spikes(g,140,140,138,c); glow(g,140,140,42,c,c+"00"); glow(g,140,140,20,"#fff",c+"00");
         } else if (meta.cat === "deep") drawDeep(g,key,r);
         else if (meta.cat === "comets") drawCometCinematic(g, key, live, r);
         else {
@@ -3841,7 +4059,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
             const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
             transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
-            if (b.orbit.H) { const q = equatorOf(b, now); mag = b.orbit.H + 5*Math.log10(q.helio*q.dist); }
+            if (typeof b.orbit.H === "number") { const q = equatorOf(b, now); mag = calcOrbitMag(b, q); }
           } else if (transitDate) {
             const exactAlt = altAt(b, +transitDate);
             transitAlt = exactAlt;
@@ -3850,7 +4068,11 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 
           let mtrend = 0, tonight = -90;
           const next = new Date(+now + 86400000);
-          if (b.orbit && b.orbit.H) { const q = equatorOf(b, next); mtrend = b.orbit.H + 5*Math.log10(q.helio*q.dist) - mag; }
+          if (b.orbit && typeof b.orbit.H === "number") {
+            const q = equatorOf(b, next);
+            const nextMag = calcOrbitMag(b, q);
+            if (nextMag !== null && mag !== null) mtrend = nextMag - mag;
+          }
           else if (!b.star && !b.orbit) { try { mtrend = Astronomy.Illumination(bodyId, next).mag - mag; } catch (_e) {} }
           if (dusk && dawn) for (let t = +dusk; t <= +dawn; t += 1800000) tonight = Math.max(tonight, altAt(b, t));
 
@@ -4511,7 +4733,12 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           document.getElementById("jplDist").textContent =
             typeof live.geoDist === "number" ? `${live.geoDist.toFixed(4)} AU` : "—";
           document.getElementById("jplRate").textContent = "N/A (offline)";
-          document.getElementById("jplMag").textContent = formatMagnitude(st.mag);
+          let fallbackMag = st.mag;
+          if (meta.orbit && typeof live.geoDist === "number" && typeof live.helioDist === "number") {
+            const cm = calcOrbitMag(meta, { dist: live.geoDist, helio: live.helioDist });
+            if (cm !== null) fallbackMag = cm;
+          }
+          document.getElementById("jplMag").textContent = formatMagnitude(fallbackMag);
           document.getElementById("jplTime").textContent = `Local · ${entry.fetchedLabel}`;
         }
       }
