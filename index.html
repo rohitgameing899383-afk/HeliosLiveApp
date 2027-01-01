@@ -346,6 +346,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 @keyframes hsSpinRev{to{transform:rotate(-360deg)}}
 @keyframes hsPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.hs-orbit,.hs-orbit-inner,.hs-sun{animation:none}}
+#detailRiseDay,#detailTransitDay,#detailSetDay{white-space:normal;text-align:center}
 </style>
 </head>
 <body data-page="home">
@@ -1772,6 +1773,17 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             ? "Tomorrow"
             : eventDate.toLocaleDateString(undefined, { weekday: "short" });
         return `${dayLabel} ${getPartOfDay(eventDate)}`;
+      }
+
+      // Relative countdown shown under Next Rise / Transit / Set on the detail page
+      function getCountdownTag(eventDate, now) {
+        if (!eventDate || isNaN(eventDate.getTime())) return "";
+        const days = Math.round((new Date(eventDate).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+        const mins = Math.max(0, Math.floor((eventDate.getTime() - now.getTime()) / 60000));
+        // non-breaking spaces: a narrow screen wraps only after the bullet
+        const text = `in ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`;
+        if (days <= 0) return text;
+        return `${days === 1 ? "Tomorrow" : eventDate.toLocaleDateString(undefined, { weekday: "short" })} • ${text}`;
       }
 
       function getDayOffsetTag(eventDate, refDate) {
@@ -4713,9 +4725,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
         document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
-        document.getElementById("detailRiseDay").textContent = getFriendlyDayPeriodTag(rts.rise, now);
-        document.getElementById("detailTransitDay").textContent = getFriendlyDayPeriodTag(rts.transit, now);
-        document.getElementById("detailSetDay").textContent = getFriendlyDayPeriodTag(rts.set, now);
+        document.getElementById("detailRiseDay").textContent = getCountdownTag(rts.rise, now);
+        document.getElementById("detailTransitDay").textContent = getCountdownTag(rts.transit, now);
+        document.getElementById("detailSetDay").textContent = getCountdownTag(rts.set, now);
         const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
         document.getElementById("detailMaxTransitAlt").textContent =
           typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)} (${maxAltVal.toFixed(1)}°)` : "—";
