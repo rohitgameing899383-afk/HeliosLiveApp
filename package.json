@@ -1,0 +1,12 @@
+{
+  "name": "helios-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone real-time astronomical ephemeris tracker (Helios Live by Helios Space Labs)",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Helios Live static build OK')\"",
+    "lint": "node -e \"const fs=require('fs'),vm=require('vm');const h=fs.readFileSync('index.html','utf8');const re=/<script(?![^>]*\\bsrc=)(?![^>]*type\\s*=\\s*[\\x27\\\"]module[\\x27\\\"])[^>]*>([\\s\\S]*?)<\\/script>/gi;let m,i=0;while((m=re.exec(h))!==null){new vm.Script(m[1],{filename:'inline-'+(++i)+'.js'});}console.log('Lint OK: '+i+' inline scripts parsed');\""
+  }
+}

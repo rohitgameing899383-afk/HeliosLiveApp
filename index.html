@@ -124,7 +124,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 #nightBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#000a;border:1px solid rgba(255,42,42,.55);flex-shrink:0;padding:0;transition:border-color .15s,background-color .15s,box-shadow .15s}
 #nightBtn:hover{border-color:#ff4d4d;background:rgba(255,42,42,.12)}
 #nightBtn[aria-pressed="true"]{border-color:#ff2a2a;background:rgba(255,42,42,.22);box-shadow:0 0 10px rgba(255,42,42,.6)}
-#nightLayer{display:none;position:fixed;inset:0;background:#f00;mix-blend-mode:multiply;pointer-events:none;z-index:999}
+#nightLayer{display:none;position:fixed;inset:0;background:#f00;mix-blend-mode:multiply;pointer-events:none;z-index:999;will-change:transform}
 .night #nightLayer{display:block}
 .modal-backdrop{position:fixed;inset:0;z-index:60;background:#000c;display:none;justify-content:center;align-items:center;padding:12px}
 .modal-backdrop.open{display:flex}
@@ -1208,8 +1208,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         lastHighlightsSig: "",
         navalMsTick: loadMsTickPref(),
         lastSlowTickMs: 0,
-        lastAltGraphMs: 0,
-        lastAltGraphBody: "",
+        lastAltGraphKey: "",
         forceSlowUpdate: true,
         jplCache: {},
         jplAbort: null
@@ -1431,6 +1430,10 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         if (next !== 0) state.lastNonZeroSpeed = next;
         state.timeSpeed = next;
         if (next !== 1) state.simOffsetActive = true;
+        else if (Math.abs(state.simTimeMs - Date.now()) < 2500) {
+          state.simOffsetActive = false;
+          state.simTimeMs = Date.now();
+        }
         syncSpeedControls();
         tick();
       }
@@ -3653,8 +3656,12 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         for (let i=0;i<3;i++) { html += row(`${e.kind} lunar eclipse`, `Peak ${when(e.peak.date)}. ${up(A.Body.Moon,e.peak.date) ? "Moon above" : "Moon below"} your horizon at peak.`); e = A.NextLunarEclipse(e.peak); }
         html += "<h3 class=\"cat-head\">Solar eclipses (worldwide)</h3>"; e = A.SearchGlobalSolarEclipse(now);
         for (let i=0;i<3;i++) { html += row(`${e.kind} solar eclipse`, `Global peak ${when(e.peak.date)}`); e = A.NextGlobalSolarEclipse(e.peak); }
-        const l = A.SearchLocalSolarEclipse(now,obs);
-        html += row(`Next at your site: ${l.kind} solar eclipse`, `Peak ${when(l.peak.time.date)}, ${(l.obscuration*100).toFixed(0)}% of the Sun covered, Sun altitude ${l.peak.altitude.toFixed(0)}°. Use certified eclipse glasses.`);
+        try {
+          const l = A.SearchLocalSolarEclipse(now,obs);
+          if (l && l.peak && l.peak.time && l.peak.time.date) {
+            html += row(`Next at your site: ${l.kind} solar eclipse`, `Peak ${when(l.peak.time.date)}, ${(l.obscuration*100).toFixed(0)}% of the Sun covered, Sun altitude ${l.peak.altitude.toFixed(0)}°. Use certified eclipse glasses.`);
+          }
+        } catch (_e) {}
         html += "<h3 class=\"cat-head\">Moon phases</h3>"; let q = A.SearchMoonQuarter(now);
         for (let i=0;i<8;i++) { html += row(["New Moon","First Quarter","Full Moon","Last Quarter"][q.quarter], when(q.time.date)); q = A.NextMoonQuarter(q); }
 
@@ -4658,11 +4665,10 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           helioPhase = `${live.helioDist.toFixed(3)} AU${pPct}`;
         }
         document.getElementById("detailHelioPhase").textContent = helioPhase;
-        const wallNow = performance.now();
-        if (state.lastAltGraphBody !== meta.key || wallNow - state.lastAltGraphMs > 1000) {
+        const graphKey = `${meta.key}_${st.dayStart ? st.dayStart.getTime() : 0}_${Math.floor(now.getTime() / 60000)}`;
+        if (state.lastAltGraphKey !== graphKey) {
           drawAltGraph(st);
-          state.lastAltGraphBody = meta.key;
-          state.lastAltGraphMs = wallNow;
+          state.lastAltGraphKey = graphKey;
         }
       }
 
@@ -5515,7 +5521,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
             renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
           }
         }
-        state.lastAltGraphBody = "";
+        state.lastAltGraphKey = "";
         renderJplCard(bodyKey);
         updateDetailModalUI(false);
         document.getElementById("detailModal").classList.add("open");
@@ -5639,8 +5645,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         }
 
         document.getElementById("exportBtn").addEventListener("click", () => {
+          const cleanHtml = PRISTINE.replace(/<html([^>]*)\sclass="[^"]*"/i, "<html$1");
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([PRISTINE], { type: "text/html" }));
+          a.href = URL.createObjectURL(new Blob([cleanHtml], { type: "text/html" }));
           a.download = "helios-ephemeris.html";
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 1000);
