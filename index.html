@@ -346,7 +346,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 @keyframes hsSpinRev{to{transform:rotate(-360deg)}}
 @keyframes hsPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.hs-orbit,.hs-orbit-inner,.hs-sun{animation:none}}
-#detailRiseDay,#detailTransitDay,#detailSetDay{white-space:normal;text-align:center}
+#detailRiseDay,#detailTransitDay,#detailSetDay,.body-card .rts-day-tag{white-space:normal;text-align:center}
 </style>
 </head>
 <body data-page="home">
@@ -809,37 +809,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       </div>
 
       <div class="rts-dual-stack">
-        <div class="rts-cycle-card" id="detailTodayCard" aria-label="Today's Cycle (Local) Rise, Transit, Set, and Max Altitude">
-          <div class="rts-cycle-head">
-            <span class="rts-cycle-title">Today's Cycle (Local)</span>
-            <span class="rts-cycle-date" id="detailTodayDate">Local Date</span>
-          </div>
-          <div class="rts-row">
-            <div class="rts-col is-none" id="detailTodayRiseCol">
-              <span class="metric-label">Rise</span>
-              <span class="metric-val mono" id="detailTodayRise">—</span>
-              <span class="rts-status-tag none" id="detailTodayRiseTag">None Today</span>
-            </div>
-            <div class="rts-col is-none" id="detailTodayTransitCol">
-              <span class="metric-label">Transit</span>
-              <span class="metric-val mono" id="detailTodayTransit">—</span>
-              <span class="rts-status-tag none" id="detailTodayTransitTag">None Today</span>
-            </div>
-            <div class="rts-col is-none" id="detailTodaySetCol">
-              <span class="metric-label">Set</span>
-              <span class="metric-val mono" id="detailTodaySet">—</span>
-              <span class="rts-status-tag none" id="detailTodaySetTag">None Today</span>
-            </div>
-          </div>
-          <div class="rts-cycle-foot">
-            <span class="rts-foot-label">Today's Max Alt</span>
-            <div class="rts-foot-group">
-              <span class="rts-foot-val mono" id="detailTodayMaxAlt">—</span>
-              <span class="rts-foot-note" id="detailTodayMaxAltNote"></span>
-            </div>
-          </div>
-        </div>
-
         <div class="rts-cycle-card" aria-label="Next Rise, Transit, and Set">
           <div class="rts-cycle-head">
             <span class="rts-cycle-title">Upcoming / Next</span>
@@ -1753,36 +1722,14 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return dirs[idx];
       }
 
-      function getPartOfDay(date) {
-        const h = date.getHours();
-        if (h >= 4 && h <= 11) return "Morning";
-        if (h >= 12 && h <= 16) return "Afternoon";
-        if (h >= 17 && h <= 19) return "Evening";
-        return "Night";
-      }
-
-      function getFriendlyDayPeriodTag(eventDate, refDate) {
-        if (!eventDate || typeof eventDate.getTime !== "function" || isNaN(eventDate.getTime()) || !refDate || typeof refDate.getTime !== "function" || isNaN(refDate.getTime())) return "";
-        const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
-        const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
-        const diff = Math.round((d1 - d0) / 86400000);
-        if (diff === 1 && refDate.getHours() >= 18 && eventDate.getHours() < 5) return "After Midnight";
-        const dayLabel = diff === 0
-          ? "Today"
-          : diff === 1
-            ? "Tomorrow"
-            : eventDate.toLocaleDateString(undefined, { weekday: "short" });
-        return `${dayLabel} ${getPartOfDay(eventDate)}`;
-      }
-
-      // Relative countdown shown under Next Rise / Transit / Set on the detail page
+      // Relative countdown shown under Next Rise / Transit / Set
       function getCountdownTag(eventDate, now) {
         if (!eventDate || isNaN(eventDate.getTime())) return "";
         const days = Math.round((new Date(eventDate).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
         const mins = Math.max(0, Math.floor((eventDate.getTime() - now.getTime()) / 60000));
         // non-breaking spaces: a narrow screen wraps only after the bullet
         const text = `in ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`;
-        if (days <= 0) return text;
+        if (days <= 0) return `Today\u00a0• ${text}`;
         return `${days === 1 ? "Tomorrow" : eventDate.toLocaleDateString(undefined, { weekday: "short" })} • ${text}`;
       }
 
@@ -4021,9 +3968,11 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         const rise = crossing(b, pts, 1);
         const set = crossing(b, pts, -1);
         let transit = null;
-        for (let k = 1; k < pts.length - 1; k++) {
-          if (pts[k][1] >= pts[k - 1][1] && pts[k][1] > pts[k + 1][1]) {
-            let lo = pts[k - 1][0], hi = pts[k + 1][0];
+        // one sample before "now", so a transit only minutes away is not missed
+        const tp = [[startMs - stepMs, altAt(b, startMs - stepMs)], ...pts];
+        for (let k = 1; k < tp.length - 1; k++) {
+          if (tp[k][1] >= tp[k - 1][1] && tp[k][1] > tp[k + 1][1]) {
+            let lo = tp[k - 1][0], hi = tp[k + 1][0];
             for (let j = 0; j < 20; j++) {
               const m = lo + (hi - lo) / 3, n = hi - (hi - lo) / 3;
               if (altAt(b, m) < altAt(b, n)) lo = m; else hi = n;
@@ -4092,99 +4041,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         return entry;
       }
 
-      const todayRtsCache = new Map(); // "object|local date" -> Today's Cycle
-
-      function getTodayRts(key, date) {
-        const y = date.getFullYear();
-        const m = date.getMonth();
-        const d = date.getDate();
-        const obs = state.observer;
-        const refMode = getRefractionMode();
-        const obsKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${state.location.elev || 0}_${refMode}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}_${y}-${m}-${d}`;
-        const cacheId = `${key}|${y}-${m + 1}-${d}`;
-        const cached = todayRtsCache.get(cacheId);
-        if (cached && cached.obsKey === obsKey) return cached;
-
-        const b = BODIES.find(q => q.key === key);
-        if (!b || !obs || !state.engineReady) {
-          return { obsKey, rise: null, transit: null, set: null, maxAlt: null, maxAltTime: null, maxAltSource: "none" };
-        }
-
-        const dayStart = new Date(y, m, d, 0, 0, 0, 0);
-        const dayStartMs = dayStart.getTime();
-        const nextDayStartMs = new Date(y, m, d + 1, 0, 0, 0, 0).getTime();
-        const inToday = (dt) => (dt && dt.getTime() >= dayStartMs && dt.getTime() < nextDayStartMs) ? dt : null;
-
-        let rise = null;
-        let transit = null;
-        let set = null;
-        let maxAlt = null;
-        let maxAltTime = null;
-        let maxAltSource = "none";
-
-        const st = state.staticData[key];
-        const hasMatchingStatic = Boolean(st && st.dayStart && st.dayStart.getTime() === dayStartMs);
-
-        if (b.orbit) {
-          if (hasMatchingStatic) {
-            rise = inToday(st.riseDate);
-            transit = inToday(st.transitDate);
-            set = inToday(st.setDate);
-          } else {
-            const curve = dayCurve(b, dayStart);
-            const peak = findPeak(b, curve);
-            rise = inToday(crossing(b, curve, 1));
-            set = inToday(crossing(b, curve, -1));
-            const inner = peak && peak.time &&
-              (peak.time.getTime() - curve[0][0] > 60000) &&
-              (curve[curve.length - 1][0] - peak.time.getTime() > 60000);
-            transit = inner ? inToday(peak.time) : null;
-          }
-        } else {
-          if (b.star) equatorOf(b, dayStart);
-          const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
-          try { rise = inToday(extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, +1, dayStart, 1.5))); } catch (_e) { rise = null; }
-          try { transit = inToday(extractAstroDate(Astronomy.SearchHourAngle(bodyId, obs, 0, dayStart, +1))); } catch (_e) { transit = null; }
-          try { set = inToday(extractAstroDate(Astronomy.SearchRiseSet(bodyId, obs, -1, dayStart, 1.5))); } catch (_e) { set = null; }
-        }
-
-        if (transit) {
-          try {
-            const eqT = equatorOf(b, transit);
-            const horT = calibratedHorizon(transit, obs, eqT.ra, eqT.dec, refMode);
-            if (typeof horT.altitude === "number") {
-              maxAlt = horT.altitude;
-              maxAltTime = transit;
-              maxAltSource = "transit";
-            }
-          } catch (_e) {
-            maxAlt = null;
-          }
-        }
-
-        if (typeof maxAlt !== "number") {
-          try {
-            const curve = dayCurve(b, dayStart);
-            const dayPeak = findPeak(b, curve);
-            if (dayPeak && typeof dayPeak.alt === "number") {
-              maxAlt = dayPeak.alt;
-              maxAltTime = dayPeak.time || null;
-              maxAltSource = "window";
-            }
-          } catch (_e) {
-            if (hasMatchingStatic && st.peak && typeof st.peak.alt === "number") {
-              maxAlt = st.peak.alt;
-              maxAltTime = st.peak.time || null;
-              maxAltSource = "window";
-            }
-          }
-        }
-
-        const entry = { obsKey, rise, transit, set, maxAlt, maxAltTime, maxAltSource };
-        todayRtsCache.set(cacheId, entry);
-        return entry;
-      }
-
       function getNextEventText(rts, nowMs) {
         const list = [];
         if (rts.rise && rts.rise.getTime() > nowMs) list.push({ label: "Rise", ms: rts.rise.getTime() });
@@ -4193,17 +4049,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         if (!list.length) return "—";
         list.sort((a, b) => a.ms - b.ms);
         return `${list[0].label} in ${formatCountdown(list[0].ms - nowMs)}`;
-      }
-
-      // Body still above the horizon after today's earlier set: the upcoming set
-      // (e.g. 12:28 AM tomorrow) comes before the next rise, so "Passed" is wrong.
-      function getPendingSetCountdownMs(live, todaySet, rts, nowMs) {
-        if (!live || !(live.altitude > 0) || !rts || !rts.set) return null;
-        const setMs = rts.set.getTime();
-        if (!Number.isFinite(setMs) || setMs <= nowMs) return null;
-        if (todaySet && todaySet.getTime() > nowMs) return null;
-        if (rts.rise && rts.rise.getTime() < setMs) return null;
-        return setMs - nowMs;
       }
 
       function updateCardsUI() {
@@ -4234,9 +4079,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           ref.rise.textContent = rts.rise ? formatTime12h(rts.rise) : "—";
           ref.transit.textContent = rts.transit ? formatTime12h(rts.transit) : "—";
           ref.set.textContent = rts.set ? formatTime12h(rts.set) : "—";
-          if (ref.riseDay) ref.riseDay.textContent = getFriendlyDayPeriodTag(rts.rise, now);
-          if (ref.transitDay) ref.transitDay.textContent = getFriendlyDayPeriodTag(rts.transit, now);
-          if (ref.setDay) ref.setDay.textContent = getFriendlyDayPeriodTag(rts.set, now);
+          if (ref.riseDay) ref.riseDay.textContent = getCountdownTag(rts.rise, now);
+          if (ref.transitDay) ref.transitDay.textContent = getCountdownTag(rts.transit, now);
+          if (ref.setDay) ref.setDay.textContent = getCountdownTag(rts.set, now);
 
           if (ref.visnote) {
             if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate && !rts.rise) {
@@ -4663,64 +4508,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         document.getElementById("detailModalSubtitle").textContent = `${meta.type} · Topocentric JNow`;
 
         const nowMs = now.getTime();
-        const todayRts = getTodayRts(meta.key, now);
         const rts = getNextRts(meta.key, now);
-
-        const todayDateEl = document.getElementById("detailTodayDate");
-        if (todayDateEl) {
-          todayDateEl.textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-        }
-        const detailSetsSoonMs = getPendingSetCountdownMs(live, todayRts.set, rts, nowMs);
-        const applyTodayCell = (colId, valId, tagId, dt, setsSoonMs) => {
-          const colEl = document.getElementById(colId);
-          const valEl = document.getElementById(valId);
-          const tagEl = document.getElementById(tagId);
-          if (!colEl || !valEl || !tagEl) return;
-          if (!dt) {
-            colEl.className = "rts-col is-none";
-            valEl.textContent = "—";
-            tagEl.textContent = "None Today";
-            tagEl.className = "rts-status-tag none";
-          } else if (dt.getTime() <= nowMs) {
-            colEl.className = "rts-col is-passed";
-            valEl.textContent = formatTime12h(dt);
-            tagEl.textContent = "Passed";
-            tagEl.className = "rts-status-tag passed";
-          } else {
-            colEl.className = "rts-col is-upcoming";
-            valEl.textContent = formatTime12h(dt);
-            tagEl.textContent = "Upcoming";
-            tagEl.className = "rts-status-tag upcoming";
-          }
-          const setDay = typeof setsSoonMs === "number"
-            ? getDayOffsetTag(rts.set, new Date(now.getFullYear(), now.getMonth(), now.getDate())) : null;
-          if (setDay === "" || setDay === "+1d") {
-            colEl.className = "rts-col is-upcoming";
-            valEl.textContent = formatTime12h(rts.set);
-            tagEl.textContent = setDay ? "Next Day" : "Upcoming";
-            tagEl.className = "rts-status-tag " + (setDay ? "sets-soon" : "upcoming");
-          }
-        };
-        applyTodayCell("detailTodayRiseCol", "detailTodayRise", "detailTodayRiseTag", todayRts.rise);
-        applyTodayCell("detailTodayTransitCol", "detailTodayTransit", "detailTodayTransitTag", todayRts.transit);
-        applyTodayCell("detailTodaySetCol", "detailTodaySet", "detailTodaySetTag", todayRts.set, detailSetsSoonMs);
-        const tMaxEl = document.getElementById("detailTodayMaxAlt");
-        const tMaxNoteEl = document.getElementById("detailTodayMaxAltNote");
-        if (tMaxEl && tMaxNoteEl) {
-          if (typeof todayRts.maxAlt === "number") {
-            tMaxEl.textContent = `${formatAltDegMin(todayRts.maxAlt)} (${todayRts.maxAlt.toFixed(1)}°)`;
-            if (todayRts.maxAltSource === "transit") {
-              tMaxNoteEl.textContent = "· at transit";
-            } else if (todayRts.maxAltTime) {
-              tMaxNoteEl.textContent = `· peak ${formatTime12h(todayRts.maxAltTime)}`;
-            } else {
-              tMaxNoteEl.textContent = "· day peak";
-            }
-          } else {
-            tMaxEl.textContent = "—";
-            tMaxNoteEl.textContent = "None Today";
-          }
-        }
 
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
@@ -5478,7 +5266,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         state.hasSavedLocation = true;
         state.staticCacheKey = "";
         Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
-        todayRtsCache.clear();
         state.jplCache = {};
         state.forceSlowUpdate = true;
         buildObserver();
@@ -5506,7 +5293,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         saveAtmosPref(state.atmosTempC, state.atmosPressHpa);
         state.staticCacheKey = "";
         Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
-        todayRtsCache.clear();
         state.forceSlowUpdate = true;
         renderHeaderLocation();
         updateRefractionScaleBadge();
@@ -5907,8 +5693,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           state.atmosPressHpa = pRaw;
           saveAtmosPref(tRaw, pRaw);
           Object.keys(nextRtsCache).forEach(k => { delete nextRtsCache[k]; });
-          todayRtsCache.clear();
-          applyNewLocation({
+            applyNewLocation({
             name: customLabel || formatDecimalCoords(parsed.lat, parsed.lon),
             lat: parsed.lat,
             lon: parsed.lon,
@@ -6157,11 +5942,26 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
     })();
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
+    // Online only: remove any service worker and cached files left by earlier versions
+    window.addEventListener('load', async () => {
+      try {
+        let controlled = false;
+        if ('serviceWorker' in navigator) {
+          controlled = Boolean(navigator.serviceWorker.controller);
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        // reload once so this page is no longer served by the old worker
+        if (controlled && !sessionStorage.getItem('helios_sw_cleaned')) {
+          sessionStorage.setItem('helios_sw_cleaned', '1');
+          location.reload();
+        }
+      } catch (_err) { /* nothing to clean, or storage blocked */ }
+    });
   </script>
 </body>
 </html>
