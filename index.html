@@ -144,6 +144,11 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px}
 .parse-feedback{display:none;font-size:.8rem}.parse-feedback.show{display:block}.ok{color:var(--above-green)}.err,.cdn-error{color:var(--below-red)}.info{color:var(--gold)}
 .cdn-error{display:none;padding:10px}.detail-box{padding:8px}.detail-box .val{display:block}
+.rts-line{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:.8rem}
+.rts-line span{white-space:nowrap;color:#fff}.rts-line b{color:var(--gold);font-weight:500}.rts-line i{color:var(--line);font-style:normal}
+#detailModal .detail-metrics{gap:0 14px}
+#detailModal .detail-metrics .detail-box{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 0;min-width:0}
+#detailModal .detail-metrics .metric-label{font-size:.68rem}#detailModal .detail-metrics .val{font-size:.86rem}
 .divider-label{text-align:center;color:var(--text-muted)}
 #searchList a{display:block;padding:9px 0;border-bottom:1px solid var(--line)}
 :focus-visible{outline:2px solid var(--gold)}
@@ -346,7 +351,7 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 @keyframes hsSpinRev{to{transform:rotate(-360deg)}}
 @keyframes hsPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.12)}}
 @media(prefers-reduced-motion:reduce){.hs-orbit,.hs-orbit-inner,.hs-sun{animation:none}}
-#detailRiseDay,#detailTransitDay,#detailSetDay,.body-card .rts-day-tag{white-space:normal;text-align:center}
+.body-card .rts-day-tag{white-space:normal;text-align:center}
 </style>
 </head>
 <body data-page="home">
@@ -808,40 +813,16 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         <canvas id="altGraph" style="width:100%;height:180px;display:block;" aria-label="24 hour altitude graph"></canvas>
       </div>
 
-      <div class="rts-dual-stack">
-        <div class="rts-cycle-card" aria-label="Next Rise, Transit, and Set">
-          <div class="rts-cycle-head">
-            <span class="rts-cycle-title">Upcoming / Next</span>
-            <span class="rts-cycle-date">Next 24h</span>
-          </div>
-          <div class="rts-row rts-detail-row">
-            <div class="rts-col">
-              <span class="metric-label">Next Rise</span>
-              <span class="metric-val mono" id="detailRise">--</span>
-              <span class="rts-day-tag" id="detailRiseDay"></span>
-            </div>
-            <div class="rts-col">
-              <span class="metric-label">Next Transit</span>
-              <span class="metric-val mono" id="detailTransit">--</span>
-              <span class="rts-day-tag" id="detailTransitDay"></span>
-            </div>
-            <div class="rts-col">
-              <span class="metric-label">Next Set</span>
-              <span class="metric-val mono" id="detailSet">--</span>
-              <span class="rts-day-tag" id="detailSetDay"></span>
-            </div>
-          </div>
-        </div>
+      <div class="rts-line" aria-label="Next rise, transit and set">
+        <span><b>Rise:</b> <span class="mono" id="detailRise">--</span></span><i aria-hidden="true">|</i>
+        <span><b>Transit:</b> <span class="mono" id="detailTransit">--</span></span><i aria-hidden="true">|</i>
+        <span><b>Set:</b> <span class="mono" id="detailSet">--</span></span>
       </div>
 
       <div class="detail-metrics">
         <div class="detail-box">
-          <span class="metric-label">Next Max Alt</span>
+          <span class="metric-label">Max Altitude</span>
           <span class="val mono" id="detailMaxTransitAlt">--</span>
-        </div>
-        <div class="detail-box">
-          <span class="metric-label">Next Event</span>
-          <span class="val mono next-event-val" id="detailNextEvent">--</span>
         </div>
         <div class="detail-box">
           <span class="metric-label">Right Ascension (JNow)</span>
@@ -4513,13 +4494,9 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
         document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
-        document.getElementById("detailRiseDay").textContent = getCountdownTag(rts.rise, now);
-        document.getElementById("detailTransitDay").textContent = getCountdownTag(rts.transit, now);
-        document.getElementById("detailSetDay").textContent = getCountdownTag(rts.set, now);
         const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
         document.getElementById("detailMaxTransitAlt").textContent =
-          typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)} (${maxAltVal.toFixed(1)}°)` : "—";
-        document.getElementById("detailNextEvent").textContent = getNextEventText(rts, nowMs);
+          typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)}` : "—";
         document.getElementById("detailTransitAz").textContent =
           typeof rts.transitAz === "number" ? `${rts.transitAz.toFixed(1)}° ${getCompassDir(rts.transitAz)}` : "—";
         document.getElementById("detailMag").textContent = formatMagnitude(st.mag);
