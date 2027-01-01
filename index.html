@@ -468,6 +468,72 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
 .alt-leg-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .alt-leg-swatch{display:inline-block;width:10px;height:8px;border-radius:2px;border:1px solid rgba(255,255,255,.16)}
 .alt-leg-dot{display:inline-block;width:7px;height:7px;border-radius:50%}
+/* QA Polish: 360px mobile wrapping/overflow safety */
+.obs-badge,.darksky-score,.eclipse-type-badge,.plan-event-badge{white-space:normal;text-align:center;max-width:100%}
+.eclipse-date,.plan-event-date,.eclipse-vis-box,.plan-event-detail,.alt-chart-readout,.dir-cue{overflow-wrap:anywhere;word-break:break-word}
+.tw-sim-readout{white-space:normal;overflow-wrap:anywhere}
+.body-card,.darksky-card,.eclipse-card,.plan-event-card,.alt-chart-wrap,.summary-cell{min-width:0;max-width:100%}
+@media(max-width:420px){
+  .banner{gap:5px;padding:8px 8px}
+  .logo{font-size:1.12rem}
+  .darksky-card,.eclipse-card,.plan-event-card{padding:9px 10px}
+  .eclipse-card-foot,.plan-event-foot{flex-wrap:wrap;gap:6px}
+  .eclipse-date{font-size:.79rem}
+  .plan-event-date{font-size:.74rem}
+  .alt-chart-legend{gap:4px 8px;font-size:.63rem}
+  .alt-leg-item{white-space:normal}
+  .orrery-legend{gap:8px 12px;font-size:.68rem}
+  .rts-row.rts-4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
+  .rts-row.rts-4 .rts-col:nth-child(3){border-left:0}
+  .dir-cue{white-space:normal}
+}
+/* QA Polish: Red Night-Vision glare-reduction overrides (#nightLayer multiplies G/B to 0) */
+html.night #darkSkyCard,
+html.night .darksky-card{background:#120808;border-color:#5a1f1c}
+html.night .darksky-title{color:#c94940}
+html.night .darksky-score{color:#c4473e;background:rgba(140,36,30,.18);border-color:rgba(176,56,48,.48)}
+html.night .darksky-score.good{color:#c9685e;background:rgba(130,42,36,.16);border-color:rgba(165,64,56,.42)}
+html.night .darksky-score.fair{color:#b84c3e;background:rgba(128,44,32,.16);border-color:rgba(162,62,48,.42)}
+html.night .darksky-score.poor{color:#b03830;background:rgba(116,28,24,.2);border-color:rgba(154,44,38,.48)}
+html.night .darksky-meter{background:#0b0404;border-color:#421614}
+html.night .darksky-meter-fill{filter:brightness(.62) saturate(.85)}
+html.night .darksky-meta{color:#8f3a35}
+html.night .darksky-meta strong{color:#c45048}
+html.night .obs-badge{filter:none}
+html.night .obs-badge.naked{color:#be5c52;background:rgba(120,38,32,.16);border-color:rgba(164,62,54,.4)}
+html.night .obs-badge.bino{color:#c25244;background:rgba(130,40,30,.18);border-color:rgba(170,60,46,.42)}
+html.night .obs-badge.scope{color:#b8483a;background:rgba(124,36,28,.18);border-color:rgba(164,54,42,.42)}
+html.night .obs-badge.dso{color:#aa443c;background:rgba(104,32,28,.16);border-color:rgba(146,50,42,.38)}
+html.night .obs-badge.solar-warn{color:#cf5648;background:rgba(148,40,30,.2);border-color:rgba(190,62,48,.52)}
+html.night .dir-cue{color:#b84c40}
+html.night .eclipse-card{background:#120808;border-color:#4a1917}
+html.night .eclipse-card:hover{background:#180a0a;border-color:#7a2a26}
+html.night .eclipse-card.selected{background:#1c0b0a;border-color:#a83932;box-shadow:0 0 12px rgba(140,36,30,.28)}
+html.night .eclipse-type-badge.solar-total{color:#140505;background:#a83c32;border-color:#c24b40}
+html.night .eclipse-type-badge.solar-annular{color:#bf4a3e;background:rgba(136,42,32,.2);border-color:rgba(176,60,48,.48)}
+html.night .eclipse-type-badge.solar-partial{color:#b64538;background:rgba(120,38,28,.18);border-color:rgba(160,54,42,.42)}
+html.night .eclipse-type-badge.lunar-total{color:#c04d42;background:rgba(130,30,26,.28);border-color:rgba(172,50,44,.52)}
+html.night .eclipse-type-badge.lunar-partial{color:#b4443a;background:rgba(116,28,24,.2);border-color:rgba(156,48,40,.44)}
+html.night .eclipse-type-badge.lunar-penumbral{color:#9a3c36;background:rgba(92,28,24,.16);border-color:rgba(132,44,38,.38)}
+html.night .eclipse-vis-box.visible{background:rgba(116,38,32,.14);border-color:rgba(160,60,52,.4);color:#c25a50}
+html.night .eclipse-vis-box.partial{background:rgba(132,44,32,.18);border-color:rgba(176,64,48,.48);color:#c45344}
+html.night .eclipse-vis-box.hidden{background:rgba(60,18,16,.24);border-color:#3a1513;color:#8c3631}
+html.night .plan-event-card{background:#120808;border-color:#4a1917}
+html.night .plan-event-card:hover{border-color:#7a2a26}
+html.night .plan-event-badge.opp{color:#140505;background:#a83c32;border-color:#c24b40}
+html.night .plan-event-badge.conj{color:#be4c40;background:rgba(132,42,32,.2);border-color:rgba(170,60,48,.46)}
+html.night .plan-sim-btn{background:rgba(132,38,32,.2);border-color:rgba(172,56,46,.48);color:#c45044}
+html.night .plan-sim-btn:hover{background:#9e342c;color:#120505;border-color:#b8443a}
+html.night .alt-chart-readout{color:#be4e42}
+html.night #altGraph{background:#0b0404;border-color:#4a1a17}
+html.night .alt-chart-legend{color:#943d37}
+html.night .alt-leg-swatch,html.night .alt-leg-dot{filter:brightness(.68)}
+html.night .orrery-legend{color:#943d37}
+html.night .orrery-swatch-planet{border-top-color:#8f3933}
+html.night .orrery-swatch-comet{border-top-color:#b34438}
+html.night .orrery-swatch-dwarf{border-top-color:#9e4038}
+html.night .vis-note.circumpolar{color:#be5448;background:rgba(122,38,32,.16);border-color:rgba(162,58,48,.4)}
+html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);border-color:rgba(162,56,44,.4)}
 </style>
 </head>
 <body data-page="home">
@@ -1289,51 +1355,108 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function cometHelio(o, jd) {
-        const D = Math.PI/180, e = o.e, a = o.q/Math.abs(1-e), M = 0.01720209895*(jd-o.tp)/Math.pow(a,1.5);
-        let x, y;
-        if (e < 1) {
-          const m = Math.atan2(Math.sin(M), Math.cos(M));
-          let E = e > 0.8 ? Math.PI*Math.sign(m || 1) : m;
-          for (let k=0;k<40;k++) E -= (E-e*Math.sin(E)-m)/(1-e*Math.cos(E));
-          x = a*(Math.cos(E)-e); y = a*Math.sqrt(1-e*e)*Math.sin(E);
-        } else {
-          let H = Math.cbrt(6*M);
-          for (let k=0;k<40;k++) H -= (e*Math.sinh(H)-H-M)/(e*Math.cosh(H)-1);
-          x = a*(e-Math.cosh(H)); y = a*Math.sqrt(e*e-1)*Math.sinh(H);
+        try {
+          if (!o || !Number.isFinite(jd) || !Number.isFinite(o.e) || !Number.isFinite(o.q) || !Number.isFinite(o.tp)) return [0, 0, 0];
+          const D = Math.PI / 180;
+          const e = o.e;
+          const denom = Math.abs(1 - e);
+          if (denom < 1e-6) {
+            // Near-parabolic fallback using Barker's equation approximation to avoid e≈1 singularity
+            const q = Math.max(1e-4, o.q);
+            const W = 0.03649116245 * (jd - o.tp) / Math.pow(q, 1.5);
+            const G = W / 2;
+            const Y = Math.cbrt(G + Math.sqrt(G * G + 1));
+            const s = Y - 1 / Y;
+            const r = q * (1 + s * s);
+            const nu = 2 * Math.atan(s);
+            const xp = r * Math.cos(nu), yp = r * Math.sin(nu);
+            const u = xp * Math.cos(o.peri * D) - yp * Math.sin(o.peri * D);
+            const v = xp * Math.sin(o.peri * D) + yp * Math.cos(o.peri * D);
+            const cn = Math.cos(o.node * D), sn = Math.sin(o.node * D), ci = Math.cos(o.i * D);
+            const X = u * cn - v * sn * ci, Yc = u * sn + v * cn * ci, Z = v * Math.sin(o.i * D), ob = 23.4392911 * D;
+            const out = [X, Yc * Math.cos(ob) - Z * Math.sin(ob), Yc * Math.sin(ob) + Z * Math.cos(ob)];
+            return out.every(Number.isFinite) ? out : [0, 0, 0];
+          }
+          const a = o.q / denom;
+          if (!Number.isFinite(a) || a <= 0) return [0, 0, 0];
+          const M = 0.01720209895 * (jd - o.tp) / Math.pow(a, 1.5);
+          if (!Number.isFinite(M)) return [0, 0, 0];
+          let x, y;
+          if (e < 1) {
+            const m = Math.atan2(Math.sin(M), Math.cos(M));
+            let E = e > 0.8 ? Math.PI * Math.sign(m || 1) : m;
+            for (let k = 0; k < 40; k++) {
+              const df = 1 - e * Math.cos(E);
+              if (Math.abs(df) < 1e-12) break;
+              E -= (E - e * Math.sin(E) - m) / df;
+            }
+            x = a * (Math.cos(E) - e);
+            y = a * Math.sqrt(Math.max(0, 1 - e * e)) * Math.sin(E);
+          } else {
+            let H = Math.cbrt(6 * M);
+            for (let k = 0; k < 40; k++) {
+              const df = e * Math.cosh(H) - 1;
+              if (!Number.isFinite(df) || Math.abs(df) < 1e-12) break;
+              const nextH = H - (e * Math.sinh(H) - H - M) / df;
+              if (!Number.isFinite(nextH)) break;
+              H = Math.max(-20, Math.min(20, nextH));
+            }
+            x = a * (e - Math.cosh(H));
+            y = a * Math.sqrt(Math.max(0, e * e - 1)) * Math.sinh(H);
+          }
+          const u = x * Math.cos(o.peri * D) - y * Math.sin(o.peri * D), v = x * Math.sin(o.peri * D) + y * Math.cos(o.peri * D);
+          const cn = Math.cos(o.node * D), sn = Math.sin(o.node * D), ci = Math.cos(o.i * D);
+          const X = u * cn - v * sn * ci, Y = u * sn + v * cn * ci, Z = v * Math.sin(o.i * D), ob = 23.4392911 * D;
+          const out = [X, Y * Math.cos(ob) - Z * Math.sin(ob), Y * Math.sin(ob) + Z * Math.cos(ob)];
+          return out.every(Number.isFinite) ? out : [0, 0, 0];
+        } catch (_e) {
+          return [0, 0, 0];
         }
-        const u = x*Math.cos(o.peri*D)-y*Math.sin(o.peri*D), v = x*Math.sin(o.peri*D)+y*Math.cos(o.peri*D);
-        const cn = Math.cos(o.node*D), sn = Math.sin(o.node*D), ci = Math.cos(o.i*D);
-        const X = u*cn-v*sn*ci, Y = u*sn+v*cn*ci, Z = v*Math.sin(o.i*D), ob = 23.4392911*D;
-        return [X, Y*Math.cos(ob)-Z*Math.sin(ob), Y*Math.sin(ob)+Z*Math.cos(ob)];
       }
 
       function equatorOf(b, date) {
-        const A = Astronomy;
-        if (b.orbit) {
-          const t = A.MakeTime(date);
-          let lt = 0, h, g;
-          for (let k=0;k<3;k++) {
-            h = cometHelio(b.orbit, t.tt+2451545-lt);
-            const E = A.HelioVector(A.Body.Earth, t.AddDays(-lt));
-            g = [h[0]-E.x, h[1]-E.y, h[2]-E.z];
-            lt = Math.hypot(...g)/173.1446;
+        try {
+          if (!b || !date || isNaN(date.getTime()) || typeof Astronomy === "undefined" || !Astronomy) {
+            return { ra: 0, dec: 0, dist: NaN, helio: NaN };
           }
-          const o = A.ObserverVector(t, state.observer, false);
-          const vec = new A.Vector(g[0]-o.x, g[1]-o.y, g[2]-o.z, t);
-          const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), vec));
-          return { ra:eq.ra, dec:eq.dec, dist:eq.dist, helio:Math.hypot(...h) };
+          const A = Astronomy;
+          if (b.orbit) {
+            const t = A.MakeTime(date);
+            let lt = 0, h = [0, 0, 0], g = [0, 0, 0];
+            for (let k = 0; k < 3; k++) {
+              h = cometHelio(b.orbit, t.tt + 2451545 - lt);
+              const E = A.HelioVector(A.Body.Earth, t.AddDays(-lt));
+              g = [h[0] - E.x, h[1] - E.y, h[2] - E.z];
+              lt = Math.hypot(...g) / 173.1446;
+            }
+            const o = A.ObserverVector(t, state.observer, false);
+            const vec = new A.Vector(g[0] - o.x, g[1] - o.y, g[2] - o.z, t);
+            const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), vec));
+            return { ra: eq.ra, dec: eq.dec, dist: eq.dist, helio: Math.hypot(...h) };
+          }
+          if (b.star) {
+            const c = b.star, yr = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / 3.15576e10;
+            A.DefineStar(A.Body.Star1, c.ra + c.pmRa * yr / 5.4e7 / Math.cos(c.dec * Math.PI / 180), c.dec + c.pmDec * yr / 3.6e6, c.ly);
+            return A.Equator(A.Body.Star1, date, state.observer, true, true);
+          }
+          return A.Equator(getBodyEnum(b.key), date, state.observer, true, true);
+        } catch (_e) {
+          return { ra: 0, dec: 0, dist: NaN, helio: NaN };
         }
-        if (b.star) {
-          const c = b.star, yr = (date.getTime()-Date.UTC(2000,0,1,12))/3.15576e10;
-          A.DefineStar(A.Body.Star1, c.ra+c.pmRa*yr/5.4e7/Math.cos(c.dec*Math.PI/180), c.dec+c.pmDec*yr/3.6e6, c.ly);
-          return A.Equator(A.Body.Star1, date, state.observer, true, true);
-        }
-        return A.Equator(getBodyEnum(b.key), date, state.observer, true, true);
       }
 
       function altAt(b, ms) {
-        const d = new Date(ms), q = equatorOf(b, d);
-        return calibratedHorizon(d, state.observer, q.ra, q.dec, getRefractionMode()).altitude;
+        try {
+          if (!Number.isFinite(ms)) return -90;
+          const d = new Date(ms);
+          if (isNaN(d.getTime())) return -90;
+          const q = equatorOf(b, d);
+          if (!Number.isFinite(q.ra) || !Number.isFinite(q.dec)) return -90;
+          const alt = calibratedHorizon(d, state.observer, q.ra, q.dec, getRefractionMode()).altitude;
+          return Number.isFinite(alt) ? alt : -90;
+        } catch (_e) {
+          return -90;
+        }
       }
 
       function dayCurve(b, start) {
@@ -1637,9 +1760,16 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
             g.fillText(`${a}°`, 2, Y(a) + 3);
           });
           g.textAlign = "right";
-          g.fillStyle = "rgba(232,232,232,0.72)";
           g.font = "600 9px 'Roboto', sans-serif";
-          g.fillText("Horizon 0°", w - padR - 2, Y(0) - 3);
+          const hzText = "Horizon 0°";
+          const hzW = g.measureText(hzText).width;
+          const hzX = w - padR - 2;
+          const hzY = Y(0) - 4;
+          const hzBox = { x0: hzX - hzW - 3, y0: hzY - 9, x1: hzX + 3, y1: hzY + 2 };
+          g.fillStyle = "rgba(14,14,18,0.72)";
+          g.fillRect(hzBox.x0, hzBox.y0, hzBox.x1 - hzBox.x0, hzBox.y1 - hzBox.y0);
+          g.fillStyle = "rgba(232,232,232,0.82)";
+          g.fillText(hzText, hzX, hzY);
 
           // Time axis ticks
           g.textAlign = "center";
@@ -1675,34 +1805,62 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
 
           // Rise, Transit (Peak), Set markers inside the 24h window
           const markers = [];
-          const riseMs = (st.riseDate && +st.riseDate >= t0 && +st.riseDate <= t1)
+          const riseMs = (st.riseDate && Number.isFinite(+st.riseDate) && +st.riseDate >= t0 && +st.riseDate <= t1)
             ? +st.riseDate
             : findCurveCrossing(pts, 1);
-          const setMs = (st.setDate && +st.setDate >= t0 && +st.setDate <= t1)
+          const setMs = (st.setDate && Number.isFinite(+st.setDate) && +st.setDate >= t0 && +st.setDate <= t1)
             ? +st.setDate
             : findCurveCrossing(pts, -1);
-          const peakMs = (st.peak && +st.peak.time >= t0 && +st.peak.time <= t1) ? +st.peak.time : null;
-          if (riseMs !== null) markers.push({ type: "Rise", ms: riseMs, alt: 0, col: "#d7e8d0" });
-          if (peakMs !== null) markers.push({ type: "Peak", ms: peakMs, alt: st.peak.alt, col: "#ffd275" });
-          if (setMs !== null) markers.push({ type: "Set", ms: setMs, alt: 0, col: "#ff9c8a" });
+          const peakValid = st.peak && st.peak.time && Number.isFinite(+st.peak.time) && Number.isFinite(st.peak.alt);
+          const peakMs = (peakValid && +st.peak.time >= t0 && +st.peak.time <= t1) ? +st.peak.time : null;
+          if (riseMs !== null && Number.isFinite(riseMs)) markers.push({ type: "Rise", ms: riseMs, alt: 0, col: "#d7e8d0" });
+          if (peakMs !== null && Number.isFinite(peakMs)) markers.push({ type: "Peak", ms: peakMs, alt: st.peak.alt, col: "#ffd275" });
+          if (setMs !== null && Number.isFinite(setMs)) markers.push({ type: "Set", ms: setMs, alt: 0, col: "#ff9c8a" });
 
+          // Collision-free label layout reserving Horizon 0° bounding box
           markers.sort((a, b) => a.ms - b.ms);
-          let lastLabelX = -999;
+          const occupiedBoxes = [hzBox];
+          const boxesOverlap = (a, b) => !(a.x1 + 2 < b.x0 || b.x1 + 2 < a.x0 || a.y1 + 1 < b.y0 || b.y1 + 1 < a.y0);
+          g.font = "600 9.5px 'Roboto', sans-serif";
+          g.textAlign = "center";
+
           markers.forEach((m) => {
             const mx = X(m.ms), my = Y(m.alt);
             g.fillStyle = m.col;
             g.beginPath(); g.arc(mx, my, 4, 0, Math.PI * 2); g.fill();
             g.strokeStyle = "#141414"; g.lineWidth = 1; g.stroke();
 
-            const clampedX = Math.max(padL + 22, Math.min(w - padR - 22, mx));
-            const tooClose = Math.abs(clampedX - lastLabelX) < 52;
-            const dy = m.type === "Peak" ? -8 : (tooClose ? 14 : -8);
-            const ly = Math.max(padT + 9, Math.min(h - padB - 4, my + dy));
-            g.font = "600 9.5px 'Roboto', sans-serif";
-            g.textAlign = "center";
+            const timeStr = formatTime12h(new Date(m.ms), st.dayStart).replace(/\s/g, "");
+            const txt = `${m.type} ${timeStr}`;
+            const tw = g.measureText(txt).width;
+            const halfW = tw / 2;
+            const clampedX = Math.max(padL + halfW + 4, Math.min(w - padR - halfW - 4, mx));
+            const tiers = m.type === "Set"
+              ? [16, -11, 28, -23, 40, -35]
+              : m.type === "Peak"
+                ? [-12, 16, -24, 28, -36, 40]
+                : [-11, 16, -23, 28, -35, 40];
+
+            let chosenBox = null;
+            let chosenY = Math.max(padT + 10, Math.min(h - padB - 4, my + tiers[0]));
+            for (let i = 0; i < tiers.length; i++) {
+              const candY = Math.max(padT + 10, Math.min(h - padB - 4, my + tiers[i]));
+              const box = { x0: clampedX - halfW - 3, y0: candY - 9, x1: clampedX + halfW + 3, y1: candY + 3 };
+              if (!occupiedBoxes.some(ob => boxesOverlap(box, ob))) {
+                chosenBox = box;
+                chosenY = candY;
+                break;
+              }
+            }
+            if (!chosenBox) {
+              chosenBox = { x0: clampedX - halfW - 3, y0: chosenY - 9, x1: clampedX + halfW + 3, y1: chosenY + 3 };
+            }
+            occupiedBoxes.push(chosenBox);
+
+            g.fillStyle = "rgba(12,12,16,0.78)";
+            g.fillRect(chosenBox.x0, chosenBox.y0, chosenBox.x1 - chosenBox.x0, chosenBox.y1 - chosenBox.y0);
             g.fillStyle = m.col;
-            g.fillText(`${m.type} ${formatTime12h(new Date(m.ms), st.dayStart).replace(/\s/g, "")}`, clampedX, ly);
-            lastLabelX = clampedX;
+            g.fillText(txt, clampedX, chosenY);
           });
 
           // Live "Now" marker
@@ -1936,6 +2094,13 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         return state.timeSpeed !== 1 || state.simOffsetActive;
       }
 
+      const SIM_MIN_MS = Date.UTC(1900, 0, 1, 0, 0, 0);
+      const SIM_MAX_MS = Date.UTC(2100, 11, 31, 23, 59, 59);
+      function clampSimMs(ms) {
+        if (!Number.isFinite(ms)) return Date.now();
+        return Math.max(SIM_MIN_MS, Math.min(SIM_MAX_MS, ms));
+      }
+
       function advanceSimClock() {
         const wallNow = Date.now();
         const dt = Math.min(Math.max(0, wallNow - state.lastWallMs), 2000);
@@ -1943,17 +2108,17 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         if (!isSimulatedMode()) {
           state.simTimeMs = wallNow;
         } else {
-          state.simTimeMs += dt * state.timeSpeed;
+          state.simTimeMs = clampSimMs(state.simTimeMs + dt * state.timeSpeed);
         }
         return new Date(state.simTimeMs);
       }
 
       function getSimTime() {
-        return new Date(isSimulatedMode() ? state.simTimeMs : Date.now());
+        return new Date(clampSimMs(isSimulatedMode() ? state.simTimeMs : Date.now()));
       }
 
       function simNowMs() {
-        return isSimulatedMode() ? state.simTimeMs : Date.now();
+        return clampSimMs(isSimulatedMode() ? state.simTimeMs : Date.now());
       }
 
       function formatSpeedText(speed) {
@@ -2031,7 +2196,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
           state.simTimeMs = Date.now();
           state.lastWallMs = state.simTimeMs;
         }
-        state.simTimeMs += deltaMs;
+        state.simTimeMs = clampSimMs(state.simTimeMs + deltaMs);
         state.simOffsetActive = true;
         tick();
       }
@@ -2267,6 +2432,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function formatSignedDMS(deg, useHundredths) {
+        if (typeof deg !== "number" || !Number.isFinite(deg)) return "—";
         const hi = typeof useHundredths === "boolean" ? useHundredths : Boolean(state && state.navalMsTick);
         const scale = hi ? 100 : 10;
         const sign = deg < 0 ? "-" : "+";
@@ -2286,6 +2452,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function formatAzimuthDMS(deg, useHundredths) {
+        if (typeof deg !== "number" || !Number.isFinite(deg)) return "—";
         const hi = typeof useHundredths === "boolean" ? useHundredths : Boolean(state && state.navalMsTick);
         const scale = hi ? 100 : 10;
         let norm = ((deg % 360) + 360) % 360;
@@ -2302,6 +2469,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function formatRA(hours) {
+        if (typeof hours !== "number" || !Number.isFinite(hours)) return "—";
         let hNorm = ((hours % 24) + 24) % 24;
         let totalTenths = Math.round(hNorm * 3600 * 10);
         if (totalTenths >= 24 * 3600 * 10) totalTenths = 0;
@@ -2315,6 +2483,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function formatAlmanacAngle(deg) {
+        if (typeof deg !== "number" || !Number.isFinite(deg)) return "—";
         let norm = ((deg % 360) + 360) % 360;
         let totalTenthsMin = Math.round(norm * 600);
         if (totalTenthsMin >= 360 * 600) totalTenthsMin = 0;
@@ -2326,31 +2495,39 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function computeNavalTelemetry(date, lonDeg, raHours) {
-        const astroTime = Astronomy.MakeTime(date);
-        const ut = astroTime.ut;
-        const jd = ut + 2451545.0;
-        const mjd = jd - 2400000.5;
-        // IAU 1982 / Meeus Ch. 12 GMST from UT days since J2000.0
-        const T = ut / 36525.0;
-        let gmstDeg = 280.46061837 + 360.98564736629 * ut + 0.000387933 * T * T - (T * T * T) / 38710000.0;
-        gmstDeg = ((gmstDeg % 360) + 360) % 360;
-        const gmstHours = gmstDeg / 15.0;
-        // Greenwich Apparent Sidereal Time directly from astronomy-engine
-        const gastHours = ((Astronomy.SiderealTime(date) % 24) + 24) % 24;
-        const lastHours = (((gastHours + lonDeg / 15.0) % 24) + 24) % 24;
-        const ghaDeg = typeof raHours === "number" ? (((gastHours - raHours) * 15.0) % 360 + 360) % 360 : NaN;
-        const lhaDeg = Number.isFinite(ghaDeg) ? (((ghaDeg + lonDeg) % 360) + 360) % 360 : NaN;
-        return { jd, mjd, gmstHours, gastHours, lastHours, ghaDeg, lhaDeg };
+        try {
+          if (!date || isNaN(date.getTime()) || typeof Astronomy === "undefined" || !Astronomy) {
+            return { jd: NaN, mjd: NaN, gmstHours: NaN, gastHours: NaN, lastHours: NaN, ghaDeg: NaN, lhaDeg: NaN };
+          }
+          const astroTime = Astronomy.MakeTime(date);
+          const ut = astroTime.ut;
+          const jd = ut + 2451545.0;
+          const mjd = jd - 2400000.5;
+          // IAU 1982 / Meeus Ch. 12 GMST from UT days since J2000.0
+          const T = ut / 36525.0;
+          let gmstDeg = 280.46061837 + 360.98564736629 * ut + 0.000387933 * T * T - (T * T * T) / 38710000.0;
+          gmstDeg = ((gmstDeg % 360) + 360) % 360;
+          const gmstHours = gmstDeg / 15.0;
+          // Greenwich Apparent Sidereal Time directly from astronomy-engine
+          const gastHours = ((Astronomy.SiderealTime(date) % 24) + 24) % 24;
+          const lastHours = (((gastHours + lonDeg / 15.0) % 24) + 24) % 24;
+          const ghaDeg = typeof raHours === "number" && Number.isFinite(raHours) ? (((gastHours - raHours) * 15.0) % 360 + 360) % 360 : NaN;
+          const lhaDeg = Number.isFinite(ghaDeg) ? (((ghaDeg + lonDeg) % 360) + 360) % 360 : NaN;
+          return { jd, mjd, gmstHours, gastHours, lastHours, ghaDeg, lhaDeg };
+        } catch (_e) {
+          return { jd: NaN, mjd: NaN, gmstHours: NaN, gastHours: NaN, lastHours: NaN, ghaDeg: NaN, lhaDeg: NaN };
+        }
       }
 
       function getCompassDir(az) {
+        if (typeof az !== "number" || !Number.isFinite(az)) return "—";
         const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
         const idx = Math.round((((az % 360) + 360) % 360) / 22.5) % 16;
         return dirs[idx];
       }
 
       function getDayOffsetTag(eventDate, refDate) {
-        if (!eventDate || typeof eventDate.getTime !== "function" || isNaN(eventDate.getTime()) || !refDate) return "";
+        if (!eventDate || typeof eventDate.getTime !== "function" || isNaN(eventDate.getTime()) || !refDate || isNaN(refDate.getTime())) return "";
         const d0 = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
         const d1 = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate()).getTime();
         const diff = Math.round((d1 - d0) / 86400000);
@@ -2382,6 +2559,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function formatClockTime(date, useUtc, withMs) {
+        if (!date || !(date instanceof Date) || isNaN(date.getTime())) return "--:--:--";
         const h = useUtc ? date.getUTCHours() : date.getHours();
         const m = useUtc ? date.getUTCMinutes() : date.getMinutes();
         const s = useUtc ? date.getUTCSeconds() : date.getSeconds();
@@ -4755,9 +4933,10 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function renderJupiterMoonsView(canvas, listEl, date) {
-        if (!canvas || !state.engineReady) return;
-        const moons = computeJupiterMoons(date);
-        if (!moons.length) return;
+        try {
+          if (!canvas || !state.engineReady || !date || isNaN(date.getTime())) return;
+          const moons = computeJupiterMoons(date);
+          if (!moons.length) return;
 
         const w = Math.max(220, Math.round(canvas.clientWidth || 260));
         const h = Math.max(96, Math.round(canvas.clientHeight || 112));
@@ -4980,6 +5159,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
             </div>`;
           }).join("");
         }
+        } catch (_e) {}
       }
 
       /* ---------- Locate in Sky ---------- */
@@ -4996,23 +5176,27 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         aim.manual = false;
       }
       function drawLocate() {
-        if (!aim.key) return;
-        const live = state.liveData[aim.key], cv = document.getElementById("locCanvas"), g = cv.getContext("2d"), W = 320, H = 320;
-        const b = aim.manual || !aim.basis ? [[Math.cos(aim.az*D2R), -Math.sin(aim.az*D2R), 0], enu(aim.alt+90,aim.az), enu(aim.alt,aim.az)] : aim.basis;
-        const t = enu(live.altitude, live.azimuth), x = dot3(t,b[0]), y = dot3(t,b[1]), z = dot3(t,b[2]);
-        const sep = Math.acos(Math.max(-1,Math.min(1,z)))/D2R, lock = sep < 5, col = lock ? "#2ecc71" : "#e5a93b";
-        g.clearRect(0,0,W,H); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lock ? 4 : 2;
-        [40,110].forEach(r => { g.beginPath(); g.arc(160,160,r,0,7); g.stroke(); });
-        g.beginPath(); g.moveTo(160,100); g.lineTo(160,220); g.moveTo(100,160); g.lineTo(220,160); g.stroke();
-        const px = 160+x/z*260, py = 160-y/z*260;
-        if (z > 0 && Math.hypot(px-160,py-160) < 140) { g.beginPath(); g.arc(px,py,11,0,7); g.fill(); g.fillText(aim.key,px+14,py); }
-        else { g.save(); g.translate(160,160); g.rotate(Math.atan2(-y,x)); g.beginPath(); g.moveTo(150,0); g.lineTo(115,-20); g.lineTo(115,20); g.fill(); g.restore(); }
-        const az = (Math.atan2(b[2][0],b[2][1])/D2R+360)%360, alt = Math.asin(Math.max(-1,Math.min(1,b[2][2])))/D2R;
-        const st = document.getElementById("locStatus");
-        st.textContent = lock ? "TARGET LOCKED" : `${sep.toFixed(0)}° away`; st.style.color = col;
-        document.getElementById("locInfo").textContent = `${aim.manual ? "Drag mode" : "Sensor mode"}. Aim ${az.toFixed(0)}° az, ${alt.toFixed(0)}° alt. Target ${live.azimuth.toFixed(0)}° az, ${live.altitude.toFixed(0)}° alt${live.isAbove ? "" : " (below the horizon)"}.`;
-        cancelAnimationFrame(aim.raf);
-        aim.raf = requestAnimationFrame(drawLocate);
+        try {
+          if (!aim.key) return;
+          const live = state.liveData[aim.key], cv = document.getElementById("locCanvas");
+          if (!live || !cv) return;
+          const g = cv.getContext("2d"), W = 320, H = 320;
+          const b = aim.manual || !aim.basis ? [[Math.cos(aim.az*D2R), -Math.sin(aim.az*D2R), 0], enu(aim.alt+90,aim.az), enu(aim.alt,aim.az)] : aim.basis;
+          const t = enu(live.altitude, live.azimuth), x = dot3(t,b[0]), y = dot3(t,b[1]), z = dot3(t,b[2]);
+          const sep = Math.acos(Math.max(-1,Math.min(1,z)))/D2R, lock = sep < 5, col = lock ? "#2ecc71" : "#e5a93b";
+          g.clearRect(0,0,W,H); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lock ? 4 : 2;
+          [40,110].forEach(r => { g.beginPath(); g.arc(160,160,r,0,7); g.stroke(); });
+          g.beginPath(); g.moveTo(160,100); g.lineTo(160,220); g.moveTo(100,160); g.lineTo(220,160); g.stroke();
+          const px = 160+x/z*260, py = 160-y/z*260;
+          if (z > 0 && Math.hypot(px-160,py-160) < 140) { g.beginPath(); g.arc(px,py,11,0,7); g.fill(); g.fillText(aim.key,px+14,py); }
+          else { g.save(); g.translate(160,160); g.rotate(Math.atan2(-y,x)); g.beginPath(); g.moveTo(150,0); g.lineTo(115,-20); g.lineTo(115,20); g.fill(); g.restore(); }
+          const az = (Math.atan2(b[2][0],b[2][1])/D2R+360)%360, alt = Math.asin(Math.max(-1,Math.min(1,b[2][2])))/D2R;
+          const st = document.getElementById("locStatus");
+          st.textContent = lock ? "TARGET LOCKED" : `${sep.toFixed(0)}° away`; st.style.color = col;
+          document.getElementById("locInfo").textContent = `${aim.manual ? "Drag mode" : "Sensor mode"}. Aim ${az.toFixed(0)}° az, ${alt.toFixed(0)}° alt. Target ${live.azimuth.toFixed(0)}° az, ${live.altitude.toFixed(0)}° alt${live.isAbove ? "" : " (below the horizon)"}.`;
+          cancelAnimationFrame(aim.raf);
+          aim.raf = requestAnimationFrame(drawLocate);
+        } catch (_e) {}
       }
       function openLocate() {
         if (!state.liveData[state.detailBody]) return;
@@ -5056,52 +5240,57 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         return out;
       }
       function drawOrrery() {
-        const cv = document.getElementById("orrery"), w = cv.clientWidth;
-        if (!w || !state.engineReady) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext("2d");
-        cv.width = cv.height = w*dpr; g.scale(dpr,dpr);
-        const nowMs = simNowMs();
-        if (!orr.paths || Math.abs(nowMs - orr.pathsEpoch) > 30*86400000) orr.paths = orbitPaths();
-        // Subtle Milky Way starfield backdrop (keeps orbit lines and labels crisp)
-        if (milkyWayImg.ready && milkyWayImg.el) {
-          g.save();
-          g.fillStyle = "#04060b";
-          g.fillRect(0, 0, w, w);
-          g.globalAlpha = 0.28;
-          g.drawImage(milkyWayImg.el, 0, 0, w, w);
-          g.restore();
-          g.fillStyle = "rgba(6, 9, 16, 0.42)";
-          g.fillRect(0, 0, w, w);
-        }
-        const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(nowMs+orr.offset*86400000);
-        g.lineWidth = 1; g.font = "11px Roboto";
-        orr.paths.forEach((entry) => {
-          const path = Array.isArray(entry) ? entry : entry.pts;
-          const kind = Array.isArray(entry) ? "planet" : entry.kind;
-          if (kind === "comet") {
-            g.strokeStyle = "rgba(229, 169, 59, 0.56)";
-            g.setLineDash([4, 4]);
-            g.lineWidth = 1;
-          } else if (kind === "asteroid") {
-            g.strokeStyle = "rgba(214, 211, 209, 0.46)";
-            g.setLineDash([]);
-            g.lineWidth = 1;
-          } else {
-            g.strokeStyle = "rgba(184, 184, 184, 0.46)";
-            g.setLineDash([]);
-            g.lineWidth = 1.1;
+        try {
+          const cv = document.getElementById("orrery");
+          if (!cv || !state.engineReady) return;
+          const w = cv.clientWidth;
+          if (!w) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext("2d");
+          cv.width = cv.height = w*dpr; g.scale(dpr,dpr);
+          const nowMs = simNowMs();
+          if (!orr.paths || Math.abs(nowMs - orr.pathsEpoch) > 30*86400000) orr.paths = orbitPaths();
+          // Subtle Milky Way starfield backdrop (keeps orbit lines and labels crisp)
+          if (milkyWayImg.ready && milkyWayImg.el) {
+            g.save();
+            g.fillStyle = "#04060b";
+            g.fillRect(0, 0, w, w);
+            g.globalAlpha = 0.28;
+            g.drawImage(milkyWayImg.el, 0, 0, w, w);
+            g.restore();
+            g.fillStyle = "rgba(6, 9, 16, 0.42)";
+            g.fillRect(0, 0, w, w);
           }
-          g.beginPath();
-          path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p)));
-          g.stroke();
-        });
-        g.setLineDash([]);
-        const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#e8e8e8"; if (name) g.fillText(name,x+r+2,y-2); };
-        mark("Sun",[0,0],"#ffc233",6);
-        PLANETS.forEach(([n]) => { const b = BODIES.find(q => q.key === n), p = planetXY(n,date); mark(orr.span > 10 && Math.hypot(...p) < 3 ? "" : n, p, b ? b.color : "#e5a93b", 3.5); });
-        const jd = Astronomy.MakeTime(date).tt+2451545;
-        orbiters().forEach(b => mark(b.name, ecl(cometHelio(b.orbit,jd)), b.key === "Ceres" ? "#d6d3d1" : "#ffd275", b.key === "Ceres" ? 3 : 2.6));
-        document.getElementById("scrubLabel").textContent = `${date.toLocaleString([], {dateStyle:"medium", timeStyle:"short"})} (${orr.offset >= 0 ? "+" : ""}${orr.offset} days). View radius ${orr.span.toFixed(1)} AU.`;
+          const k = (w/2-12)/orr.span, P = p => [w/2+p[0]*k, w/2-p[1]*k], date = new Date(clampSimMs(nowMs+orr.offset*86400000));
+          g.lineWidth = 1; g.font = "11px Roboto";
+          orr.paths.forEach((entry) => {
+            const path = Array.isArray(entry) ? entry : entry.pts;
+            const kind = Array.isArray(entry) ? "planet" : entry.kind;
+            if (kind === "comet") {
+              g.strokeStyle = "rgba(229, 169, 59, 0.56)";
+              g.setLineDash([4, 4]);
+              g.lineWidth = 1;
+            } else if (kind === "asteroid") {
+              g.strokeStyle = "rgba(214, 211, 209, 0.46)";
+              g.setLineDash([]);
+              g.lineWidth = 1;
+            } else {
+              g.strokeStyle = "rgba(184, 184, 184, 0.46)";
+              g.setLineDash([]);
+              g.lineWidth = 1.1;
+            }
+            g.beginPath();
+            path.forEach((p,j) => j ? g.lineTo(...P(p)) : g.moveTo(...P(p)));
+            g.stroke();
+          });
+          g.setLineDash([]);
+          const mark = (name,p,c,r) => { const [x,y] = P(p); g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = "#e8e8e8"; if (name) g.fillText(name,x+r+2,y-2); };
+          mark("Sun",[0,0],"#ffc233",6);
+          PLANETS.forEach(([n]) => { const b = BODIES.find(q => q.key === n), p = planetXY(n,date); mark(orr.span > 10 && Math.hypot(...p) < 3 ? "" : n, p, b ? b.color : "#e5a93b", 3.5); });
+          const jd = Astronomy.MakeTime(date).tt+2451545;
+          orbiters().forEach(b => mark(b.name, ecl(cometHelio(b.orbit,jd)), b.key === "Ceres" ? "#d6d3d1" : "#ffd275", b.key === "Ceres" ? 3 : 2.6));
+          const lbl = document.getElementById("scrubLabel");
+          if (lbl) lbl.textContent = `${date.toLocaleString([], {dateStyle:"medium", timeStyle:"short"})} (${orr.offset >= 0 ? "+" : ""}${orr.offset} days). View radius ${orr.span.toFixed(1)} AU.`;
+        } catch (_e) {}
       }
 
       /* ---------- Events ---------- */
@@ -5145,14 +5334,18 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function ecFmtLocal(ms, withSec) {
+        if (!Number.isFinite(ms)) return "—";
         const d = new Date(ms);
+        if (isNaN(d.getTime())) return "—";
         return d.toLocaleTimeString([], withSec
           ? { hour: "2-digit", minute: "2-digit", second: "2-digit" }
           : { hour: "2-digit", minute: "2-digit" });
       }
 
       function ecFmtUtc(ms, withSec) {
+        if (!Number.isFinite(ms)) return "—";
         const d = new Date(ms);
+        if (isNaN(d.getTime())) return "—";
         const h = String(d.getUTCHours()).padStart(2, "0");
         const m = String(d.getUTCMinutes()).padStart(2, "0");
         const s = String(d.getUTCSeconds()).padStart(2, "0");
@@ -5160,7 +5353,10 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function ecFmtDate(ms) {
-        return new Date(ms).toLocaleDateString([], {
+        if (!Number.isFinite(ms)) return "—";
+        const d = new Date(ms);
+        if (isNaN(d.getTime())) return "—";
+        return d.toLocaleDateString([], {
           weekday: "short", day: "numeric", month: "short", year: "numeric"
         });
       }
@@ -5249,9 +5445,16 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function ecMoonAlt(ms, obs, refr) {
-        const d = new Date(ms);
-        const eq = Astronomy.Equator(Astronomy.Body.Moon, d, obs, true, true);
-        return calibratedHorizon(d, obs, eq.ra, eq.dec, refr).altitude;
+        try {
+          if (!Number.isFinite(ms) || typeof Astronomy === "undefined" || !Astronomy) return -90;
+          const d = new Date(ms);
+          if (isNaN(d.getTime())) return -90;
+          const eq = Astronomy.Equator(Astronomy.Body.Moon, d, obs, true, true);
+          const alt = calibratedHorizon(d, obs, eq.ra, eq.dec, refr).altitude;
+          return Number.isFinite(alt) ? alt : -90;
+        } catch (_e) {
+          return -90;
+        }
       }
 
       function ecNormalizeSolar(g, obs, refr) {
@@ -5292,7 +5495,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
           localSubtype = (local.kind || subtype).toLowerCase();
           peakMs = local.peak.time.date.getTime();
           localPeakMs = peakMs;
-          localPeakAlt = local.peak.altitude;
+          localPeakAlt = Number.isFinite(local.peak.altitude) ? local.peak.altitude : -90;
           if (local.partial_begin && local.partial_begin.time && local.partial_begin.time.date) {
             c1Ms = local.partial_begin.time.date.getTime();
           }
@@ -5426,10 +5629,11 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
 
       function ecFormatChronoTimes(ev) {
         try {
+          if (!ev) return "";
           const items = [];
-          if (Number.isFinite(ev.localStartMs)) items.push({ ms: ev.localStartMs, txt: `<strong>${ecFmtLocal(ev.localStartMs)}</strong>` });
-          if (Number.isFinite(ev.localPeakMs)) items.push({ ms: ev.localPeakMs, txt: `Peak <strong>${ecFmtLocal(ev.localPeakMs)}</strong>` });
-          if (Number.isFinite(ev.localEndMs)) items.push({ ms: ev.localEndMs, txt: `<strong>${ecFmtLocal(ev.localEndMs)}</strong>` });
+          if (Number.isFinite(ev.localStartMs) && !isNaN(new Date(ev.localStartMs).getTime())) items.push({ ms: ev.localStartMs, txt: `<strong>${ecFmtLocal(ev.localStartMs)}</strong>` });
+          if (Number.isFinite(ev.localPeakMs) && !isNaN(new Date(ev.localPeakMs).getTime())) items.push({ ms: ev.localPeakMs, txt: `Peak <strong>${ecFmtLocal(ev.localPeakMs)}</strong>` });
+          if (Number.isFinite(ev.localEndMs) && !isNaN(new Date(ev.localEndMs).getTime())) items.push({ ms: ev.localEndMs, txt: `<strong>${ecFmtLocal(ev.localEndMs)}</strong>` });
           items.sort((a, b) => a.ms - b.ms);
           return items.map(x => x.txt).join(" → ");
         } catch (_e) {
@@ -5445,83 +5649,102 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function ecComputeForward(startMs, filter, limit, obs, refr, maxMs) {
-        const A = Astronomy;
-        const out = [];
-        const seen = new Set();
-        let nextSol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(new Date(startMs));
-        let nextLun = (filter === "solar") ? null : A.SearchLunarEclipse(new Date(startMs));
-        let guard = 0;
+        try {
+          if (typeof Astronomy === "undefined" || !Astronomy) return [];
+          const A = Astronomy;
+          const out = [];
+          const seen = new Set();
+          const safeStart = new Date(clampSimMs(startMs));
+          let nextSol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(safeStart);
+          let nextLun = (filter === "solar") ? null : A.SearchLunarEclipse(safeStart);
+          let guard = 0;
 
-        while (out.length < limit && guard < 120) {
-          guard++;
-          const sMs = nextSol && nextSol.peak && nextSol.peak.date ? nextSol.peak.date.getTime() : Infinity;
-          const lMs = nextLun && nextLun.peak && nextLun.peak.date ? nextLun.peak.date.getTime() : Infinity;
-          if (!Number.isFinite(sMs) && !Number.isFinite(lMs)) break;
+          while (out.length < limit && guard < 120) {
+            guard++;
+            const sMs = nextSol && nextSol.peak && nextSol.peak.date ? nextSol.peak.date.getTime() : Infinity;
+            const lMs = nextLun && nextLun.peak && nextLun.peak.date ? nextLun.peak.date.getTime() : Infinity;
+            if (!Number.isFinite(sMs) && !Number.isFinite(lMs)) break;
 
-          const pickSolar = sMs <= lMs;
-          const chosenMs = pickSolar ? sMs : lMs;
-          if (Number.isFinite(maxMs) && chosenMs >= maxMs) break;
+            const pickSolar = sMs <= lMs;
+            const chosenMs = pickSolar ? sMs : lMs;
+            if (Number.isFinite(maxMs) && chosenMs >= maxMs) break;
 
-          if (pickSolar) {
-            const ev = ecNormalizeSolar(nextSol, obs, refr);
-            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
-              seen.add(ev.id);
-              out.push(ev);
+            if (pickSolar) {
+              try {
+                const ev = ecNormalizeSolar(nextSol, obs, refr);
+                if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+                  seen.add(ev.id);
+                  out.push(ev);
+                }
+              } catch (_e) {}
+              nextSol = A.NextGlobalSolarEclipse(nextSol.peak);
+            } else {
+              try {
+                const ev = ecNormalizeLunar(nextLun, obs, refr);
+                if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+                  seen.add(ev.id);
+                  out.push(ev);
+                }
+              } catch (_e) {}
+              nextLun = A.NextLunarEclipse(nextLun.peak);
             }
-            nextSol = A.NextGlobalSolarEclipse(nextSol.peak);
-          } else {
-            const ev = ecNormalizeLunar(nextLun, obs, refr);
-            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
-              seen.add(ev.id);
-              out.push(ev);
-            }
-            nextLun = A.NextLunarEclipse(nextLun.peak);
           }
+          return out;
+        } catch (_e) {
+          return [];
         }
-        return out;
       }
 
       function ecComputeBackward(cutoffMs, filter, limit, obs, refr) {
-        const A = Astronomy;
-        const collected = [];
-        const seen = new Set();
-        const minMs = Date.UTC(1899, 0, 1);
-        const windowMs = 3.2 * 365.25 * 86400000;
-        let hi = cutoffMs;
-        let windows = 0;
+        try {
+          if (typeof Astronomy === "undefined" || !Astronomy) return [];
+          const A = Astronomy;
+          const collected = [];
+          const seen = new Set();
+          const minMs = Date.UTC(1899, 0, 1);
+          const windowMs = 3.2 * 365.25 * 86400000;
+          let hi = clampSimMs(cutoffMs);
+          let windows = 0;
 
-        while (collected.length < limit && hi > minMs && windows < 20) {
-          windows++;
-          const lo = Math.max(minMs, hi - windowMs);
-          const batch = [];
-          let sol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(new Date(lo));
-          let lun = (filter === "solar") ? null : A.SearchLunarEclipse(new Date(lo));
-          let g = 0;
-          while (sol && sol.peak && sol.peak.date && sol.peak.date.getTime() < hi && g < 40) {
-            g++;
-            const ev = ecNormalizeSolar(sol, obs, refr);
-            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
-              seen.add(ev.id);
-              batch.push(ev);
+          while (collected.length < limit && hi > minMs && windows < 20) {
+            windows++;
+            const lo = Math.max(minMs, hi - windowMs);
+            const batch = [];
+            let sol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(new Date(lo));
+            let lun = (filter === "solar") ? null : A.SearchLunarEclipse(new Date(lo));
+            let g = 0;
+            while (sol && sol.peak && sol.peak.date && sol.peak.date.getTime() < hi && g < 40) {
+              g++;
+              try {
+                const ev = ecNormalizeSolar(sol, obs, refr);
+                if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+                  seen.add(ev.id);
+                  batch.push(ev);
+                }
+              } catch (_e) {}
+              sol = A.NextGlobalSolarEclipse(sol.peak);
             }
-            sol = A.NextGlobalSolarEclipse(sol.peak);
-          }
-          g = 0;
-          while (lun && lun.peak && lun.peak.date && lun.peak.date.getTime() < hi && g < 40) {
-            g++;
-            const ev = ecNormalizeLunar(lun, obs, refr);
-            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
-              seen.add(ev.id);
-              batch.push(ev);
+            g = 0;
+            while (lun && lun.peak && lun.peak.date && lun.peak.date.getTime() < hi && g < 40) {
+              g++;
+              try {
+                const ev = ecNormalizeLunar(lun, obs, refr);
+                if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+                  seen.add(ev.id);
+                  batch.push(ev);
+                }
+              } catch (_e) {}
+              lun = A.NextLunarEclipse(lun.peak);
             }
-            lun = A.NextLunarEclipse(lun.peak);
+            batch.sort((a, b) => b.peakMs - a.peakMs);
+            for (const item of batch) collected.push(item);
+            hi = lo;
           }
-          batch.sort((a, b) => b.peakMs - a.peakMs);
-          for (const item of batch) collected.push(item);
-          hi = lo;
+          collected.sort((a, b) => b.peakMs - a.peakMs);
+          return collected.slice(0, limit);
+        } catch (_e) {
+          return [];
         }
-        collected.sort((a, b) => b.peakMs - a.peakMs);
-        return collected.slice(0, limit);
       }
 
       function ecEnsureStars() {
@@ -5621,6 +5844,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function drawEclipseViz() {
+        try {
         const canvas = document.getElementById("eclipseVizCanvas");
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
@@ -5919,6 +6143,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
           metaEl.textContent = `${magStr}${altStr}`;
         }
         if (lblCur) lblCur.textContent = phaseDesc;
+        } catch (_e) {}
       }
 
       function simulateEclipseInSky(idx) {
@@ -5939,7 +6164,8 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function renderEclipseModule(forceRecompute) {
-        if (!state.engineReady) return;
+        try {
+        if (!state.engineReady || typeof Astronomy === "undefined" || !Astronomy) return;
         bindEclipseControls();
         const A = Astronomy;
         if (!A || typeof A.SearchGlobalSolarEclipse !== "function") return;
@@ -6065,6 +6291,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         }
 
         requestAnimationFrame(drawEclipseViz);
+        } catch (_e) {}
       }
 
       function bindEclipseControls() {
@@ -6337,7 +6564,8 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function renderEvents() {
-        if (!state.engineReady) return;
+        try {
+        if (!state.engineReady || typeof Astronomy === "undefined" || !Astronomy) return;
         renderEclipseModule(false);
         renderPlanetaryHighlights();
         const A = Astronomy, now = getSimTime();
@@ -6411,6 +6639,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         if (prevBtn) prevBtn.onclick = () => { state.showerYear = yr - 1; renderEvents(); };
         if (nextBtn) nextBtn.onclick = () => { state.showerYear = yr + 1; renderEvents(); };
         if (sel) sel.onchange = () => { state.showerYear = Number(sel.value); renderEvents(); };
+        } catch (_e) {}
       }
 
       function bindExtras() {
@@ -6450,194 +6679,211 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function computeStaticDayData(now) {
-        const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const cacheKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}`;
-        if (state.staticCacheKey === cacheKey) return;
-
-        state.staticCacheKey = cacheKey;
-        const obs = state.observer;
-        const nextStatic = {};
-        const eve = new Date(+dayStart + 43200000);
-        const sunAt = (dir, from) => extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6));
-        const dusk = sunAt(-1, eve), dawn = dusk && sunAt(1, dusk);
-
-        BODIES.forEach((b) => {
-          if (b.star) equatorOf(b, now);
-          const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
-          let riseDate = null;
-          let setDate = null;
-          let transitDate = null;
-          let transitAlt = null;
-
-          try {
-            const riseRes = Astronomy.SearchRiseSet(bodyId, obs, +1, dayStart, 1.5);
-            riseDate = extractAstroDate(riseRes);
-          } catch (_e) { riseDate = null; }
-
-          try {
-            const setRes = Astronomy.SearchRiseSet(bodyId, obs, -1, dayStart, 1.5);
-            setDate = extractAstroDate(setRes);
-          } catch (_e) { setDate = null; }
-
-          try {
-            const haRes = Astronomy.SearchHourAngle(bodyId, obs, 0, dayStart, +1);
-            transitDate = extractAstroDate(haRes);
-            if (haRes && haRes.hor && typeof haRes.hor.altitude === "number") {
-              transitAlt = haRes.hor.altitude;
-            }
-          } catch (_e) { transitDate = null; }
-
-          // Illumination & distance (slowly varying, updated with cache or periodically)
-          let mag = null;
-          let geoDist = null;
-          let helioDist = null;
-          let phaseFraction = null;
-          let phaseAngle = null;
-          let ringTilt = null;
-
-          try {
-            const illum = Astronomy.Illumination(bodyId, now);
-            mag = typeof illum.mag === "number" ? illum.mag : null;
-            geoDist = typeof illum.geo_dist === "number" ? illum.geo_dist : null;
-            helioDist = typeof illum.helio_dist === "number" ? illum.helio_dist : null;
-            phaseFraction = typeof illum.phase_fraction === "number" ? illum.phase_fraction :
-                            (typeof illum.fraction === "number" ? illum.fraction : null);
-            phaseAngle = typeof illum.phase_angle === "number" ? illum.phase_angle : null;
-            ringTilt = typeof illum.ring_tilt === "number" ? illum.ring_tilt : null;
-          } catch (_e) {
-            if (b.key === "Sun") {
-              try {
-                const eq = Astronomy.Equator(bodyId, now, obs, true, true);
-                geoDist = eq.dist;
-                mag = -26.74 + 5 * Math.log10(eq.dist);
-                phaseFraction = 1;
-              } catch (__e) {}
-            }
-          }
-
-          if (b.star) { equatorOf(b, now); mag = b.star.mag; }
-          const curve = dayCurve(b, dayStart);
-          let peak = findPeak(b, curve);
-          let minAlt = Infinity;
-          for (let ci = 0; ci < curve.length; ci++) {
-            if (curve[ci][1] < minAlt) minAlt = curve[ci][1];
-          }
-          if (b.orbit) {
-            riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
-            const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
-            transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
-            if (typeof b.orbit.H === "number") { const q = equatorOf(b, now); mag = calcOrbitMag(b, q); }
-          } else if (transitDate) {
-            const exactAlt = altAt(b, +transitDate);
-            transitAlt = exactAlt;
-            peak = { time: transitDate, alt: exactAlt };
-          }
-
-          let mtrend = 0, tonight = -90;
-          const next = new Date(+now + 86400000);
-          if (b.orbit && typeof b.orbit.H === "number") {
-            const q = equatorOf(b, next);
-            const nextMag = calcOrbitMag(b, q);
-            if (nextMag !== null && mag !== null) mtrend = nextMag - mag;
-          }
-          else if (!b.star && !b.orbit) { try { mtrend = Astronomy.Illumination(bodyId, next).mag - mag; } catch (_e) {} }
-          if (dusk && dawn) for (let t = +dusk; t <= +dawn; t += 1800000) tonight = Math.max(tonight, altAt(b, t));
-
-          nextStatic[b.key] = {
-            mtrend, tonight,
-            curve, peak, minAlt,
-            dayStart,
-            riseDate,
-            setDate,
-            transitDate,
-            transitAlt,
-            mag,
-            geoDist,
-            helioDist,
-            phaseFraction,
-            phaseAngle,
-            ringTilt
-          };
-        });
-
-        state.staticData = nextStatic;
-
-        // Top Summary Strip calculations (Sun & Moon)
-        const sunStatic = nextStatic.Sun || {};
-        let moonPhaseDeg = 0;
         try {
-          moonPhaseDeg = Astronomy.MoonPhase(now);
-        } catch (_e) { moonPhaseDeg = 0; }
+          if (!now || isNaN(now.getTime()) || typeof Astronomy === "undefined" || !Astronomy) return;
+          const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+          const cacheKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}`;
+          if (state.staticCacheKey === cacheKey) return;
 
-        let moonFrac = nextStatic.Moon && typeof nextStatic.Moon.phaseFraction === "number"
-          ? nextStatic.Moon.phaseFraction
-          : (1 - Math.cos(moonPhaseDeg * Math.PI / 180)) / 2;
+          state.staticCacheKey = cacheKey;
+          const obs = state.observer;
+          const nextStatic = {};
+          const eve = new Date(+dayStart + 43200000);
+          const sunAt = (dir, from) => {
+            try { return extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6)); }
+            catch (_e) { return null; }
+          };
+          const dusk = sunAt(-1, eve), dawn = dusk && sunAt(1, dusk);
 
-        let daylightStr = "Meridian transit";
-        if (sunStatic.riseDate && sunStatic.setDate && sunStatic.setDate > sunStatic.riseDate) {
-          const diffMin = Math.round((sunStatic.setDate - sunStatic.riseDate) / 60000);
-          const dh = Math.floor(diffMin / 60);
-          const dm = diffMin % 60;
-          daylightStr = `${dh}h ${dm}m daylight`;
-        } else if (!sunStatic.riseDate && !sunStatic.setDate) {
-          daylightStr = "Polar day / night";
-        }
+          BODIES.forEach((b) => {
+            try {
+              if (b.star) equatorOf(b, now);
+              const bodyId = b.star ? Astronomy.Body.Star1 : getBodyEnum(b.key);
+              let riseDate = null;
+              let setDate = null;
+              let transitDate = null;
+              let transitAlt = null;
 
-        state.summaryData = {
-          sunrise: sunStatic.riseDate ? formatTime12h(sunStatic.riseDate, dayStart) : "No Rise",
-          solarNoon: sunStatic.transitDate ? formatTime12h(sunStatic.transitDate, dayStart) : "—",
-          solarNoonAlt: typeof sunStatic.transitAlt === "number" ? `Peak ${sunStatic.transitAlt.toFixed(1)}°` : "Meridian transit",
-          sunset: sunStatic.setDate ? formatTime12h(sunStatic.setDate, dayStart) : "No Set",
-          daylightStr,
-          moonIllumPct: `${(moonFrac * 100).toFixed(1)}%`,
-          moonPhaseDeg,
-          moonPhaseFrac: moonFrac,
-          moonPhaseName: getMoonPhaseName(moonPhaseDeg)
-        };
+              try {
+                const riseRes = Astronomy.SearchRiseSet(bodyId, obs, +1, dayStart, 1.5);
+                riseDate = extractAstroDate(riseRes);
+              } catch (_e) { riseDate = null; }
 
-        renderSummaryStrip();
-        renderTwilight(obs, dayStart, sunStatic.transitDate);
+              try {
+                const setRes = Astronomy.SearchRiseSet(bodyId, obs, -1, dayStart, 1.5);
+                setDate = extractAstroDate(setRes);
+              } catch (_e) { setDate = null; }
+
+              try {
+                const haRes = Astronomy.SearchHourAngle(bodyId, obs, 0, dayStart, +1);
+                transitDate = extractAstroDate(haRes);
+                if (haRes && haRes.hor && typeof haRes.hor.altitude === "number") {
+                  transitAlt = haRes.hor.altitude;
+                }
+              } catch (_e) { transitDate = null; }
+
+              // Illumination & distance (slowly varying, updated with cache or periodically)
+              let mag = null;
+              let geoDist = null;
+              let helioDist = null;
+              let phaseFraction = null;
+              let phaseAngle = null;
+              let ringTilt = null;
+
+              try {
+                const illum = Astronomy.Illumination(bodyId, now);
+                mag = typeof illum.mag === "number" ? illum.mag : null;
+                geoDist = typeof illum.geo_dist === "number" ? illum.geo_dist : null;
+                helioDist = typeof illum.helio_dist === "number" ? illum.helio_dist : null;
+                phaseFraction = typeof illum.phase_fraction === "number" ? illum.phase_fraction :
+                                (typeof illum.fraction === "number" ? illum.fraction : null);
+                phaseAngle = typeof illum.phase_angle === "number" ? illum.phase_angle : null;
+                ringTilt = typeof illum.ring_tilt === "number" ? illum.ring_tilt : null;
+              } catch (_e) {
+                if (b.key === "Sun") {
+                  try {
+                    const eq = Astronomy.Equator(bodyId, now, obs, true, true);
+                    geoDist = eq.dist;
+                    mag = -26.74 + 5 * Math.log10(eq.dist);
+                    phaseFraction = 1;
+                  } catch (__e) {}
+                }
+              }
+
+              if (b.star) { equatorOf(b, now); mag = b.star.mag; }
+              const curve = dayCurve(b, dayStart);
+              let peak = findPeak(b, curve);
+              let minAlt = Infinity;
+              for (let ci = 0; ci < curve.length; ci++) {
+                if (curve[ci][1] < minAlt) minAlt = curve[ci][1];
+              }
+              if (b.orbit) {
+                riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
+                const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
+                transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
+                if (typeof b.orbit.H === "number") { const q = equatorOf(b, now); mag = calcOrbitMag(b, q); }
+              } else if (transitDate) {
+                const exactAlt = altAt(b, +transitDate);
+                transitAlt = exactAlt;
+                peak = { time: transitDate, alt: exactAlt };
+              }
+
+              let mtrend = 0, tonight = -90;
+              const next = new Date(+now + 86400000);
+              if (b.orbit && typeof b.orbit.H === "number") {
+                const q = equatorOf(b, next);
+                const nextMag = calcOrbitMag(b, q);
+                if (nextMag !== null && mag !== null) mtrend = nextMag - mag;
+              }
+              else if (!b.star && !b.orbit) { try { mtrend = Astronomy.Illumination(bodyId, next).mag - mag; } catch (_e) {} }
+              if (dusk && dawn) for (let t = +dusk; t <= +dawn; t += 1800000) tonight = Math.max(tonight, altAt(b, t));
+
+              nextStatic[b.key] = {
+                mtrend, tonight,
+                curve, peak, minAlt,
+                dayStart,
+                riseDate,
+                setDate,
+                transitDate,
+                transitAlt,
+                mag,
+                geoDist,
+                helioDist,
+                phaseFraction,
+                phaseAngle,
+                ringTilt
+              };
+            } catch (_bodyErr) {}
+          });
+
+          state.staticData = nextStatic;
+
+          // Top Summary Strip calculations (Sun & Moon)
+          const sunStatic = nextStatic.Sun || {};
+          let moonPhaseDeg = 0;
+          try {
+            moonPhaseDeg = Astronomy.MoonPhase(now);
+          } catch (_e) { moonPhaseDeg = 0; }
+
+          let moonFrac = nextStatic.Moon && typeof nextStatic.Moon.phaseFraction === "number"
+            ? nextStatic.Moon.phaseFraction
+            : (1 - Math.cos(moonPhaseDeg * Math.PI / 180)) / 2;
+
+          const sunAlwaysUp = Number.isFinite(sunStatic.minAlt) && sunStatic.minAlt > 0;
+          const sunNeverUp = Boolean(sunStatic.peak && Number.isFinite(sunStatic.peak.alt) && sunStatic.peak.alt < 0);
+          let daylightStr = "Meridian transit";
+          if (sunStatic.riseDate && sunStatic.setDate && sunStatic.setDate > sunStatic.riseDate) {
+            const diffMin = Math.round((sunStatic.setDate - sunStatic.riseDate) / 60000);
+            const dh = Math.floor(diffMin / 60);
+            const dm = diffMin % 60;
+            daylightStr = `${dh}h ${dm}m daylight`;
+          } else if (sunAlwaysUp) {
+            daylightStr = "Polar day (24h Sun)";
+          } else if (sunNeverUp) {
+            daylightStr = "Polar night (No Sun)";
+          } else if (!sunStatic.riseDate && !sunStatic.setDate) {
+            daylightStr = "Polar day / night";
+          }
+
+          state.summaryData = {
+            sunrise: sunStatic.riseDate ? formatTime12h(sunStatic.riseDate, dayStart) : (sunAlwaysUp ? "Always Up" : sunNeverUp ? "Never Rises" : "No Rise"),
+            solarNoon: sunStatic.transitDate ? formatTime12h(sunStatic.transitDate, dayStart) : "—",
+            solarNoonAlt: typeof sunStatic.transitAlt === "number" ? `Peak ${sunStatic.transitAlt.toFixed(1)}°` : (sunAlwaysUp ? "Circumpolar" : sunNeverUp ? "Polar night" : "Meridian transit"),
+            sunset: sunStatic.setDate ? formatTime12h(sunStatic.setDate, dayStart) : (sunAlwaysUp ? "Always Up" : sunNeverUp ? "Never Rises" : "No Set"),
+            daylightStr,
+            moonIllumPct: `${(moonFrac * 100).toFixed(1)}%`,
+            moonPhaseDeg,
+            moonPhaseFrac: moonFrac,
+            moonPhaseName: getMoonPhaseName(moonPhaseDeg)
+          };
+
+          renderSummaryStrip();
+          renderTwilight(obs, dayStart, sunStatic.transitDate);
+        } catch (_e) {}
       }
 
       function computeLivePositions(now, onlyKeys) {
-        const obs = state.observer;
-        let aboveCount = 0;
-
-        // Refresh Moon phase fraction gently each tick if needed
-        let moonPhaseDeg = state.summaryData.moonPhaseDeg || 0;
         try {
-          moonPhaseDeg = Astronomy.MoonPhase(now);
-        } catch (_e) {}
+          if (!now || isNaN(now.getTime()) || typeof Astronomy === "undefined" || !Astronomy) return state.summaryData.moonPhaseDeg || 0;
+          const obs = state.observer;
+          let aboveCount = 0;
 
-        BODIES.forEach((b) => {
-          if (onlyKeys && !onlyKeys.has(b.key)) {
-            if (state.liveData[b.key] && state.liveData[b.key].isAbove) aboveCount++;
-            return;
-          }
-          const bodyId = getBodyEnum(b.key);
-          const equ = equatorOf(b, now);
-          const hor = calibratedHorizon(now, obs, equ.ra, equ.dec, getRefractionMode());
-          const isAbove = hor.altitude > 0;
-          if (isAbove) aboveCount++;
+          // Refresh Moon phase fraction gently each tick if needed
+          let moonPhaseDeg = state.summaryData.moonPhaseDeg || 0;
+          try {
+            moonPhaseDeg = Astronomy.MoonPhase(now);
+          } catch (_e) {}
 
-          const st = state.staticData[b.key] || {};
-          const geoDist = typeof equ.dist === "number" ? equ.dist : st.geoDist;
+          BODIES.forEach((b) => {
+            if (onlyKeys && !onlyKeys.has(b.key)) {
+              if (state.liveData[b.key] && state.liveData[b.key].isAbove) aboveCount++;
+              return;
+            }
+            try {
+              const equ = equatorOf(b, now);
+              const hor = calibratedHorizon(now, obs, equ.ra, equ.dec, getRefractionMode());
+              const isAbove = Number.isFinite(hor.altitude) && hor.altitude > 0;
+              if (isAbove) aboveCount++;
 
-          state.liveData[b.key] = {
-            ra: equ.ra,
-            dec: equ.dec,
-            altitude: hor.altitude,
-            azimuth: hor.azimuth,
-            isAbove,
-            geoDist,
-            mag: st.mag,
-            helioDist: b.orbit ? equ.helio : st.helioDist,
-            phaseFraction: b.key === "Moon" ? (1 - Math.cos(moonPhaseDeg * Math.PI / 180)) / 2 : st.phaseFraction,
-            phaseAngle: st.phaseAngle,
-            ringTilt: st.ringTilt,
-            phaseDeg: b.key === "Moon" ? moonPhaseDeg : 180
-          };
-        });
+              const st = state.staticData[b.key] || {};
+              const geoDist = typeof equ.dist === "number" && Number.isFinite(equ.dist) ? equ.dist : st.geoDist;
+
+              state.liveData[b.key] = {
+                ra: equ.ra,
+                dec: equ.dec,
+                altitude: hor.altitude,
+                azimuth: hor.azimuth,
+                isAbove,
+                geoDist,
+                mag: st.mag,
+                helioDist: b.orbit ? equ.helio : st.helioDist,
+                phaseFraction: b.key === "Moon" ? (1 - Math.cos(moonPhaseDeg * Math.PI / 180)) / 2 : st.phaseFraction,
+                phaseAngle: st.phaseAngle,
+                ringTilt: st.ringTilt,
+                phaseDeg: b.key === "Moon" ? moonPhaseDeg : 180
+              };
+            } catch (_bodyErr) {}
+          });
 
         // Keep live moon illumination updated smoothly
         if (state.liveData.Moon) {
@@ -6654,6 +6900,9 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         if (countAboveEl) countAboveEl.textContent = String(aboveCount);
 
         return moonPhaseDeg;
+        } catch (_e) {
+          return state.summaryData.moonPhaseDeg || 0;
+        }
       }
 
       /* =========================================================
@@ -6881,8 +7130,9 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         return entry;
       }
 
-      function getObservabilityInfo(mag, cat) {
-        if (cat === "sun") return { cls: "solar-warn", label: "⚠ Solar Filter Required" };
+      function getObservabilityInfo(mag, cat, key) {
+        if (key === "Sun") return { cls: "solar-warn", label: "⚠ Solar Filter Required" };
+        if (key === "Moon") return { cls: "naked", label: "👁 Naked Eye" };
         if (typeof mag !== "number" || !Number.isFinite(mag)) return null;
         if (mag <= 5.5) return { cls: "naked", label: "👁 Naked Eye" };
         if (mag <= 9.5) return { cls: "bino", label: "🔭 Binoculars" };
@@ -6913,7 +7163,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
           ref.pill.className = "horizon-pill " + (live.isAbove ? "above" : "below");
           ref.pill.textContent = live.isAbove ? "ABOVE THE HORIZON" : "BELOW THE HORIZON";
           if (ref.obsbadge) {
-            const obsInfo = getObservabilityInfo(st.mag, b.cat);
+            const obsInfo = getObservabilityInfo(st.mag, b.cat, b.key);
             if (obsInfo) {
               ref.obsbadge.style.display = "";
               ref.obsbadge.className = `obs-badge ${obsInfo.cls}`;
@@ -6940,12 +7190,12 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
           ref.set.textContent = rts.set ? formatTime12h(rts.set) : "—";
 
           if (ref.visnote) {
-            if (st.peak && st.peak.alt < 0 && !st.riseDate && !st.setDate && !rts.rise) {
+            if (st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !rts.rise) {
               ref.visnote.className = "vis-note never-rises";
-              ref.visnote.textContent = "Never rises at this latitude (max alt < 0°)";
-            } else if (st.minAlt > 0 && !st.riseDate && !st.setDate && !rts.set) {
+              ref.visnote.textContent = "Never Rises (max alt < 0° at this latitude)";
+            } else if (Number.isFinite(st.minAlt) && st.minAlt > 0 && !rts.set) {
               ref.visnote.className = "vis-note circumpolar";
-              ref.visnote.textContent = "Circumpolar — never sets at this latitude";
+              ref.visnote.textContent = "Circumpolar (Always Up)";
             } else {
               ref.visnote.className = "vis-note";
               ref.visnote.textContent = "";
@@ -7373,9 +7623,11 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         const nowMs = now.getTime();
         const rts = getNextRts(meta.key, now);
 
-        document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : "—";
+        const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !rts.set;
+        const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !rts.rise);
+        document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : (isCircumpolar ? "Circumpolar (Always Up)" : isNeverRises ? "Never Rises" : "—");
         document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
-        document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : "—";
+        document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : (isCircumpolar ? "Circumpolar (Always Up)" : isNeverRises ? "Never Rises" : "—");
         const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
         document.getElementById("detailMaxTransitAlt").textContent =
           typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)}` : "—";
@@ -7535,6 +7787,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function drawArSkyDome(ctx, size, cx, cy, R) {
+        try {
         const now = getSimTime();
         const fovDeg = 76; // Visible half-angle radius on screen (~76° from crosshair)
         const centerV = enu(arState.alt, arState.az);
@@ -7709,12 +7962,14 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
         updateArStrip();
+        } catch (_e) {}
       }
 
       /* =========================================================
        * 360° Sky Dome Polar Radar Renderer
        * ========================================================= */
       function drawSkyDome() {
+        try {
         const canvas = document.getElementById("skyDomeCanvas");
         if (!canvas || !state.engineReady) return;
 
@@ -8035,6 +8290,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
         }
 
         ctx.restore();
+        } catch (_e) {}
       }
 
       /* =========================================================
@@ -8055,61 +8311,65 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
       }
 
       function tick() {
-        const now = advanceSimClock();
-        document.getElementById("clockLocal").textContent = formatClockTime(now, false);
-        document.getElementById("clockUtc").textContent = `${formatClockTime(now, true)} UTC`;
-        updateTimeWarpUI(now);
+        try {
+          const now = advanceSimClock();
+          const cl = document.getElementById("clockLocal");
+          const cu = document.getElementById("clockUtc");
+          if (cl) cl.textContent = formatClockTime(now, false);
+          if (cu) cu.textContent = `${formatClockTime(now, true)} UTC`;
+          updateTimeWarpUI(now);
 
-        if (!state.engineReady) return;
+          if (!state.engineReady || typeof Astronomy === "undefined" || !Astronomy) return;
 
-        const wallNow = performance.now();
-        const prevCacheKey = state.staticCacheKey;
-        computeStaticDayData(now);
-        const cacheChanged = prevCacheKey !== state.staticCacheKey;
-        const doSlow = state.forceSlowUpdate || cacheChanged || (wallNow - state.lastSlowTickMs >= 250);
+          const wallNow = performance.now();
+          const prevCacheKey = state.staticCacheKey;
+          computeStaticDayData(now);
+          const cacheChanged = prevCacheKey !== state.staticCacheKey;
+          const doSlow = state.forceSlowUpdate || cacheChanged || (wallNow - state.lastSlowTickMs >= 250);
 
-        if (doSlow) {
-          state.forceSlowUpdate = false;
-          state.lastSlowTickMs = wallNow;
-          const moonPhaseDeg = computeLivePositions(now, null);
+          if (doSlow) {
+            state.forceSlowUpdate = false;
+            state.lastSlowTickMs = wallNow;
+            const moonPhaseDeg = computeLivePositions(now, null);
 
-          if (Math.abs(moonPhaseDeg - state.lastMoonCanvasPhase) > 0.25) {
-            paintAllBodyCanvases(moonPhaseDeg);
-          }
+            if (Math.abs(moonPhaseDeg - state.lastMoonCanvasPhase) > 0.25) {
+              paintAllBodyCanvases(moonPhaseDeg);
+            }
 
-          updateCardsUI();
+            updateCardsUI();
 
-          if (state.view === "radar") {
-            updateInspectorPanel();
-            drawSkyDome();
-          }
+            if (state.view === "radar") {
+              updateInspectorPanel();
+              drawSkyDome();
+            }
 
-          if (state.page === "solar" && !orr.timer) drawOrrery();
+            if (state.page === "solar" && !orr.timer) drawOrrery();
 
-          if (state.page === "events") {
-            const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${state.showerYear}`;
-            if (state.lastEventsDayKey !== dk) renderEvents();
-          }
+            if (state.page === "events") {
+              const dk = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${state.showerYear}`;
+              if (state.lastEventsDayKey !== dk) renderEvents();
+            }
 
-          if (state.detailBody) {
-            updateDetailModalUI(false);
-            if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
-              renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
+            if (state.detailBody) {
+              updateDetailModalUI(false);
+              if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
+                renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
+              }
+            }
+          } else {
+            // Ultra-light 50ms / 20Hz live path (only visible cards + open detail modal + AR pointer)
+            computeLivePositions(now, collectFastTickKeys());
+            if (!["radar", "solar", "events"].includes(state.page)) {
+              updateCardsLiveFast();
+            }
+            if (state.view === "radar" && arState.active) {
+              drawSkyDome();
+            }
+            if (state.detailBody) {
+              updateDetailModalUI(true);
             }
           }
-        } else {
-          // Ultra-light 50ms / 20Hz live path (only visible cards + open detail modal + AR pointer)
-          computeLivePositions(now, collectFastTickKeys());
-          if (!["radar", "solar", "events"].includes(state.page)) {
-            updateCardsLiveFast();
-          }
-          if (state.view === "radar" && arState.active) {
-            drawSkyDome();
-          }
-          if (state.detailBody) {
-            updateDetailModalUI(true);
-          }
-        }
+        } catch (_e) {}
       }
 
       function applyNewLocation(loc) {
@@ -8681,7 +8941,7 @@ body:not([data-page=home]):not([data-page=tonight]) .darksky-card{display:none}
             tParts[0] || 0, tParts[1] || 0, tParts[2] || 0, 0
           );
           if (isNaN(target.getTime())) return;
-          state.simTimeMs = target.getTime();
+          state.simTimeMs = clampSimMs(target.getTime());
           state.lastWallMs = Date.now();
           state.simOffsetActive = true;
           state.staticCacheKey = "";
