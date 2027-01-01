@@ -163,25 +163,33 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .tw-pill.is-sim{border-color:var(--gold);background:rgba(229,169,59,.14);color:#ffd275;box-shadow:0 0 12px rgba(229,169,59,.28)}
 .tw-pill-dot{width:7px;height:7px;border-radius:50%;background:var(--above-green);flex-shrink:0}
 .tw-pill.is-sim .tw-pill-dot{background:var(--gold);box-shadow:0 0 6px var(--gold)}
-.tw-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px;transition:border-color .2s,box-shadow .2s}
-.tw-bar.collapsed{display:none}
+.tw-bar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:0;transition:border-color .2s,box-shadow .2s,gap .2s}
 .tw-bar.is-sim{border-color:rgba(229,169,59,.55);box-shadow:0 0 18px rgba(229,169,59,.14)}
-.tw-row-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.tw-status-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
-.tw-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid}
+.tw-bar:not(.drawer-collapsed){padding:10px 12px;gap:9px}
+.tw-row-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;min-height:30px}
+.tw-status-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.tw-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:4px;font-size:.66rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid}
 .tw-badge.live{color:var(--above-green);background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.38)}
 .tw-badge.sim{color:#111;background:var(--gold);border-color:#f5c563;box-shadow:0 0 10px rgba(229,169,59,.45)}
-.tw-sim-readout{font-size:.82rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
+.tw-sim-readout{font-size:.78rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-primary);white-space:nowrap}
 .tw-bar.is-sim .tw-sim-readout{color:#ffd275}
-.tw-speed-label{font-size:.74rem;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw-speed-label{font-size:.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap;background:#16161a;border:1px solid var(--line);border-radius:4px;padding:1px 6px}
 .tw-actions-top{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.tw-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.76rem;font-weight:500;color:var(--text-primary);min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.tw-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:500;color:var(--text-primary);min-height:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
 .tw-btn:hover{border-color:var(--gold);background:#2e2e2e}
-.tw-btn.play-btn{min-width:68px;font-weight:700;border-color:rgba(229,169,59,.45);color:var(--gold)}
+.tw-btn.play-btn{min-width:34px;font-weight:700;border-color:rgba(229,169,59,.45);color:var(--gold);padding:4px 9px}
 .tw-btn.play-btn.paused{background:rgba(229,169,59,.16);border-color:var(--gold)}
+.tw-btn.tw-expand-btn{border-color:rgba(229,169,59,.4);background:rgba(229,169,59,.08);color:#ffd275;font-weight:600;padding:4px 9px;font-size:.73rem}
+.tw-btn.tw-expand-btn:hover{border-color:var(--gold);background:rgba(229,169,59,.18)}
+.tw-btn.tw-expand-btn[aria-expanded="true"]{background:rgba(229,169,59,.18);border-color:var(--gold)}
 .tw-btn.reset-btn{border-color:rgba(46,204,113,.4);color:var(--above-green)}
 .tw-btn.reset-btn:hover{border-color:var(--above-green);background:rgba(46,204,113,.12)}
 .tw-btn.reset-btn.at-live{opacity:.65}
+.tw-drawer{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.tw-bar.drawer-collapsed .tw-drawer{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.tw-drawer-inner{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:8px;visibility:visible;transition:visibility 0s linear 0s}
+.tw-bar.drawer-collapsed .tw-drawer-inner{visibility:hidden;transition:visibility 0s linear .24s}
+.tw-drawer-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
 .tw-row-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:7px;border-top:1px solid var(--line)}
 .tw-presets{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .tw-chip{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-muted);min-height:30px;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
@@ -192,7 +200,7 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .tw-steps{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .tw-step-btn{background:#1b1b1b;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.72rem;font-weight:500;color:var(--text-primary);min-height:30px;white-space:nowrap;transition:border-color .15s,background-color .15s}
 .tw-step-btn:hover{border-color:var(--gold);background:#2e2e2e}
-@media(max-width:600px){.tw-pill-text{display:none}.tw-pill{padding:5px 8px}.location-btn{max-width:34%}.tw-slider-wrap{min-width:100%;order:3}.tw-sim-readout{font-size:.76rem}}
+@media(max-width:600px){.tw-pill-text{display:none}.tw-pill{padding:5px 8px}.location-btn{max-width:34%}.tw-slider-wrap{min-width:100%;order:3}.tw-sim-readout{font-size:.72rem}.tw-expand-label{display:none}}
 /* Jump to Date & Time Inline Picker */
 .tw-jump-panel{display:none;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
 .tw-jump-panel.open{display:flex}
@@ -283,6 +291,65 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .shower-meta strong{color:var(--text-primary);font-weight:600}
 .shower-meter{height:5px;border-radius:999px;background:#141414;overflow:hidden;border:1px solid #333}
 .shower-meter-fill{height:100%;border-radius:999px}
+/* Eclipses Engine (v1.1.0) & Visualizer */
+.hl-eclipse-link{background:rgba(229,169,59,.14);border:1px solid rgba(229,169,59,.45);color:#ffd275;border-radius:5px;padding:3px 9px;font-size:.71rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.hl-eclipse-link:hover{background:rgba(229,169,59,.26);border-color:var(--gold)}
+.eclipse-module{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.eclipse-mod-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.eclipse-mod-title{font-size:1.05rem;font-weight:700;color:var(--gold);margin:0;display:flex;align-items:center;gap:7px}
+.eclipse-ver{font-size:.64rem;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid rgba(229,169,59,.45);color:#ffd275;background:rgba(229,169,59,.12);letter-spacing:.03em}
+.eclipse-mod-sub{font-size:.72rem;color:var(--text-muted)}
+.eclipse-controls{display:flex;flex-direction:column;gap:8px}
+.eclipse-mode-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.eclipse-seg{display:inline-flex;background:#101218;border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.eclipse-tab{background:transparent;border:0;border-radius:5px;padding:5px 11px;font-size:.76rem;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s}
+.eclipse-tab:hover{color:var(--text-primary)}
+.eclipse-tab.active{background:var(--gold);color:#111;font-weight:700}
+.eclipse-filters{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.eclipse-filter{background:#181a20;border:1px solid var(--line);border-radius:5px;padding:4px 10px;font-size:.73rem;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.eclipse-filter:hover{color:var(--text-primary);border-color:#666}
+.eclipse-filter.active{border-color:var(--gold);background:rgba(229,169,59,.16);color:#ffd275}
+.eclipse-hist-bar{display:none;align-items:center;flex-wrap:wrap;gap:7px;background:#111319;border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+.eclipse-hist-bar.open{display:flex}
+.eclipse-hist-input{background:#000;border:1px solid var(--line);border-radius:5px;padding:4px 7px;font-size:.78rem;color:var(--text-primary);font-variant-numeric:tabular-nums;color-scheme:dark;min-height:30px}
+.eclipse-hist-input:focus{border-color:var(--gold);outline:none}
+.eclipse-hist-year{width:76px;text-align:center}
+.eclipse-viz-card{background:#06080f;border:1px solid rgba(229,169,59,.35);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.eclipse-viz-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.eclipse-viz-title{font-size:.88rem;font-weight:700;color:var(--text-primary)}
+.eclipse-viz-meta{font-size:.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.eclipse-viz-stage{position:relative;width:100%;max-width:680px;margin:0 auto;aspect-ratio:16/7;min-height:165px;max-height:260px;border-radius:6px;overflow:hidden;border:1px solid #1e2230;background:#04060b}
+.eclipse-viz-stage canvas{display:block;width:100%;height:100%}
+.eclipse-slider-wrap{display:flex;flex-direction:column;gap:4px}
+.eclipse-slider-labels{display:flex;align-items:center;justify-content:space-between;font-size:.67rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.eclipse-slider-row{display:flex;align-items:center;gap:8px}
+.eclipse-phase-slider{flex:1;accent-color:var(--gold);cursor:pointer;height:6px}
+.eclipse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.eclipse-card{background:#181a20;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.eclipse-card:hover{border-color:rgba(229,169,59,.65);background:#1d2028}
+.eclipse-card.selected{border-color:var(--gold);background:#202127;box-shadow:0 0 14px rgba(229,169,59,.18)}
+.eclipse-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.eclipse-type-badge{font-size:.66rem;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:4px;border:1px solid;text-transform:uppercase;white-space:nowrap}
+.eclipse-type-badge.solar-total{color:#111;background:#f5b942;border-color:#ffd675}
+.eclipse-type-badge.solar-annular{color:#ffd275;background:rgba(245,185,66,.16);border-color:rgba(245,185,66,.65)}
+.eclipse-type-badge.solar-partial{color:#f5c563;background:rgba(229,169,59,.1);border-color:rgba(229,169,59,.42)}
+.eclipse-type-badge.lunar-total{color:#ffcfc7;background:rgba(196,62,47,.32);border-color:rgba(231,96,76,.7)}
+.eclipse-type-badge.lunar-partial{color:#f0b2a8;background:rgba(196,62,47,.16);border-color:rgba(231,96,76,.45)}
+.eclipse-type-badge.lunar-penumbral{color:#c9cdd8;background:rgba(160,170,190,.12);border-color:rgba(160,170,190,.38)}
+.eclipse-date{font-size:.86rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.eclipse-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:.73rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.eclipse-stats strong{color:var(--text-primary);font-weight:600}
+.eclipse-vis-box{border-radius:6px;padding:6px 8px;font-size:.72rem;line-height:1.38;font-variant-numeric:tabular-nums}
+.eclipse-vis-box.visible{background:rgba(46,204,113,.09);border:1px solid rgba(46,204,113,.38);color:#c8f7dc}
+.eclipse-vis-box.hidden{background:rgba(255,255,255,.03);border:1px solid #2b2e38;color:var(--text-muted)}
+.eclipse-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;border-top:1px solid rgba(255,255,255,.06)}
+.eclipse-preview-tag{font-size:.69rem;color:var(--text-muted)}
+.eclipse-card.selected .eclipse-preview-tag{color:var(--gold);font-weight:600}
+.eclipse-sim-btn{background:rgba(229,169,59,.14);border:1px solid rgba(229,169,59,.55);color:#ffd275;border-radius:5px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
+.eclipse-sim-btn:hover{background:var(--gold);color:#111;border-color:#ffd675}
+.eclipse-empty{padding:18px 12px;text-align:center;font-size:.82rem;color:var(--text-muted);background:#14161c;border:1px dashed var(--line);border-radius:7px}
+.eclipse-safety-note{font-size:.68rem;color:var(--text-muted);line-height:1.35;margin-top:2px}
+@media(max-width:520px){.eclipse-stats{grid-template-columns:1fr}.eclipse-grid{grid-template-columns:1fr}.eclipse-viz-stage{aspect-ratio:16/9}}
 /* Naval Millisecond Tick Toggle, Naval Observatory Telemetry & NASA JPL Horizons */
 .setting-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1f1f1f;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .setting-toggle-info{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -384,52 +451,59 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 <header class="topbar">
 <div class="banner"><button type="button" id="menuBtn" aria-label="Menu">☰</button>
 <div class="logo">Heli<svg viewBox="0 0 24 24" fill="none" stroke="#e5a93b" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5" fill="#e5a93b"/><ellipse cx="12" cy="12" rx="12" ry="4" stroke-width="1.4" transform="rotate(-28 12 12)"/></svg>s Live<small>by Helios Space Labs</small></div>
-<button type="button" class="tw-pill" id="twToggleBtn" aria-expanded="true" aria-controls="timeWarpBar" aria-label="Toggle Time-Warp Simulation Controller"><span class="tw-pill-dot"></span><span aria-hidden="true">⏱</span><span class="tw-pill-text">Time Warp</span></button>
+<button type="button" class="tw-pill" id="twToggleBtn" aria-expanded="false" aria-controls="timeWarpBar" aria-label="Toggle Time-Warp Simulation Controller"><span class="tw-pill-dot"></span><span aria-hidden="true">⏱</span><span class="tw-pill-text">Time Warp</span></button>
 <button type="button" id="nightBtn" aria-label="Toggle red night-vision mode" title="Red night-vision mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff2a2a" aria-hidden="true"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3z"/></svg></button>
 <button type="button" class="location-btn" id="openLocationBtn" aria-label="Change location"><span class="location-name" id="headerLocName"></span><span class="location-coords" id="headerLocCoords"></span><span class="clock-local" id="clockLocal">--:--:--</span><span class="clock-utc" id="clockUtc"></span></button></div>
 <nav class="subnav"><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a></nav><nav id="drawer"><a data-go="home">Home</a><a data-go="tonight">Tonight</a><a data-go="planets">Planets</a><a data-go="stars">Stars</a><a data-go="deep">Deep Sky</a><a data-go="comets">Comets</a><a data-go="asteroids">Asteroids</a><a data-go="now">Now</a><a data-go="radar">Sky Radar</a><a data-go="solar">Solar System</a><a data-go="events">Events</a><a data-go="settings">Export / Settings</a></nav>
 </header>
 <main class="container">
 <nav class="crumb" id="crumb"></nav>
-<section class="tw-bar" id="timeWarpBar" aria-label="Time-Warp Simulation Controller">
+<section class="tw-bar drawer-collapsed" id="timeWarpBar" aria-label="Time-Warp Simulation Controller">
   <div class="tw-row-top">
     <div class="tw-status-group">
       <span class="tw-badge live" id="twModeBadge">● LIVE</span>
       <span class="tw-sim-readout mono" id="twSimDateTime">-- --- ---- · --:--:--</span>
-      <span class="tw-speed-label mono" id="twSpeedReadout">1x real-time</span>
+      <span class="tw-speed-label mono" id="twSpeedReadout">1x</span>
     </div>
     <div class="tw-actions-top">
-      <button type="button" class="tw-btn" id="twJumpToggleBtn" aria-expanded="false" aria-controls="twJumpPanel">📅 Set Date/Time</button>
-      <button type="button" class="tw-btn play-btn" id="twPlayPauseBtn" aria-label="Pause or resume simulation">⏸ Pause</button>
-      <button type="button" class="tw-btn reset-btn at-live" id="twLiveNowBtn" aria-label="Reset to live current time">⟲ Live Now</button>
+      <button type="button" class="tw-btn play-btn" id="twPlayPauseBtn" aria-label="Pause simulation" title="Pause or resume simulation">⏸</button>
+      <button type="button" class="tw-btn tw-expand-btn" id="twInlineExpandBtn" aria-expanded="false" aria-controls="twDrawer" aria-label="Expand Time-Warp controls">⏱ <span class="tw-expand-label">Time Warp</span> <span id="twExpandCaret" aria-hidden="true">▾</span></button>
     </div>
   </div>
-  <div class="tw-jump-panel" id="twJumpPanel" role="group" aria-label="Jump to date and time">
-    <label class="metric-label" for="twJumpDate">Date</label>
-    <input type="date" class="tw-jump-input" id="twJumpDate" aria-label="Target date (YYYY-MM-DD)" />
-    <label class="metric-label" for="twJumpTime">Time</label>
-    <input type="time" step="1" class="tw-jump-input" id="twJumpTime" aria-label="Target local time (HH:MM:SS)" />
-    <button type="button" class="tw-btn play-btn" id="twJumpApplyBtn">Jump</button>
-    <button type="button" class="tw-btn" id="twJumpCancelBtn">Cancel</button>
-  </div>
-  <div class="tw-row-controls">
-    <div class="tw-presets" role="group" aria-label="Speed presets">
-      <button type="button" class="tw-chip" data-speed="-1000">-1000x</button>
-      <button type="button" class="tw-chip" data-speed="-100">-100x</button>
-      <button type="button" class="tw-chip active" data-speed="1">1x</button>
-      <button type="button" class="tw-chip" data-speed="100">100x</button>
-      <button type="button" class="tw-chip" data-speed="500">500x</button>
-      <button type="button" class="tw-chip" data-speed="1000">1000x</button>
-      <button type="button" class="tw-chip" data-speed="10000">10,000x</button>
-    </div>
-    <div class="tw-slider-wrap">
-      <span class="metric-label" style="white-space:nowrap;">Speed</span>
-      <input type="range" class="tw-slider" id="twSpeedSlider" min="-5000" max="5000" step="1" value="1" aria-label="Simulation speed multiplier" />
-    </div>
-    <div class="tw-steps" role="group" aria-label="Time step controls">
-      <button type="button" class="tw-step-btn" data-step="-3600000">-1h</button>
-      <button type="button" class="tw-step-btn" data-step="3600000">+1h</button>
-      <button type="button" class="tw-step-btn" data-step="86400000">+1d</button>
+  <div class="tw-drawer" id="twDrawer">
+    <div class="tw-drawer-inner">
+      <div class="tw-drawer-actions">
+        <button type="button" class="tw-btn" id="twJumpToggleBtn" aria-expanded="false" aria-controls="twJumpPanel">📅 Set Date/Time</button>
+        <button type="button" class="tw-btn reset-btn at-live" id="twLiveNowBtn" aria-label="Reset to live current time">⟲ Live Now</button>
+      </div>
+      <div class="tw-jump-panel" id="twJumpPanel" role="group" aria-label="Jump to date and time">
+        <label class="metric-label" for="twJumpDate">Date</label>
+        <input type="date" class="tw-jump-input" id="twJumpDate" aria-label="Target date (YYYY-MM-DD)" />
+        <label class="metric-label" for="twJumpTime">Time</label>
+        <input type="time" step="1" class="tw-jump-input" id="twJumpTime" aria-label="Target local time (HH:MM:SS)" />
+        <button type="button" class="tw-btn play-btn" id="twJumpApplyBtn">Jump</button>
+        <button type="button" class="tw-btn" id="twJumpCancelBtn">Cancel</button>
+      </div>
+      <div class="tw-row-controls">
+        <div class="tw-presets" role="group" aria-label="Speed presets">
+          <button type="button" class="tw-chip" data-speed="-1000">-1000x</button>
+          <button type="button" class="tw-chip" data-speed="-100">-100x</button>
+          <button type="button" class="tw-chip active" data-speed="1">1x</button>
+          <button type="button" class="tw-chip" data-speed="100">100x</button>
+          <button type="button" class="tw-chip" data-speed="500">500x</button>
+          <button type="button" class="tw-chip" data-speed="1000">1000x</button>
+          <button type="button" class="tw-chip" data-speed="10000">10,000x</button>
+        </div>
+        <div class="tw-slider-wrap">
+          <span class="metric-label" style="white-space:nowrap;">Speed</span>
+          <input type="range" class="tw-slider" id="twSpeedSlider" min="-5000" max="5000" step="1" value="1" aria-label="Simulation speed multiplier" />
+        </div>
+        <div class="tw-steps" role="group" aria-label="Time step controls">
+          <button type="button" class="tw-step-btn" data-step="-3600000">-1h</button>
+          <button type="button" class="tw-step-btn" data-step="3600000">+1h</button>
+          <button type="button" class="tw-step-btn" data-step="86400000">+1d</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -492,7 +566,10 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       <section class="highlights-banner" id="highlightsBanner" aria-label="Tonight's Sky Highlights">
         <div class="hl-head">
           <span>✨ Tonight’s Sky Highlights</span>
-          <span class="hl-sub" id="hlDateSub">Live summary</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="hl-sub" id="hlDateSub">Live summary</span>
+            <button type="button" class="hl-eclipse-link" id="hlEclipsesLinkBtn">Eclipses →</button>
+          </div>
         </div>
         <div class="hl-grid">
           <div class="hl-item">
@@ -522,7 +599,62 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
 <section id="viewSolar" class="view-panel" aria-label="Solar System map">
 <div class="tools"><button class="radar-toggle-btn" id="zInner">Inner</button><button class="radar-toggle-btn" id="zOuter">Outer</button><button class="radar-toggle-btn" id="zIn" aria-label="Zoom in">+</button><button class="radar-toggle-btn" id="zOut" aria-label="Zoom out">−</button><button class="radar-toggle-btn" id="play">Play</button><button class="radar-toggle-btn" id="today">Now</button></div>
 <canvas id="orrery"></canvas><input type="range" id="scrub" min="-30" max="365" value="0" aria-label="Days from today"><p class="section-meta" id="scrubLabel"></p></section>
-<section id="viewEvents" class="view-panel" aria-label="Upcoming events"><div id="eventsList" class="events"></div></section>
+<section id="viewEvents" class="view-panel" aria-label="Upcoming and historical eclipses and events">
+  <div id="eclipseModule" class="eclipse-module" aria-label="Solar and Lunar Eclipse Engine">
+    <div class="eclipse-mod-head">
+      <div>
+        <h2 class="eclipse-mod-title">Solar &amp; Lunar Eclipses <span class="eclipse-ver">v1.1.0</span></h2>
+        <div class="eclipse-mod-sub" id="eclipseLocSub">Computing local visibility…</div>
+      </div>
+      <span class="metric-label mono" id="eclipseCountLabel">10 eclipses</span>
+    </div>
+    <div class="eclipse-controls">
+      <div class="eclipse-mode-row">
+        <div class="eclipse-seg" role="tablist" aria-label="Eclipse timeline mode">
+          <button type="button" class="eclipse-tab active" data-ec-mode="upcoming" role="tab" aria-selected="true">Upcoming Eclipses</button>
+          <button type="button" class="eclipse-tab" data-ec-mode="historical" role="tab" aria-selected="false">Historical Eclipses</button>
+        </div>
+        <div class="eclipse-filters" role="group" aria-label="Eclipse category filter">
+          <button type="button" class="eclipse-filter active" data-ec-filter="all">All</button>
+          <button type="button" class="eclipse-filter" data-ec-filter="solar">Solar</button>
+          <button type="button" class="eclipse-filter" data-ec-filter="lunar">Lunar</button>
+          <button type="button" class="eclipse-filter" data-ec-filter="visible">Visible Here</button>
+        </div>
+      </div>
+      <div class="eclipse-hist-bar" id="eclipseHistBar" role="group" aria-label="Historical eclipse search">
+        <label class="metric-label" for="eclipseHistYear">Start Year</label>
+        <input type="number" id="eclipseHistYear" class="eclipse-hist-input eclipse-hist-year" min="1900" max="2027" step="1" value="2000" aria-label="Historical start year (1900 to 2027)" />
+        <label class="metric-label" for="eclipseHistDate">or Date</label>
+        <input type="date" id="eclipseHistDate" class="eclipse-hist-input" min="1900-01-01" max="2027-12-31" aria-label="Historical start date" />
+        <button type="button" class="tw-btn tw-expand-btn" id="eclipseHistGoBtn">Search Forward</button>
+        <button type="button" class="tw-btn" id="eclipseHistBackBtn" title="Find the 10 eclipses immediately preceding the current Time-Warp date">← Before Time-Warp</button>
+      </div>
+    </div>
+    <div class="eclipse-viz-card" id="eclipseVizCard">
+      <div class="eclipse-viz-top">
+        <div class="eclipse-viz-title" id="eclipseVizTitle">Select an eclipse to preview</div>
+        <div class="eclipse-viz-meta" id="eclipseVizMeta">--</div>
+      </div>
+      <div class="eclipse-viz-stage">
+        <canvas id="eclipseVizCanvas" aria-label="Interactive 2D eclipse progression visualizer"></canvas>
+      </div>
+      <div class="eclipse-slider-wrap">
+        <div class="eclipse-slider-labels">
+          <span id="eclipseLblStart">C1 Start</span>
+          <span id="eclipseLblCurrent">Peak (Maximum)</span>
+          <span id="eclipseLblEnd">C4 End</span>
+        </div>
+        <div class="eclipse-slider-row">
+          <input type="range" id="eclipsePhaseSlider" class="eclipse-phase-slider" min="0" max="1000" value="500" aria-label="Eclipse phase progression slider" />
+          <button type="button" class="tw-btn" id="eclipsePeakResetBtn" title="Snap slider to exact peak">Peak</button>
+        </div>
+      </div>
+      <div class="eclipse-safety-note" id="eclipseSafetyNote">Never look directly at the Sun without certified ISO 12312-2 solar eclipse glasses during partial or annular phases.</div>
+    </div>
+    <div id="eclipseGrid" class="eclipse-grid"></div>
+  </div>
+  <div id="eventsList" class="events"></div>
+</section>
 <section id="viewRadar" class="view-panel" aria-label="360 Degree Sky Dome Radar">
       <div class="radar-layout">
         <div class="radar-card">
@@ -921,8 +1053,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       "use strict";
       const $ = id => document.getElementById(id);
       const has = (id, cls) => $(id).classList.contains(cls);
-      let twWasCollapsed = false; // Time-Warp starts expanded; it counts only once the user reopens it
-
       const LAYERS = {
         tab:     { open: () => document.body.dataset.page !== "home", close: () => document.querySelector('[data-go="home"]').click() },
         detail:  { open: () => has("detailModal", "open"),   close: () => $("closeDetailModalBtn").click() },
@@ -930,8 +1060,8 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         search:  { open: () => has("searchModal", "open"),   close: () => $("searchClose").click() },
         settings:{ open: () => has("locationModal", "open"), close: () => $("cancelLocationBtn").click() },
         menu:    { open: () => has("drawer", "open"),        close: () => $("drawer").classList.remove("open") },
-        timewarp:{ open: () => twWasCollapsed && !has("timeWarpBar", "collapsed"), close: () => $("twToggleBtn").click() },
-        jump:    { open: () => has("twJumpPanel", "open") && !has("timeWarpBar", "collapsed"), close: () => $("twJumpCancelBtn").click() }
+        timewarp:{ open: () => !has("timeWarpBar", "drawer-collapsed"), close: () => $("twToggleBtn").click() },
+        jump:    { open: () => has("twJumpPanel", "open") && !has("timeWarpBar", "drawer-collapsed"), close: () => $("twJumpCancelBtn").click() }
       };
 
       let stack = [];   // open layers, oldest first
@@ -939,7 +1069,6 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
       let rewinding = false;
 
       function readStack() {
-        if (has("timeWarpBar", "collapsed")) twWasCollapsed = true;
         const open = Object.keys(LAYERS).filter(name => LAYERS[name].open());
         stack = stack.filter(name => open.includes(name));
         open.forEach(name => { if (!stack.includes(name)) stack.push(name); });
@@ -1423,14 +1552,16 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         if (readout) readout.textContent = `${formatSimDate(now)} · ${formatClockTime(now, false)}`;
         if (speedEl) {
           if (state.timeSpeed === 0) speedEl.textContent = "PAUSED";
-          else if (!simActive) speedEl.textContent = "1x real-time";
+          else if (!simActive) speedEl.textContent = "1x";
           else if (state.timeSpeed === 1) speedEl.textContent = "1x (offset)";
           else speedEl.textContent = formatSpeedText(state.timeSpeed);
         }
         if (playBtn) {
           const paused = state.timeSpeed === 0;
           playBtn.classList.toggle("paused", paused);
-          playBtn.textContent = paused ? "▶ Play" : "⏸ Pause";
+          playBtn.textContent = paused ? "▶" : "⏸";
+          playBtn.setAttribute("aria-label", paused ? "Resume simulation" : "Pause simulation");
+          playBtn.setAttribute("title", paused ? "Resume simulation" : "Pause simulation");
         }
         if (resetBtn) resetBtn.classList.toggle("at-live", !simActive);
       }
@@ -3860,27 +3991,1040 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         ["Southern Delta Aquariids", 6, 30, 25, -16],
         ["Ursids", 11, 22, 10, 76]
       ];
+      /* =========================================================
+       * Historical & Upcoming Solar & Lunar Eclipse Engine (v1.1.0)
+       * ========================================================= */
+      const ecState = {
+        mode: "upcoming",       // "upcoming" | "historical"
+        filter: "all",          // "all" | "solar" | "lunar" | "visible"
+        histMode: "forward",    // "forward" | "backward"
+        histYear: 2000,
+        histDateStr: "2000-01-01",
+        results: [],
+        selectedIdx: 0,
+        phase: 0.5,             // 0..1 (0 = C1/P1 Start, 0.5 = Peak, 1 = C4/P4 End)
+        cacheKey: "",
+        bound: false,
+        moonTex: null,
+        stars: null
+      };
+
+      function ecEsc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function ecFmtLocal(ms, withSec) {
+        const d = new Date(ms);
+        return d.toLocaleTimeString([], withSec
+          ? { hour: "2-digit", minute: "2-digit", second: "2-digit" }
+          : { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function ecFmtUtc(ms, withSec) {
+        const d = new Date(ms);
+        const h = String(d.getUTCHours()).padStart(2, "0");
+        const m = String(d.getUTCMinutes()).padStart(2, "0");
+        const s = String(d.getUTCSeconds()).padStart(2, "0");
+        return withSec ? `${h}:${m}:${s} UTC` : `${h}:${m} UTC`;
+      }
+
+      function ecFmtDate(ms) {
+        return new Date(ms).toLocaleDateString([], {
+          weekday: "short", day: "numeric", month: "short", year: "numeric"
+        });
+      }
+
+      function ecFmtDur(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return "—";
+        const totalSec = Math.round(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return s > 0 ? `${m}m ${s}s` : `${m}m`;
+        return `${s}s`;
+      }
+
+      function ecTypeLabel(ev) {
+        const t = ev.subtype.charAt(0).toUpperCase() + ev.subtype.slice(1);
+        return `${t} ${ev.kind === "solar" ? "Solar" : "Lunar"}`;
+      }
+
+      function ecBadgeClass(ev) {
+        return `${ev.kind}-${ev.subtype}`;
+      }
+
+      function ecSolarRadiiAndRatio(peakMs) {
+        try {
+          const d = new Date(peakMs);
+          const sv = Astronomy.GeoVector(Astronomy.Body.Sun, d, true);
+          const mv = Astronomy.GeoVector(Astronomy.Body.Moon, d, true);
+          const dSunKm = Math.hypot(sv.x, sv.y, sv.z) * AU_TO_KM;
+          const dMoonKm = Math.hypot(mv.x, mv.y, mv.z) * AU_TO_KM;
+          const sSun = Math.asin(Math.min(1, 695700 / dSunKm)) * 180 / Math.PI;
+          const sMoon = Math.asin(Math.min(1, 1737.4 / dMoonKm)) * 180 / Math.PI;
+          return { sSun, sMoon, ratio: sMoon / sSun };
+        } catch (_e) {
+          return { sSun: 0.2666, sMoon: 0.258, ratio: 0.99 };
+        }
+      }
+
+      function ecLunarGeometry(peakMs) {
+        try {
+          const d = new Date(peakMs);
+          const sv = Astronomy.GeoVector(Astronomy.Body.Sun, d, true);
+          const mv = Astronomy.GeoVector(Astronomy.Body.Moon, d, true);
+          const dSun = Math.hypot(sv.x, sv.y, sv.z);
+          const dMoon = Math.hypot(mv.x, mv.y, mv.z);
+          const dSunKm = dSun * AU_TO_KM;
+          const dMoonKm = dMoon * AU_TO_KM;
+          // Angle between Moon and anti-solar vector (-sv)
+          const dot = -(sv.x * mv.x + sv.y * mv.y + sv.z * mv.z) / (dSun * dMoon);
+          const sepDeg = Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI;
+          const sSun = Math.asin(Math.min(1, 695700 / dSunKm)) * 180 / Math.PI;
+          const sMoon = Math.asin(Math.min(1, 1737.4 / dMoonKm)) * 180 / Math.PI;
+          const pSun = Math.asin(Math.min(1, 6378.137 / dSunKm)) * 180 / Math.PI;
+          const pMoon = Math.asin(Math.min(1, 6378.137 / dMoonKm)) * 180 / Math.PI;
+          const rUmbra = Math.max(0.1, 1.02 * (pMoon + pSun - sSun));
+          const rPenum = Math.max(rUmbra + 0.1, 1.02 * (pMoon + pSun + sSun));
+          const magUmbral = (rUmbra + sMoon - sepDeg) / (2 * sMoon);
+          const magPenum = (rPenum + sMoon - sepDeg) / (2 * sMoon);
+          return {
+            sepDeg, sMoon, rUmbra, rPenum,
+            umbraRatio: rUmbra / sMoon,
+            penumRatio: rPenum / sMoon,
+            offsetRatio: sepDeg / sMoon,
+            magUmbral, magPenum
+          };
+        } catch (_e) {
+          return {
+            sepDeg: 0.4, sMoon: 0.26, rUmbra: 0.68, rPenum: 1.22,
+            umbraRatio: 2.6, penumRatio: 4.7, offsetRatio: 1.5,
+            magUmbral: 0.6, magPenum: 1.6
+          };
+        }
+      }
+
+      function ecCircleOverlapFrac(r1, r2, d) {
+        if (d >= r1 + r2) return 0;
+        if (d <= Math.abs(r1 - r2)) {
+          return r2 >= r1 ? 1 : (r2 * r2) / (r1 * r1);
+        }
+        const r1s = r1 * r1, r2s = r2 * r2;
+        const a = Math.acos(Math.max(-1, Math.min(1, (d * d + r1s - r2s) / (2 * d * r1))));
+        const b = Math.acos(Math.max(-1, Math.min(1, (d * d + r2s - r1s) / (2 * d * r2))));
+        const area = r1s * a + r2s * b - 0.5 * Math.sqrt(Math.max(0, (-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2)));
+        return Math.max(0, Math.min(1, area / (Math.PI * r1s)));
+      }
+
+      function ecMoonAlt(ms, obs, refr) {
+        const d = new Date(ms);
+        const eq = Astronomy.Equator(Astronomy.Body.Moon, d, obs, true, true);
+        return calibratedHorizon(d, obs, eq.ra, eq.dec, refr).altitude;
+      }
+
+      function ecNormalizeSolar(g, obs, refr) {
+        const gPeakMs = g.peak.date.getTime();
+        const subtype = (g.kind || "partial").toLowerCase();
+        const geom = ecSolarRadiiAndRatio(gPeakMs);
+        let local = null;
+        try {
+          const probe = new Date(gPeakMs - 36 * 3600000);
+          const l = Astronomy.SearchLocalSolarEclipse(probe, obs);
+          if (l && l.peak && l.peak.time && l.peak.time.date) {
+            const lpMs = l.peak.time.date.getTime();
+            if (Math.abs(lpMs - gPeakMs) < 36 * 3600000) {
+              const pAlt = Number.isFinite(l.peak.altitude) ? l.peak.altitude : -90;
+              const bAlt = l.partial_begin && Number.isFinite(l.partial_begin.altitude) ? l.partial_begin.altitude : -90;
+              const eAlt = l.partial_end && Number.isFinite(l.partial_end.altitude) ? l.partial_end.altitude : -90;
+              if (pAlt > -0.5 || bAlt > 0 || eAlt > 0) {
+                local = l;
+              }
+            }
+          }
+        } catch (_e) {}
+
+        let obscuration = 0;
+        let magnitude = 0;
+        let peakMs = gPeakMs;
+        let c1Ms = gPeakMs - (subtype === "partial" ? 85 : 110) * 60000;
+        let c4Ms = gPeakMs + (subtype === "partial" ? 85 : 110) * 60000;
+        let totStartMs = null, totEndMs = null;
+        let totalDurMs = 0;
+        let localVisible = false;
+        let localPeakAlt = null;
+        let localPeakMs = null;
+        let localSubtype = subtype;
+
+        if (local) {
+          localVisible = true;
+          localSubtype = (local.kind || subtype).toLowerCase();
+          peakMs = local.peak.time.date.getTime();
+          localPeakMs = peakMs;
+          localPeakAlt = local.peak.altitude;
+          if (local.partial_begin && local.partial_begin.time && local.partial_begin.time.date) {
+            c1Ms = local.partial_begin.time.date.getTime();
+          }
+          if (local.partial_end && local.partial_end.time && local.partial_end.time.date) {
+            c4Ms = local.partial_end.time.date.getTime();
+          }
+          if (local.total_begin && local.total_end && local.total_begin.time && local.total_end.time) {
+            totStartMs = local.total_begin.time.date.getTime();
+            totEndMs = local.total_end.time.date.getTime();
+            totalDurMs = Math.max(0, totEndMs - totStartMs);
+          }
+          obscuration = Number.isFinite(local.obscuration) ? Math.max(0, Math.min(1, local.obscuration)) : (localSubtype === "total" ? 1 : 0.5);
+          if (localSubtype === "total") magnitude = Math.max(1.0, geom.ratio);
+          else if (localSubtype === "annular") magnitude = Math.min(0.999, geom.ratio);
+          else magnitude = Math.max(0.01, Math.min(0.999, Math.pow(obscuration, 0.78)));
+        } else {
+          if (subtype === "total") {
+            obscuration = 1.0;
+            magnitude = Math.max(1.005, geom.ratio);
+            totalDurMs = 210000; // typical global central indicator fallback
+          } else if (subtype === "annular") {
+            obscuration = Math.min(0.98, geom.ratio * geom.ratio);
+            magnitude = Math.min(0.99, geom.ratio);
+            totalDurMs = 260000;
+          } else {
+            // Derive global partial magnitude smoothly from shadow-axis distance (km)
+            const distKm = Number.isFinite(g.distance) ? Math.abs(g.distance) : 7800;
+            const estFrac = Math.max(0.08, Math.min(0.92, (9850 - distKm) / 3600));
+            obscuration = estFrac;
+            magnitude = Math.max(0.1, Math.min(0.97, Math.pow(estFrac, 0.78)));
+          }
+        }
+
+        const partialDurMs = Math.max(0, c4Ms - c1Ms);
+        return {
+          id: `S-${Math.round(gPeakMs / 86400000)}`,
+          kind: "solar",
+          subtype,
+          localSubtype,
+          peakMs,
+          globalPeakMs: gPeakMs,
+          c1Ms,
+          c4Ms,
+          totStartMs,
+          totEndMs,
+          totalDurMs,
+          partialDurMs,
+          obscuration,
+          magnitude,
+          ratio: geom.ratio,
+          localVisible,
+          localPeakAlt,
+          localPeakMs,
+          localStartMs: localVisible ? c1Ms : null,
+          localEndMs: localVisible ? c4Ms : null,
+          hasExactLocalDur: localVisible,
+          globalLat: Number.isFinite(g.latitude) ? g.latitude : null,
+          globalLon: Number.isFinite(g.longitude) ? g.longitude : null
+        };
+      }
+
+      function ecNormalizeLunar(e, obs, refr) {
+        const peakMs = e.peak.date.getTime();
+        const subtype = (e.kind || "penumbral").toLowerCase();
+        const sdPenum = Number.isFinite(e.sd_penum) ? Math.max(0, e.sd_penum) : 120;
+        const sdPart = Number.isFinite(e.sd_partial) ? Math.max(0, e.sd_partial) : 0;
+        const sdTot = Number.isFinite(e.sd_total) ? Math.max(0, e.sd_total) : 0;
+        const c1Ms = peakMs - sdPenum * 60000;
+        const c4Ms = peakMs + sdPenum * 60000;
+        const partStartMs = sdPart > 0 ? peakMs - sdPart * 60000 : null;
+        const partEndMs = sdPart > 0 ? peakMs + sdPart * 60000 : null;
+        const totStartMs = sdTot > 0 ? peakMs - sdTot * 60000 : null;
+        const totEndMs = sdTot > 0 ? peakMs + sdTot * 60000 : null;
+        const geom = ecLunarGeometry(peakMs);
+        const obsc = Number.isFinite(e.obscuration)
+          ? Math.max(0, Math.min(1, e.obscuration))
+          : (subtype === "total" ? 1 : Math.max(0, Math.min(1, geom.magUmbral)));
+
+        // Sample Moon altitude across eclipse duration for local visibility
+        let maxAlt = -90;
+        let localStartMs = null, localEndMs = null;
+        const samples = 12;
+        for (let i = 0; i <= samples; i++) {
+          const tMs = c1Ms + (c4Ms - c1Ms) * (i / samples);
+          const alt = ecMoonAlt(tMs, obs, refr);
+          if (alt > maxAlt) maxAlt = alt;
+          if (alt > 0) {
+            if (localStartMs === null) localStartMs = tMs;
+            localEndMs = tMs;
+          }
+        }
+        const peakAlt = ecMoonAlt(peakMs, obs, refr);
+        if (peakAlt > maxAlt) maxAlt = peakAlt;
+        const localVisible = maxAlt > 0;
+
+        return {
+          id: `L-${Math.round(peakMs / 86400000)}`,
+          kind: "lunar",
+          subtype,
+          localSubtype: subtype,
+          peakMs,
+          globalPeakMs: peakMs,
+          c1Ms,
+          c4Ms,
+          partStartMs,
+          partEndMs,
+          totStartMs,
+          totEndMs,
+          totalDurMs: sdTot * 2 * 60000,
+          partialDurMs: sdPart * 2 * 60000,
+          penumDurMs: sdPenum * 2 * 60000,
+          obscuration: subtype === "penumbral" ? Math.max(0, Math.min(1, geom.magPenum * 0.65)) : obsc,
+          magnitude: subtype === "penumbral" ? Math.max(0, geom.magPenum) : Math.max(0, geom.magUmbral),
+          umbralMag: geom.magUmbral,
+          penumMag: geom.magPenum,
+          umbraRatio: geom.umbraRatio,
+          penumRatio: geom.penumRatio,
+          offsetRatio: geom.offsetRatio,
+          localVisible,
+          localPeakAlt: localVisible ? peakAlt : maxAlt,
+          localPeakMs: peakMs,
+          localStartMs: localVisible ? localStartMs : null,
+          localEndMs: localVisible ? localEndMs : null,
+          hasExactLocalDur: true
+        };
+      }
+
+      function ecMatchesFilter(ev, filter) {
+        if (filter === "solar") return ev.kind === "solar";
+        if (filter === "lunar") return ev.kind === "lunar";
+        if (filter === "visible") return ev.localVisible;
+        return true;
+      }
+
+      function ecComputeForward(startMs, filter, limit, obs, refr, maxMs) {
+        const A = Astronomy;
+        const out = [];
+        const seen = new Set();
+        let nextSol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(new Date(startMs));
+        let nextLun = (filter === "solar") ? null : A.SearchLunarEclipse(new Date(startMs));
+        let guard = 0;
+
+        while (out.length < limit && guard < 120) {
+          guard++;
+          const sMs = nextSol && nextSol.peak && nextSol.peak.date ? nextSol.peak.date.getTime() : Infinity;
+          const lMs = nextLun && nextLun.peak && nextLun.peak.date ? nextLun.peak.date.getTime() : Infinity;
+          if (!Number.isFinite(sMs) && !Number.isFinite(lMs)) break;
+
+          const pickSolar = sMs <= lMs;
+          const chosenMs = pickSolar ? sMs : lMs;
+          if (Number.isFinite(maxMs) && chosenMs >= maxMs) break;
+
+          if (pickSolar) {
+            const ev = ecNormalizeSolar(nextSol, obs, refr);
+            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+              seen.add(ev.id);
+              out.push(ev);
+            }
+            nextSol = A.NextGlobalSolarEclipse(nextSol.peak);
+          } else {
+            const ev = ecNormalizeLunar(nextLun, obs, refr);
+            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+              seen.add(ev.id);
+              out.push(ev);
+            }
+            nextLun = A.NextLunarEclipse(nextLun.peak);
+          }
+        }
+        return out;
+      }
+
+      function ecComputeBackward(cutoffMs, filter, limit, obs, refr) {
+        const A = Astronomy;
+        const collected = [];
+        const seen = new Set();
+        const minMs = Date.UTC(1899, 0, 1);
+        const windowMs = 3.2 * 365.25 * 86400000;
+        let hi = cutoffMs;
+        let windows = 0;
+
+        while (collected.length < limit && hi > minMs && windows < 20) {
+          windows++;
+          const lo = Math.max(minMs, hi - windowMs);
+          const batch = [];
+          let sol = (filter === "lunar") ? null : A.SearchGlobalSolarEclipse(new Date(lo));
+          let lun = (filter === "solar") ? null : A.SearchLunarEclipse(new Date(lo));
+          let g = 0;
+          while (sol && sol.peak && sol.peak.date && sol.peak.date.getTime() < hi && g < 40) {
+            g++;
+            const ev = ecNormalizeSolar(sol, obs, refr);
+            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+              seen.add(ev.id);
+              batch.push(ev);
+            }
+            sol = A.NextGlobalSolarEclipse(sol.peak);
+          }
+          g = 0;
+          while (lun && lun.peak && lun.peak.date && lun.peak.date.getTime() < hi && g < 40) {
+            g++;
+            const ev = ecNormalizeLunar(lun, obs, refr);
+            if (!seen.has(ev.id) && ecMatchesFilter(ev, filter)) {
+              seen.add(ev.id);
+              batch.push(ev);
+            }
+            lun = A.NextLunarEclipse(lun.peak);
+          }
+          batch.sort((a, b) => b.peakMs - a.peakMs);
+          for (const item of batch) collected.push(item);
+          hi = lo;
+        }
+        collected.sort((a, b) => b.peakMs - a.peakMs);
+        return collected.slice(0, limit);
+      }
+
+      function ecEnsureStars() {
+        if (ecState.stars) return ecState.stars;
+        const stars = [];
+        let seed = 42197;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+        for (let i = 0; i < 65; i++) {
+          stars.push({ x: rnd(), y: rnd(), r: 0.5 + rnd() * 1.15, a: 0.2 + rnd() * 0.65 });
+        }
+        ecState.stars = stars;
+        return stars;
+      }
+
+      function ecEnsureMoonTex() {
+        if (ecState.moonTex) return ecState.moonTex;
+        const sz = 256;
+        const cv = document.createElement("canvas");
+        cv.width = sz; cv.height = sz;
+        const ctx = cv.getContext("2d");
+        const cx = sz / 2, cy = sz / 2, r = sz / 2 - 2;
+        const base = ctx.createRadialGradient(cx - r * 0.22, cy - r * 0.22, r * 0.1, cx, cy, r);
+        base.addColorStop(0, "#f1efe9");
+        base.addColorStop(0.65, "#c9c6be");
+        base.addColorStop(1, "#85827b");
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = base;
+        ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+        // Maria blotches
+        const maria = [
+          [-0.25, -0.22, 0.28, 0.24, 0.28],
+          [0.08, -0.26, 0.22, 0.18, 0.24],
+          [0.24, -0.05, 0.19, 0.16, 0.25],
+          [-0.08, 0.04, 0.20, 0.15, 0.18],
+          [0.14, 0.16, 0.16, 0.12, 0.22],
+          [-0.36, 0.1, 0.16, 0.22, 0.16]
+        ];
+        maria.forEach(([mx, my, rx, ry, al]) => {
+          const mg = ctx.createRadialGradient(cx + mx * r, cy + my * r, r * 0.02, cx + mx * r, cy + my * r, r * Math.max(rx, ry));
+          mg.addColorStop(0, `rgba(68,66,63,${al})`);
+          mg.addColorStop(1, "rgba(68,66,63,0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.ellipse(cx + mx * r, cy + my * r, rx * r, ry * r, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Subtle craters
+        let seed = 9931;
+        const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+        for (let i = 0; i < 42; i++) {
+          const ang = rnd() * Math.PI * 2;
+          const dist = Math.sqrt(rnd()) * r * 0.9;
+          const cr = (0.015 + rnd() * 0.048) * r;
+          const x = cx + Math.cos(ang) * dist;
+          const y = cy + Math.sin(ang) * dist;
+          ctx.fillStyle = "rgba(70,68,64,0.16)";
+          ctx.beginPath(); ctx.arc(x, y, cr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(255,253,245,0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(x - 0.8, y - 0.8, cr * 0.95, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+        ecState.moonTex = cv;
+        return cv;
+      }
+
+      function ecPhaseDescriptor(ev, p) {
+        const dFromPeak = Math.abs(p - 0.5);
+        if (ev.kind === "solar") {
+          const eff = ev.localVisible ? ev.localSubtype : ev.subtype;
+          if (p <= 0.02) return "C1 · First Contact";
+          if (p >= 0.98) return "C4 · Last Contact";
+          if (dFromPeak < 0.035) {
+            if (eff === "total") return "Maximum Totality";
+            if (eff === "annular") return "Maximum Annularity";
+            return "Maximum Partial Eclipse";
+          }
+          if (eff === "total" && dFromPeak < 0.09) return p < 0.5 ? "C2 · Diamond Ring / Totality" : "C3 · Diamond Ring Exit";
+          if (eff === "annular" && dFromPeak < 0.08) return "Ring of Fire (Annular)";
+          return p < 0.5 ? "Partial Ingress" : "Partial Egress";
+        }
+        if (p <= 0.02) return "P1 · Penumbral Start";
+        if (p >= 0.98) return "P4 · Penumbral End";
+        if (dFromPeak < 0.035) {
+          if (ev.subtype === "total") return "Maximum Totality (Blood Moon)";
+          if (ev.subtype === "partial") return "Maximum Partial Eclipse";
+          return "Maximum Penumbral Eclipse";
+        }
+        if (ev.subtype === "total" && dFromPeak < 0.14) return p < 0.5 ? "U2 · Totality" : "U3 · Totality";
+        if (ev.subtype !== "penumbral" && dFromPeak < 0.30) return p < 0.5 ? "U1 · Umbral Ingress" : "U4 · Umbral Egress";
+        return p < 0.5 ? "Penumbral Ingress" : "Penumbral Egress";
+      }
+
+      function drawEclipseViz() {
+        const canvas = document.getElementById("eclipseVizCanvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(240, Math.round(rect.width || 620));
+        const h = Math.max(150, Math.round(rect.height || 240));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const ev = ecState.results[ecState.selectedIdx];
+        const titleEl = document.getElementById("eclipseVizTitle");
+        const metaEl = document.getElementById("eclipseVizMeta");
+        const lblStart = document.getElementById("eclipseLblStart");
+        const lblCur = document.getElementById("eclipseLblCurrent");
+        const lblEnd = document.getElementById("eclipseLblEnd");
+        const safetyEl = document.getElementById("eclipseSafetyNote");
+
+        // Deep space background
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+        bg.addColorStop(0, "#0b1020");
+        bg.addColorStop(1, "#03050a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Starfield
+        const stars = ecEnsureStars();
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          ctx.fillStyle = `rgba(225,232,255,${s.a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (!ev) {
+          ctx.fillStyle = "rgba(229,169,59,0.75)";
+          ctx.font = "600 13px system-ui,sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("No matching eclipses found for current filter", w / 2, h / 2);
+          if (titleEl) titleEl.textContent = "No eclipse selected";
+          if (metaEl) metaEl.textContent = "Try switching mode or category filter";
+          return;
+        }
+
+        const p = Math.max(0, Math.min(1, ecState.phase));
+        const curMs = ev.c1Ms + (ev.c4Ms - ev.c1Ms) * p;
+        const tNorm = (p - 0.5) * 2; // -1 .. +1
+        const phaseDesc = ecPhaseDescriptor(ev, p);
+        let livePct = 0;
+
+        if (ev.kind === "solar") {
+          const effSub = ev.localVisible ? ev.localSubtype : ev.subtype;
+          const cx = w * 0.5, cy = h * 0.5;
+          const sunR = Math.min(w, h) * 0.27;
+          const moonR = sunR * (effSub === "total"
+            ? Math.max(1.02, Math.min(1.08, ev.ratio))
+            : effSub === "annular"
+              ? Math.min(0.955, Math.max(0.90, ev.ratio))
+              : Math.max(0.95, Math.min(1.03, ev.ratio)));
+
+          // Closest center distance at peak (in px) so partial matches exact obscuration
+          let peakSepPx = 0;
+          if (effSub === "partial") {
+            const target = Math.max(0.05, Math.min(0.95, ev.obscuration));
+            let lo = 0, hi = sunR + moonR;
+            for (let k = 0; k < 14; k++) {
+              const mid = (lo + hi) * 0.5;
+              if (ecCircleOverlapFrac(sunR, moonR, mid) > target) lo = mid;
+              else hi = mid;
+            }
+            peakSepPx = (lo + hi) * 0.5;
+          }
+          const contactSpan = sunR + moonR;
+          const angle = -0.18;
+          const nx = -Math.sin(angle), ny = Math.cos(angle);
+          const dx = tNorm * contactSpan * 1.04;
+          const mx = cx + Math.cos(angle) * dx + nx * peakSepPx;
+          const my = cy + Math.sin(angle) * dx + ny * peakSepPx;
+          const distNow = Math.hypot(mx - cx, my - cy);
+          livePct = ecCircleOverlapFrac(sunR, moonR, distNow) * 100;
+          const totalityStrength = (effSub === "total" && livePct > 94) ? Math.min(1, (livePct - 94) / 6) : 0;
+
+          // Subtle ambient daylight dimming halo around Sun
+          const skyGlow = ctx.createRadialGradient(cx, cy, sunR * 0.7, cx, cy, sunR * 3.1);
+          if (totalityStrength > 0.2) {
+            skyGlow.addColorStop(0, `rgba(235,242,255,${0.48 * totalityStrength + 0.14})`);
+            skyGlow.addColorStop(0.35, `rgba(180,205,255,${0.20 * totalityStrength})`);
+            skyGlow.addColorStop(1, "rgba(0,0,0,0)");
+          } else {
+            skyGlow.addColorStop(0, "rgba(255,195,88,0.48)");
+            skyGlow.addColorStop(0.32, "rgba(229,140,35,0.18)");
+            skyGlow.addColorStop(1, "rgba(0,0,0,0)");
+          }
+          ctx.fillStyle = skyGlow;
+          ctx.beginPath(); ctx.arc(cx, cy, sunR * 3.1, 0, Math.PI * 2); ctx.fill();
+
+          // Corona streamer rays during totality
+          if (totalityStrength > 0.05) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const rayCount = 18;
+            for (let i = 0; i < rayCount; i++) {
+              const a = (i / rayCount) * Math.PI * 2 + 0.14;
+              const len = sunR * (1.55 + 0.7 * Math.abs(Math.sin(i * 2.1 + 0.5)));
+              const rg = ctx.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+              rg.addColorStop(0, `rgba(255,248,230,${0.28 * totalityStrength})`);
+              rg.addColorStop(0.45, `rgba(205,222,255,${0.14 * totalityStrength})`);
+              rg.addColorStop(1, "rgba(205,222,255,0)");
+              ctx.strokeStyle = rg;
+              ctx.lineWidth = sunR * 0.22;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * sunR * 0.92, Math.sin(a) * sunR * 0.92);
+              ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Solar photosphere disc with limb darkening
+          const sg = ctx.createRadialGradient(cx, cy, sunR * 0.25, cx, cy, sunR);
+          sg.addColorStop(0, "#fff8d6");
+          sg.addColorStop(0.55, "#ffd059");
+          sg.addColorStop(0.88, "#f09d24");
+          sg.addColorStop(1, "#c85b0a");
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(cx, cy, sunR, 0, Math.PI * 2); ctx.fill();
+
+          // Dark Moon disc
+          const mg = ctx.createRadialGradient(mx - moonR * 0.25, my - moonR * 0.25, moonR * 0.1, mx, my, moonR);
+          mg.addColorStop(0, "#0b0d14");
+          mg.addColorStop(0.88, "#040508");
+          mg.addColorStop(1, totalityStrength > 0.2 ? "#1e2230" : "#08090e");
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.arc(mx, my, moonR, 0, Math.PI * 2); ctx.fill();
+
+          // Inner corona ring when Moon overlaps closely
+          if (totalityStrength > 0.1) {
+            ctx.strokeStyle = `rgba(255,244,214,${0.85 * totalityStrength})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(mx, my, moonR + 0.6, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Diamond-ring flash right at C2 / C3 during Total Solar Eclipse
+          if (effSub === "total" && distNow > 0.5 && distNow < sunR * 0.24 && livePct > 92) {
+            const flashPower = Math.max(0, 1 - Math.abs(distNow - sunR * 0.085) / (sunR * 0.14));
+            if (flashPower > 0.08) {
+              const ux = (cx - mx) / distNow, uy = (cy - my) / distNow;
+              const fx = mx + ux * moonR, fy = my + uy * moonR;
+              const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, sunR * 0.62);
+              fg.addColorStop(0, `rgba(255,255,248,${0.98 * flashPower})`);
+              fg.addColorStop(0.18, `rgba(255,226,150,${0.65 * flashPower})`);
+              fg.addColorStop(1, "rgba(255,200,90,0)");
+              ctx.fillStyle = fg;
+              ctx.beginPath(); ctx.arc(fx, fy, sunR * 0.62, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          if (safetyEl) safetyEl.textContent = "Safety: Never look directly at the Sun without certified ISO 12312-2 solar eclipse glasses during partial or annular phases.";
+          if (lblStart) lblStart.textContent = `C1 ${ecFmtLocal(ev.c1Ms)}`;
+          if (lblEnd) lblEnd.textContent = `C4 ${ecFmtLocal(ev.c4Ms)}`;
+        } else {
+          // Lunar Eclipse: Earth's Penumbral + Umbral shadow vs cratered Moon
+          const cx = w * 0.5, cy = h * 0.5;
+          const moonR = Math.min(w, h) * 0.135;
+          const umbraR = moonR * Math.max(2.1, Math.min(3.1, ev.umbraRatio || 2.65));
+          const penumR = moonR * Math.max(umbraR / moonR + 1.4, Math.min(5.2, ev.penumRatio || 4.6));
+
+          // Earth's Penumbral Shadow
+          const pg = ctx.createRadialGradient(cx, cy, umbraR * 0.9, cx, cy, penumR);
+          pg.addColorStop(0, "rgba(42,26,22,0.58)");
+          pg.addColorStop(0.75, "rgba(62,58,64,0.28)");
+          pg.addColorStop(1, "rgba(62,58,64,0)");
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(cx, cy, penumR, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "rgba(180,190,210,0.24)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(cx, cy, penumR, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Earth's Umbral Shadow (copper-crimson core)
+          const ug = ctx.createRadialGradient(cx, cy, umbraR * 0.15, cx, cy, umbraR);
+          ug.addColorStop(0, "rgba(68,14,10,0.88)");
+          ug.addColorStop(0.78, "rgba(128,34,20,0.72)");
+          ug.addColorStop(1, "rgba(168,54,28,0.42)");
+          ctx.fillStyle = ug;
+          ctx.beginPath(); ctx.arc(cx, cy, umbraR, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "rgba(218,92,54,0.45)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.arc(cx, cy, umbraR, 0, Math.PI * 2); ctx.stroke();
+
+          // Moon trajectory through Earth's shadow
+          const offsetY = (ev.offsetRatio || 0) * moonR * (ev.subtype === "total" ? 0.55 : 0.92);
+          const spanX = penumR + moonR * 1.05;
+          const mx = cx - spanX + p * (spanX * 2);
+          const my = cy - offsetY * 0.95;
+
+          const distFromShadowCenter = Math.hypot(mx - cx, my - cy);
+          const umbraCov = ecCircleOverlapFrac(moonR, umbraR, distFromShadowCenter);
+          const penumCov = ecCircleOverlapFrac(moonR, penumR, distFromShadowCenter);
+          livePct = (ev.subtype === "penumbral" ? penumCov : umbraCov) * 100;
+
+          // Draw subtle Moon path guide line
+          ctx.strokeStyle = "rgba(229,169,59,0.18)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - spanX, my);
+          ctx.lineTo(cx + spanX, my);
+          ctx.stroke();
+
+          // Draw procedural Moon disc
+          const mTex = ecEnsureMoonTex();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(mx, my, moonR, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(mTex, mx - moonR, my - moonR, moonR * 2, moonR * 2);
+
+          // Apply soft penumbral darkening
+          if (penumCov > 0.01) {
+            const pDark = ctx.createRadialGradient(cx, cy, umbraR * 0.85, cx, cy, penumR);
+            pDark.addColorStop(0, "rgba(42,20,14,0.52)");
+            pDark.addColorStop(1, "rgba(28,22,20,0.06)");
+            ctx.fillStyle = pDark;
+            ctx.beginPath(); ctx.arc(cx, cy, penumR, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Apply rich Blood Moon copper-red umbral shadow inside Earth's umbra
+          if (umbraCov > 0.01) {
+            const blood = ctx.createRadialGradient(cx, cy, umbraR * 0.1, cx, cy, umbraR);
+            blood.addColorStop(0, `rgba(115,18,12,${0.72 + 0.16 * umbraCov})`);
+            blood.addColorStop(0.75, `rgba(178,48,22,${0.66 + 0.16 * umbraCov})`);
+            blood.addColorStop(1, "rgba(218,86,38,0.48)");
+            ctx.fillStyle = blood;
+            ctx.beginPath(); ctx.arc(cx, cy, umbraR, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          // Subtle labels for shadow cones
+          ctx.fillStyle = "rgba(220,226,238,0.46)";
+          ctx.font = "600 10px system-ui,sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("PENUMBRA", cx, cy + penumR - 8);
+          ctx.fillStyle = "rgba(255,168,140,0.68)";
+          ctx.fillText("UMBRA", cx, cy - umbraR + 14);
+
+          if (safetyEl) safetyEl.textContent = "Lunar eclipses are completely safe to view with the naked eye, binoculars, or a telescope.";
+          if (lblStart) lblStart.textContent = `P1 ${ecFmtLocal(ev.c1Ms)}`;
+          if (lblEnd) lblEnd.textContent = `P4 ${ecFmtLocal(ev.c4Ms)}`;
+        }
+
+        // In-canvas subtle HUD pill (with fallback for older WebViews without roundRect)
+        const hudText = `${phaseDesc} · ${livePct.toFixed(0)}% ${ev.kind === "solar" ? "obscured" : (ev.subtype === "penumbral" ? "in penumbra" : "in umbra")}`;
+        ctx.font = "600 11px system-ui,sans-serif";
+        ctx.textAlign = "left";
+        const tw = ctx.measureText(hudText).width;
+        ctx.fillStyle = "rgba(5,7,14,0.72)";
+        ctx.strokeStyle = "rgba(229,169,59,0.42)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") ctx.roundRect(10, 10, tw + 18, 24, 5);
+        else ctx.rect(10, 10, tw + 18, 24);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffd275";
+        ctx.fillText(hudText, 19, 26);
+
+        // Scrubbed timestamp badge (bottom-right)
+        const tsText = `${ecFmtLocal(curMs, true)} · ${ecFmtUtc(curMs, false)}`;
+        ctx.font = "600 10.5px ui-monospace,SFMono-Regular,Menlo,monospace";
+        const tsw = ctx.measureText(tsText).width;
+        ctx.fillStyle = "rgba(5,7,14,0.72)";
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") ctx.roundRect(w - tsw - 22, h - 29, tsw + 14, 20, 4);
+        else ctx.rect(w - tsw - 22, h - 29, tsw + 14, 20);
+        ctx.fill();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.textAlign = "right";
+        ctx.fillText(tsText, w - 15, h - 15);
+
+        if (titleEl) {
+          titleEl.textContent = `${ecTypeLabel(ev)} Eclipse · ${ecFmtDate(ev.peakMs)}`;
+        }
+        if (metaEl) {
+          const magStr = `Mag ${ev.magnitude.toFixed(2)} · ${(ev.obscuration * 100).toFixed(0)}%`;
+          const altStr = ev.localVisible && Number.isFinite(ev.localPeakAlt)
+            ? ` · Peak Alt ${ev.localPeakAlt.toFixed(0)}°`
+            : ` · Not visible locally`;
+          metaEl.textContent = `${magStr}${altStr}`;
+        }
+        if (lblCur) lblCur.textContent = phaseDesc;
+      }
+
+      function simulateEclipseInSky(idx) {
+        const ev = ecState.results[idx];
+        if (!ev) return;
+        const targetMs = (ev.localVisible && Number.isFinite(ev.localPeakMs)) ? ev.localPeakMs : ev.peakMs;
+        state.simTimeMs = targetMs;
+        state.lastWallMs = Date.now();
+        state.simOffsetActive = true;
+        state.timeSpeed = 0;
+        state.lastNonZeroSpeed = 1;
+        state.staticCacheKey = "";
+        state.forceSlowUpdate = true;
+        state.selectedBody = ev.kind === "solar" ? "Sun" : "Moon";
+        syncSpeedControls();
+        go("radar");
+        tick();
+      }
+
+      function renderEclipseModule(forceRecompute) {
+        if (!state.engineReady) return;
+        bindEclipseControls();
+        const A = Astronomy;
+        if (!A || typeof A.SearchGlobalSolarEclipse !== "function") return;
+        const obs = state.observer;
+        const refr = getRefractionMode();
+        const now = getSimTime();
+        const locName = state.location.name || formatDecimalCoords(state.location.lat, state.location.lon);
+
+        const locSub = document.getElementById("eclipseLocSub");
+        if (locSub) {
+          locSub.textContent = `Local visibility for ${locName} (${formatDecimalCoords(state.location.lat, state.location.lon)})`;
+        }
+
+        const histBar = document.getElementById("eclipseHistBar");
+        if (histBar) histBar.classList.toggle("open", ecState.mode === "historical");
+
+        const keyStart = ecState.mode === "upcoming"
+          ? `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}`
+          : (ecState.histMode === "backward" ? `back-${Math.floor(now.getTime() / 86400000)}` : `fwd-${ecState.histDateStr}`);
+        const cacheKey = `${ecState.mode}|${ecState.filter}|${keyStart}|${state.location.lat.toFixed(3)}|${state.location.lon.toFixed(3)}|${state.location.elev}|${refr}`;
+
+        if (forceRecompute || ecState.cacheKey !== cacheKey) {
+          ecState.cacheKey = cacheKey;
+          if (ecState.mode === "upcoming") {
+            ecState.results = ecComputeForward(now.getTime(), ecState.filter, 10, obs, refr, Infinity);
+          } else if (ecState.histMode === "backward") {
+            ecState.results = ecComputeBackward(now.getTime(), ecState.filter, 10, obs, refr);
+          } else {
+            const parts = String(ecState.histDateStr || "2000-01-01").split("-").map(Number);
+            const startMs = Date.UTC(parts[0] || 2000, (parts[1] || 1) - 1, parts[2] || 1, 0, 0, 0);
+            ecState.results = ecComputeForward(startMs, ecState.filter, 10, obs, refr, Infinity);
+          }
+          ecState.selectedIdx = 0;
+          ecState.phase = 0.5;
+          const slider = document.getElementById("eclipsePhaseSlider");
+          if (slider) slider.value = "500";
+        }
+
+        const countEl = document.getElementById("eclipseCountLabel");
+        if (countEl) {
+          countEl.textContent = `${ecState.results.length} eclipse${ecState.results.length === 1 ? "" : "s"}`;
+        }
+
+        const grid = document.getElementById("eclipseGrid");
+        if (grid) {
+          if (!ecState.results.length) {
+            grid.innerHTML = `<div class="eclipse-empty">No ${ecState.filter === "all" ? "" : ecState.filter + " "}eclipses found in this range. Try switching to <strong>All</strong> or adjusting the start year.</div>`;
+          } else {
+            grid.innerHTML = ecState.results.map((ev, idx) => {
+              const selectedCls = idx === ecState.selectedIdx ? " selected" : "";
+              const badgeCls = ecBadgeClass(ev);
+              const badgeTxt = ecTypeLabel(ev);
+              const pct = Math.round(ev.obscuration * 100);
+              const durLabel = ev.kind === "solar"
+                ? (ev.localVisible && ev.totalDurMs > 0
+                  ? `${ecFmtDur(ev.totalDurMs)} ${ev.localSubtype} · ${ecFmtDur(ev.partialDurMs)} partial`
+                  : (ev.hasExactLocalDur
+                    ? `${ecFmtDur(ev.partialDurMs)} partial`
+                    : `~${ecFmtDur(ev.partialDurMs)} global window`))
+                : (ev.totalDurMs > 0
+                  ? `${ecFmtDur(ev.totalDurMs)} total · ${ecFmtDur(ev.partialDurMs)} umbral`
+                  : ev.partialDurMs > 0
+                    ? `${ecFmtDur(ev.partialDurMs)} umbral · ${ecFmtDur(ev.penumDurMs)} penum.`
+                    : `${ecFmtDur(ev.penumDurMs)} penumbral`);
+
+              const localKindNote = (ev.kind === "solar" && ev.localSubtype !== ev.subtype)
+                ? ` (${ecEsc(ev.localSubtype)} locally)`
+                : "";
+              const visHtml = ev.localVisible
+                ? `<div class="eclipse-vis-box visible">✓ Visible from ${ecEsc(locName)}${localKindNote} · Alt <strong>${ev.localPeakAlt.toFixed(0)}°</strong> at peak<br>Local: <strong>${ecFmtLocal(ev.localStartMs)}</strong> → Peak <strong>${ecFmtLocal(ev.localPeakMs)}</strong> → <strong>${ecFmtLocal(ev.localEndMs)}</strong></div>`
+                : `<div class="eclipse-vis-box hidden">Not visible from ${ecEsc(locName)} (below horizon at peak) · Global simulation available</div>`;
+
+              return `<article class="eclipse-card${selectedCls}" data-ec-idx="${idx}" tabindex="0" role="button" aria-label="Preview ${ecEsc(badgeTxt)} eclipse on ${ecEsc(ecFmtDate(ev.peakMs))}">
+                <div class="eclipse-card-head">
+                  <span class="eclipse-type-badge ${badgeCls}">${ecEsc(badgeTxt)}</span>
+                  <span class="eclipse-date">${ecEsc(ecFmtDate(ev.peakMs))}</span>
+                </div>
+                <div class="eclipse-stats">
+                  <div>Peak (Local): <strong>${ecFmtLocal(ev.peakMs, true)}</strong></div>
+                  <div>Peak (UTC): <strong>${ecFmtUtc(ev.peakMs, true)}</strong></div>
+                  <div>Obsc. / Mag: <strong>${pct}% · ${ev.magnitude.toFixed(2)}</strong></div>
+                  <div>Duration: <strong>${ecEsc(durLabel)}</strong></div>
+                </div>
+                ${visHtml}
+                <div class="eclipse-card-foot">
+                  <span class="eclipse-preview-tag">${idx === ecState.selectedIdx ? "● Previewing above" : "Tap to preview"}</span>
+                  <button type="button" class="eclipse-sim-btn" data-ec-sim="${idx}">Simulate in Sky</button>
+                </div>
+              </article>`;
+            }).join("");
+
+            grid.querySelectorAll(".eclipse-card").forEach((card) => {
+              const idx = Number(card.dataset.ecIdx);
+              const selectCard = () => {
+                ecState.selectedIdx = idx;
+                ecState.phase = 0.5;
+                const sl = document.getElementById("eclipsePhaseSlider");
+                if (sl) sl.value = "500";
+                grid.querySelectorAll(".eclipse-card").forEach((c, i) => {
+                  c.classList.toggle("selected", i === idx);
+                  const tag = c.querySelector(".eclipse-preview-tag");
+                  if (tag) tag.textContent = i === idx ? "● Previewing above" : "Tap to preview";
+                });
+                drawEclipseViz();
+              };
+              card.addEventListener("click", selectCard);
+              card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(); }
+              });
+            });
+
+            grid.querySelectorAll(".eclipse-sim-btn").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                simulateEclipseInSky(Number(btn.dataset.ecSim));
+              });
+            });
+          }
+        }
+
+        requestAnimationFrame(drawEclipseViz);
+      }
+
+      function bindEclipseControls() {
+        if (ecState.bound) return;
+        const mod = document.getElementById("eclipseModule");
+        if (!mod) return;
+        ecState.bound = true;
+
+        mod.querySelectorAll(".eclipse-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const nextMode = tab.dataset.ecMode;
+            ecState.mode = nextMode;
+            mod.querySelectorAll(".eclipse-tab").forEach((t) => {
+              const on = t.dataset.ecMode === nextMode;
+              t.classList.toggle("active", on);
+              t.setAttribute("aria-selected", on ? "true" : "false");
+            });
+            renderEclipseModule(true);
+          });
+        });
+
+        mod.querySelectorAll(".eclipse-filter").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextFilter = btn.dataset.ecFilter;
+            ecState.filter = nextFilter;
+            mod.querySelectorAll(".eclipse-filter").forEach((b) => {
+              b.classList.toggle("active", b.dataset.ecFilter === nextFilter);
+            });
+            renderEclipseModule(true);
+          });
+        });
+
+        const yearInp = document.getElementById("eclipseHistYear");
+        const dateInp = document.getElementById("eclipseHistDate");
+        const goBtn = document.getElementById("eclipseHistGoBtn");
+        const backBtn = document.getElementById("eclipseHistBackBtn");
+        if (dateInp && !dateInp.value) dateInp.value = ecState.histDateStr;
+
+        if (yearInp) {
+          yearInp.addEventListener("change", () => {
+            const y = Math.max(1900, Math.min(2027, Math.round(Number(yearInp.value) || 2000)));
+            yearInp.value = String(y);
+            ecState.histYear = y;
+            ecState.histDateStr = `${String(y).padStart(4, "0")}-01-01`;
+            if (dateInp) dateInp.value = ecState.histDateStr;
+          });
+        }
+        if (dateInp) {
+          dateInp.addEventListener("change", () => {
+            if (!dateInp.value) return;
+            ecState.histDateStr = dateInp.value;
+            const y = Number(dateInp.value.slice(0, 4));
+            if (Number.isFinite(y) && yearInp) {
+              ecState.histYear = y;
+              yearInp.value = String(y);
+            }
+          });
+        }
+        if (goBtn) {
+          goBtn.addEventListener("click", () => {
+            ecState.mode = "historical";
+            ecState.histMode = "forward";
+            if (dateInp && dateInp.value) {
+              ecState.histDateStr = dateInp.value;
+            } else if (yearInp) {
+              const y = Math.max(1900, Math.min(2027, Math.round(Number(yearInp.value) || 2000)));
+              yearInp.value = String(y);
+              ecState.histDateStr = `${String(y).padStart(4, "0")}-01-01`;
+              if (dateInp) dateInp.value = ecState.histDateStr;
+            }
+            renderEclipseModule(true);
+          });
+        }
+        if (backBtn) {
+          backBtn.addEventListener("click", () => {
+            ecState.mode = "historical";
+            ecState.histMode = "backward";
+            renderEclipseModule(true);
+          });
+        }
+
+        const slider = document.getElementById("eclipsePhaseSlider");
+        if (slider) {
+          slider.addEventListener("input", () => {
+            ecState.phase = Math.max(0, Math.min(1, Number(slider.value) / 1000));
+            drawEclipseViz();
+          });
+        }
+        const peakBtn = document.getElementById("eclipsePeakResetBtn");
+        if (peakBtn) {
+          peakBtn.addEventListener("click", () => {
+            ecState.phase = 0.5;
+            if (slider) slider.value = "500";
+            drawEclipseViz();
+          });
+        }
+      }
+
       function renderEvents() {
         if (!state.engineReady) return;
-        const A = Astronomy, now = getSimTime(), obs = state.observer;
+        renderEclipseModule(false);
+        const A = Astronomy, now = getSimTime();
         const curYear = now.getFullYear();
         if (!Number.isFinite(state.showerYear)) state.showerYear = curYear;
         const yr = state.showerYear;
         state.lastEventsDayKey = `${curYear}-${now.getMonth()}-${now.getDate()}-${yr}`;
         const when = d => d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
         const row = (title, sub) => `<div class="detail-box"><b>${title}</b><div class="metric-label">${sub}</div></div>`;
-        const up = (body,d) => { const q = A.Equator(body,d,obs,true,true); return calibratedHorizon(d,obs,q.ra,q.dec,getRefractionMode()).altitude > 0; };
-        let html = "<h3 class=\"cat-head\">Lunar eclipses</h3>", e = A.SearchLunarEclipse(now);
-        for (let i=0;i<3;i++) { html += row(`${e.kind} lunar eclipse`, `Peak ${when(e.peak.date)}. ${up(A.Body.Moon,e.peak.date) ? "Moon above" : "Moon below"} your horizon at peak.`); e = A.NextLunarEclipse(e.peak); }
-        html += "<h3 class=\"cat-head\">Solar eclipses (worldwide)</h3>"; e = A.SearchGlobalSolarEclipse(now);
-        for (let i=0;i<3;i++) { html += row(`${e.kind} solar eclipse`, `Global peak ${when(e.peak.date)}`); e = A.NextGlobalSolarEclipse(e.peak); }
-        try {
-          const l = A.SearchLocalSolarEclipse(now,obs);
-          if (l && l.peak && l.peak.time && l.peak.time.date) {
-            html += row(`Next at your site: ${l.kind} solar eclipse`, `Peak ${when(l.peak.time.date)}, ${(l.obscuration*100).toFixed(0)}% of the Sun covered, Sun altitude ${l.peak.altitude.toFixed(0)}°. Use certified eclipse glasses.`);
-          }
-        } catch (_e) {}
-        html += "<h3 class=\"cat-head\">Moon phases</h3>"; let q = A.SearchMoonQuarter(now);
+        let html = "<h3 class=\"cat-head\">Moon phases</h3>"; let q = A.SearchMoonQuarter(now);
         for (let i=0;i<8;i++) { html += row(["New Moon","First Quarter","Full Moon","Last Quarter"][q.quarter], when(q.time.date)); q = A.NextMoonQuarter(q); }
 
         // Enhanced Major Meteor Showers with Dynamic Year Selector & Moon Interference %
@@ -6087,20 +7231,42 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           }
         });
 
-        // Resize redraw for radar canvas
+        /* Resize redraw for radar and eclipse visualizer canvases */
         window.addEventListener("resize", () => {
           if (state.view === "radar") drawSkyDome();
+          if (state.page === "events" && typeof drawEclipseViz === "function") drawEclipseViz();
         });
+
+        /* Tonight's Sky shortcut to Eclipses module */
+        const hlEclipsesBtn = document.getElementById("hlEclipsesLinkBtn");
+        if (hlEclipsesBtn) {
+          hlEclipsesBtn.addEventListener("click", () => {
+            go("events");
+            const mod = document.getElementById("eclipseModule");
+            if (mod) requestAnimationFrame(() => mod.scrollIntoView({ behavior: "smooth", block: "start" }));
+          });
+        }
 
         /* Time-Warp Simulation Controller bindings */
         const twToggleBtn = document.getElementById("twToggleBtn");
+        const twInlineExpandBtn = document.getElementById("twInlineExpandBtn");
+        const twExpandCaret = document.getElementById("twExpandCaret");
         const twBar = document.getElementById("timeWarpBar");
-        if (twToggleBtn && twBar) {
-          twToggleBtn.addEventListener("click", () => {
-            const collapsed = twBar.classList.toggle("collapsed");
-            twToggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-          });
+        function setTimeWarpExpanded(expanded) {
+          if (!twBar) return;
+          twBar.classList.toggle("drawer-collapsed", !expanded);
+          const val = expanded ? "true" : "false";
+          if (twToggleBtn) twToggleBtn.setAttribute("aria-expanded", val);
+          if (twInlineExpandBtn) twInlineExpandBtn.setAttribute("aria-expanded", val);
+          if (twExpandCaret) twExpandCaret.textContent = expanded ? "▴" : "▾";
         }
+        function toggleTimeWarpDrawer() {
+          if (!twBar) return;
+          setTimeWarpExpanded(twBar.classList.contains("drawer-collapsed"));
+        }
+        if (twToggleBtn) twToggleBtn.addEventListener("click", toggleTimeWarpDrawer);
+        if (twInlineExpandBtn) twInlineExpandBtn.addEventListener("click", toggleTimeWarpDrawer);
+        setTimeWarpExpanded(false);
 
         document.getElementById("twPlayPauseBtn").addEventListener("click", () => {
           if (state.timeSpeed === 0) {
