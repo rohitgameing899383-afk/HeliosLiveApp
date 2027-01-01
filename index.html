@@ -916,6 +916,68 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
   <div class="modal-backdrop" id="locateModal" role="dialog" aria-modal="true" aria-labelledby="locName"><div class="modal"><h2 id="locName">Find</h2><strong id="locStatus" role="status"></strong><canvas id="locCanvas" width="320" height="320"></canvas><p class="section-meta" id="locInfo"></p><p class="input-hint">Point the back of your phone at the sky, or drag the circle. Compass readings can be several degrees off; keep away from metal and magnets. Never look at or aim optics at the Sun.</p><div class="modal-actions"><button type="button" class="btn-secondary" id="locSensor">Use sensors</button><button type="button" class="btn-primary" id="locClose">Close</button></div></div></div>
 
   <script>
+    // Android / browser back button: close what is open before leaving the app
+    (function () {
+      "use strict";
+      const $ = id => document.getElementById(id);
+      const has = (id, cls) => $(id).classList.contains(cls);
+      let twWasCollapsed = false; // Time-Warp starts expanded; it counts only once the user reopens it
+
+      const LAYERS = {
+        tab:     { open: () => document.body.dataset.page !== "home", close: () => document.querySelector('[data-go="home"]').click() },
+        detail:  { open: () => has("detailModal", "open"),   close: () => $("closeDetailModalBtn").click() },
+        locate:  { open: () => has("locateModal", "open"),   close: () => $("locClose").click() },
+        search:  { open: () => has("searchModal", "open"),   close: () => $("searchClose").click() },
+        settings:{ open: () => has("locationModal", "open"), close: () => $("cancelLocationBtn").click() },
+        menu:    { open: () => has("drawer", "open"),        close: () => $("drawer").classList.remove("open") },
+        timewarp:{ open: () => twWasCollapsed && !has("timeWarpBar", "collapsed"), close: () => $("twToggleBtn").click() },
+        jump:    { open: () => has("twJumpPanel", "open") && !has("timeWarpBar", "collapsed"), close: () => $("twJumpCancelBtn").click() }
+      };
+
+      let stack = [];   // open layers, oldest first
+      let depth = (history.state && history.state.helios) || 0; // history entries above Home
+      let rewinding = false;
+
+      function readStack() {
+        if (has("timeWarpBar", "collapsed")) twWasCollapsed = true;
+        const open = Object.keys(LAYERS).filter(name => LAYERS[name].open());
+        stack = stack.filter(name => open.includes(name));
+        open.forEach(name => { if (!stack.includes(name)) stack.push(name); });
+      }
+
+      // keep one history entry per open layer
+      function sync() {
+        if (rewinding) return;
+        while (depth < stack.length) {
+          history.pushState({ view: stack[depth], helios: depth + 1 }, "");
+          depth++;
+        }
+        if (depth > stack.length) { // closed with an on-screen button: drop the spare entries
+          rewinding = true;
+          history.go(stack.length - depth);
+        }
+      }
+
+      window.addEventListener("popstate", event => {
+        depth = (event.state && event.state.helios) || 0;
+        if (rewinding) rewinding = false;
+        else { // back button
+          readStack();
+          while (stack.length > depth) LAYERS[stack.pop()].close();
+        }
+        readStack();
+        sync();
+      });
+
+      const observer = new MutationObserver(() => { readStack(); sync(); });
+      observer.observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
+      ["detailModal", "locateModal", "searchModal", "locationModal", "drawer", "timeWarpBar", "twJumpPanel"]
+        .forEach(id => observer.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+      readStack();
+      sync();
+    })();
+  </script>
+  <script>
     (function () {
       "use strict";
       const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML; // captured before any DOM changes
