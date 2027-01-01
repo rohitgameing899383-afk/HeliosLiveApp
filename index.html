@@ -3499,6 +3499,668 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
         g.restore();
       }
 
+      /* ---------- Photorealistic Airless-Body 2D Canvas Asteroid Renderer ---------- */
+      function astHashStr(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function astSmoothstep(a, b, x) {
+        const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function astBuildProfile(key) {
+        const id = String(key || "Asteroid");
+        const k = id.toLowerCase();
+        const seed = astHashStr("HELIOS_AST_V2|" + id);
+        const rng = seededRand(seed);
+
+        const known = {
+          ceres: {
+            kind: "ceres",
+            spectral: "C",
+            base: [95, 94, 92],     // #5f5e5c dark carbonaceous grey
+            dark: [68, 67, 65],
+            light: [122, 120, 117],
+            rx: 1.0, ry: 0.935,
+            rot: 0.04,
+            lumpAmp: 0.012,
+            ridgeAmp: 0.06,
+            bumpScale: 1.65,
+            metalness: 0.0,
+            grainAmp: 0.075,
+            albedoVar: 0.22,
+            radiusPx: 98,
+            craterCount: 44,
+            boulderCount: 8,
+            craterMin: 0.045, craterMax: 0.24,
+            grooves: []
+          },
+          vesta: {
+            kind: "vesta",
+            spectral: "V",
+            base: [125, 119, 111],  // #7d776f stony basaltic grey-taupe
+            dark: [92, 86, 80],
+            light: [158, 151, 140],
+            rx: 1.05, ry: 0.86,
+            rot: -0.22,
+            lumpAmp: 0.048,
+            ridgeAmp: 0.14,
+            bumpScale: 2.15,
+            metalness: 0.0,
+            grainAmp: 0.088,
+            albedoVar: 0.26,
+            radiusPx: 95,
+            craterCount: 42,
+            boulderCount: 12,
+            craterMin: 0.04, craterMax: 0.22,
+            // Divalia & Saturnalia Fossae equatorial/northern trough grooves
+            grooves: [
+              { ny: 0.09, tiltX: -0.14, tiltZ: 0.06, width: 0.046, depth: 0.28, phase: 0.25 },
+              { ny: -0.05, tiltX: -0.11, tiltZ: 0.05, width: 0.036, depth: 0.22, phase: 1.1 },
+              { ny: 0.26, tiltX: -0.24, tiltZ: 0.12, width: 0.032, depth: 0.19, phase: 2.0 },
+              { ny: -0.21, tiltX: 0.08, tiltZ: -0.04, width: 0.026, depth: 0.14, phase: 0.7 }
+            ]
+          },
+          pallas: {
+            kind: "irregular",
+            spectral: "B",
+            base: [88, 90, 93],
+            dark: [60, 62, 66],
+            light: [118, 120, 124],
+            rx: 1.03, ry: 0.90,
+            rot: 0.18,
+            lumpAmp: 0.075,
+            ridgeAmp: 0.22,
+            bumpScale: 2.25,
+            metalness: 0.0,
+            grainAmp: 0.092,
+            albedoVar: 0.24,
+            radiusPx: 92,
+            craterCount: 40,
+            boulderCount: 14,
+            craterMin: 0.045, craterMax: 0.27,
+            grooves: []
+          },
+          juno: {
+            kind: "irregular",
+            spectral: "S",
+            base: [134, 125, 114],
+            dark: [94, 86, 78],
+            light: [168, 158, 145],
+            rx: 1.06, ry: 0.87,
+            rot: -0.34,
+            lumpAmp: 0.092,
+            ridgeAmp: 0.28,
+            bumpScale: 2.3,
+            metalness: 0.0,
+            grainAmp: 0.095,
+            albedoVar: 0.27,
+            radiusPx: 91,
+            craterCount: 36,
+            boulderCount: 18,
+            craterMin: 0.045, craterMax: 0.25,
+            grooves: []
+          },
+          eros: {
+            kind: "eros",
+            spectral: "S",
+            base: [138, 122, 105],
+            dark: [94, 82, 69],
+            light: [174, 156, 136],
+            rx: 1.24, ry: 0.62,
+            rot: -0.38,
+            lumpAmp: 0.088,
+            ridgeAmp: 0.26,
+            bumpScale: 2.35,
+            metalness: 0.0,
+            grainAmp: 0.105,
+            albedoVar: 0.25,
+            radiusPx: 90,
+            craterCount: 34,
+            boulderCount: 22,
+            craterMin: 0.05, craterMax: 0.28,
+            grooves: [
+              { ny: 0.03, tiltX: 0.36, tiltZ: 0.12, width: 0.032, depth: 0.13, phase: 0.5 }
+            ]
+          },
+          apophis: {
+            kind: "irregular",
+            spectral: "S",
+            base: [128, 118, 106],
+            dark: [86, 79, 71],
+            light: [160, 149, 136],
+            rx: 1.15, ry: 0.72,
+            rot: 0.44,
+            lumpAmp: 0.115,
+            ridgeAmp: 0.34,
+            bumpScale: 2.45,
+            metalness: 0.0,
+            grainAmp: 0.115,
+            albedoVar: 0.26,
+            radiusPx: 88,
+            craterCount: 26,
+            boulderCount: 28,
+            craterMin: 0.045, craterMax: 0.22,
+            grooves: []
+          },
+          bennu: {
+            kind: "bennu",
+            spectral: "B",
+            base: [64, 64, 66],
+            dark: [42, 42, 44],
+            light: [92, 91, 90],
+            rx: 0.99, ry: 0.92,
+            rot: 0.12,
+            lumpAmp: 0.068,
+            ridgeAmp: 0.38,
+            bumpScale: 2.7,
+            metalness: 0.0,
+            grainAmp: 0.135,
+            albedoVar: 0.28,
+            radiusPx: 90,
+            craterCount: 24,
+            boulderCount: 40,
+            craterMin: 0.05, craterMax: 0.21,
+            grooves: []
+          },
+          psyche: {
+            kind: "psyche",
+            spectral: "M",
+            base: [112, 111, 114],
+            dark: [76, 75, 79],
+            light: [152, 149, 150],
+            rx: 1.10, ry: 0.84,
+            rot: -0.15,
+            lumpAmp: 0.082,
+            ridgeAmp: 0.25,
+            bumpScale: 2.25,
+            metalness: 0.34,
+            grainAmp: 0.075,
+            albedoVar: 0.24,
+            radiusPx: 91,
+            craterCount: 30,
+            boulderCount: 10,
+            craterMin: 0.06, craterMax: 0.34,
+            grooves: [
+              { ny: -0.12, tiltX: 0.18, tiltZ: -0.1, width: 0.036, depth: 0.16, phase: 1.4 }
+            ]
+          }
+        };
+
+        let prof = known[k];
+        if (!prof) {
+          const clsPick = seed % 3;
+          const baseSet = clsPick === 0
+            ? { spectral: "C", base: [84, 83, 81], dark: [56, 55, 54], light: [114, 112, 108], metalness: 0.0 }
+            : clsPick === 1
+            ? { spectral: "S", base: [130, 121, 110], dark: [90, 82, 74], light: [164, 154, 142], metalness: 0.0 }
+            : { spectral: "M", base: [110, 109, 112], dark: [74, 73, 77], light: [148, 146, 149], metalness: 0.3 };
+          prof = {
+            kind: "irregular",
+            ...baseSet,
+            rx: 0.94 + rng() * 0.24,
+            ry: 0.72 + rng() * 0.24,
+            rot: (rng() - 0.5) * 1.1,
+            lumpAmp: 0.07 + rng() * 0.06,
+            ridgeAmp: 0.20 + rng() * 0.16,
+            bumpScale: 2.1 + rng() * 0.45,
+            grainAmp: 0.085 + rng() * 0.04,
+            albedoVar: 0.24,
+            radiusPx: 89 + Math.round(rng() * 6),
+            craterCount: 28 + Math.floor(rng() * 14),
+            boulderCount: 12 + Math.floor(rng() * 20),
+            craterMin: 0.045, craterMax: 0.26,
+            grooves: rng() > 0.65 ? [{ ny: (rng() - 0.5) * 0.35, tiltX: (rng() - 0.5) * 0.4, tiltZ: (rng() - 0.5) * 0.2, width: 0.03, depth: 0.15, phase: rng() * 6.28 }] : []
+          };
+        }
+
+        // Deterministic harmonic silhouette lobes unique to full name hash
+        const harm = [];
+        for (let m = 2; m <= 6; m++) {
+          const decay = Math.pow(m - 1, -1.35);
+          harm.push([m, (rng() * 0.9 + 0.1) * decay, rng() * Math.PI * 2]);
+        }
+
+        // Deterministic front-facing crater distribution (biased toward visible hemisphere so relief reads crisply)
+        const cratersList = [];
+        if (prof.kind === "ceres") {
+          // Occator crater placed on sunlit-accessible front-upper region
+          cratersList.push({ x: 0.29, y: 0.27, z: Math.sqrt(1 - 0.29 * 0.29 - 0.27 * 0.27), r: 0.145, depth: 0.21, rim: 0.075, bright: 0.08, ejecta: 0.14, isOccator: true });
+          // Kerwan-like broad shallow basin
+          cratersList.push({ x: -0.34, y: -0.18, z: Math.sqrt(1 - 0.34 * 0.34 - 0.18 * 0.18), r: 0.27, depth: 0.11, rim: 0.04, bright: 0.02, ejecta: 0.0 });
+          // Haulani-like subtle bright young crater
+          cratersList.push({ x: -0.46, y: 0.08, z: Math.sqrt(1 - 0.46 * 0.46 - 0.08 * 0.08), r: 0.085, depth: 0.18, rim: 0.07, bright: 0.11, ejecta: 0.12 });
+        } else if (prof.kind === "vesta") {
+          // Marcia-like sharp crater with subtle albedo contrast
+          cratersList.push({ x: -0.26, y: 0.18, z: Math.sqrt(1 - 0.26 * 0.26 - 0.18 * 0.18), r: 0.135, depth: 0.22, rim: 0.085, bright: 0.09, ejecta: 0.14 });
+          // Snowman-like triple crater cluster inspired by Vesta's north/mid latitudes
+          cratersList.push({ x: 0.28, y: 0.24, z: Math.sqrt(1 - 0.28 * 0.28 - 0.24 * 0.24), r: 0.12, depth: 0.2, rim: 0.08, bright: 0.04, ejecta: 0.05 });
+          cratersList.push({ x: 0.39, y: 0.16, z: Math.sqrt(1 - 0.39 * 0.39 - 0.16 * 0.16), r: 0.078, depth: 0.18, rim: 0.07, bright: 0.03, ejecta: 0.03 });
+        } else if (prof.kind === "psyche") {
+          // Large metallic impact basins
+          cratersList.push({ x: -0.22, y: -0.14, z: Math.sqrt(1 - 0.22 * 0.22 - 0.14 * 0.14), r: 0.28, depth: 0.26, rim: 0.09, bright: 0.05, ejecta: 0.0 });
+          cratersList.push({ x: 0.32, y: 0.20, z: Math.sqrt(1 - 0.32 * 0.32 - 0.20 * 0.20), r: 0.19, depth: 0.24, rim: 0.08, bright: 0.04, ejecta: 0.0 });
+        }
+        while (cratersList.length < prof.craterCount) {
+          const u = rng() * 2 - 1;
+          const phi = rng() * Math.PI * 2;
+          const s = Math.sqrt(Math.max(0, 1 - u * u));
+          let cx = s * Math.cos(phi), cy = u, cz = s * Math.sin(phi);
+          if (cz < -0.1) cz = Math.abs(cz);
+          const uR = rng();
+          const cr = prof.craterMin + uR * uR * (prof.craterMax - prof.craterMin);
+          cratersList.push({
+            x: cx, y: cy, z: cz,
+            r: cr,
+            depth: 0.14 + rng() * 0.14,
+            rim: 0.05 + rng() * 0.045,
+            bright: prof.kind === "ceres" ? rng() * 0.04 : rng() * 0.035,
+            ejecta: rng() > 0.86 ? 0.07 + rng() * 0.06 : 0.0
+          });
+        }
+
+        // Deterministic boulders / rocky blocks for realistic surface relief
+        const boulders = [];
+        for (let i = 0; i < prof.boulderCount; i++) {
+          const u = rng() * 2 - 1;
+          const phi = rng() * Math.PI * 2;
+          const s = Math.sqrt(Math.max(0, 1 - u * u));
+          let bx = s * Math.cos(phi), by = u, bz = s * Math.sin(phi);
+          if (bz < 0) bz = -bz;
+          boulders.push({
+            x: bx, y: by, z: bz,
+            r: (prof.kind === "bennu" ? 0.022 : 0.018) + rng() * (prof.kind === "bennu" ? 0.042 : 0.032),
+            h: 0.09 + rng() * 0.14,
+            tint: rng() > 0.5 ? 1.09 : 0.84
+          });
+        }
+
+        // Subtle Occator crater bright faculae cluster (Cerealia + secondary Vinalia flecks)
+        const occatorSpots = prof.kind === "ceres" ? [
+          { x: 0.292, y: 0.272, r: 0.025, s: 0.56 },
+          { x: 0.276, y: 0.258, r: 0.016, s: 0.34 },
+          { x: 0.320, y: 0.255, r: 0.014, s: 0.32 },
+          { x: 0.335, y: 0.285, r: 0.012, s: 0.26 },
+          { x: 0.305, y: 0.296, r: 0.010, s: 0.22 },
+          { x: 0.264, y: 0.282, r: 0.009, s: 0.18 }
+        ] : [];
+
+        return {
+          ...prof,
+          seed,
+          offX: (rng() - 0.5) * 40,
+          offY: (rng() - 0.5) * 40,
+          offZ: (rng() - 0.5) * 40,
+          harm,
+          craters: cratersList,
+          boulders,
+          occatorSpots,
+          occatorCenter: { x: 0.29, y: 0.27 },
+          cosRot: Math.cos(prof.rot),
+          sinRot: Math.sin(prof.rot)
+        };
+      }
+
+      const AST_PROFILE_CACHE = new Map();
+      function astGetProfile(key) {
+        if (!AST_PROFILE_CACHE.has(key)) AST_PROFILE_CACHE.set(key, astBuildProfile(key));
+        return AST_PROFILE_CACHE.get(key);
+      }
+
+      function drawRealisticAsteroid(g, key, meta, L) {
+        const P = astGetProfile(key);
+        const img = g.getImageData(0, 0, S, S);
+        const d = img.data;
+        const cx0 = S * 0.5, cy0 = S * 0.5;
+        const R = P.radiusPx;
+        const invR = 1 / R;
+        const cosR = P.cosRot, sinR = P.sinRot;
+        const lx0 = L[0], ly0 = L[1], lz0 = L[2];
+        const lLen = Math.hypot(lx0, ly0, lz0) || 1;
+        const Lx = lx0 / lLen, Ly = ly0 / lLen, Lz = lz0 / lLen;
+        // Half-vector for subtle metallic M-type micro-sheen
+        const hxRaw = Lx, hyRaw = Ly, hzRaw = Lz + 1;
+        const hLen = Math.hypot(hxRaw, hyRaw, hzRaw) || 1;
+        const Hx = hxRaw / hLen, Hy = hyRaw / hLen, Hz = hzRaw / hLen;
+
+        const isCeres = P.kind === "ceres";
+        const isVesta = P.kind === "vesta";
+        const isEros = P.kind === "eros";
+        const isBennu = P.kind === "bennu";
+
+        // Build fast 6x6 spatial hash grids over local [-1.05, 1.05] disk for craters & boulders
+        const GRID_N = 6;
+        const GRID_MIN = -1.05, GRID_SPAN = 2.1, GRID_INV = GRID_N / GRID_SPAN;
+        const craterGrid = Array.from({ length: GRID_N * GRID_N }, () => []);
+        const boulderGrid = Array.from({ length: GRID_N * GRID_N }, () => []);
+        for (let idx = 0; idx < P.craters.length; idx++) {
+          const c = P.craters[idx];
+          const re = c.r * 2.15;
+          const x0 = Math.max(0, Math.floor((c.x - re - GRID_MIN) * GRID_INV));
+          const x1 = Math.min(GRID_N - 1, Math.floor((c.x + re - GRID_MIN) * GRID_INV));
+          const y0 = Math.max(0, Math.floor((c.y - re - GRID_MIN) * GRID_INV));
+          const y1 = Math.min(GRID_N - 1, Math.floor((c.y + re - GRID_MIN) * GRID_INV));
+          for (let gy = y0; gy <= y1; gy++) {
+            for (let gx = x0; gx <= x1; gx++) craterGrid[gy * GRID_N + gx].push(c);
+          }
+        }
+        for (let idx = 0; idx < P.boulders.length; idx++) {
+          const b = P.boulders[idx];
+          const re = b.r * 1.1;
+          const x0 = Math.max(0, Math.floor((b.x - re - GRID_MIN) * GRID_INV));
+          const x1 = Math.min(GRID_N - 1, Math.floor((b.x + re - GRID_MIN) * GRID_INV));
+          const y0 = Math.max(0, Math.floor((b.y - re - GRID_MIN) * GRID_INV));
+          const y1 = Math.min(GRID_N - 1, Math.floor((b.y + re - GRID_MIN) * GRID_INV));
+          for (let gy = y0; gy <= y1; gy++) {
+            for (let gx = x0; gx <= x1; gx++) boulderGrid[gy * GRID_N + gx].push(b);
+          }
+        }
+
+        // Fast silhouette radius in asteroid local polar angle
+        const harm = P.harm, harmLen = harm.length;
+        const ox = P.offX, oy = P.offY, oz = P.offZ;
+        const prx = P.rx, pry = P.ry, lumpAmp = P.lumpAmp;
+        function shapeRad(ang) {
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          let ell = 1 / Math.hypot(ca / prx, sa / pry);
+          if (isBennu) {
+            const diamond = Math.max(0, 1 - 0.14 * Math.abs(Math.sin(ang * 2)));
+            ell *= 0.96 + 0.085 * Math.cos(4 * ang) * 0.35 + (diamond - 0.93) * 0.55;
+          } else if (isEros) {
+            const w = ca * 2.4;
+            ell *= 1 - 0.16 * Math.exp(-w * w) + 0.065 * Math.sin(ang);
+          } else if (isVesta) {
+            const southFlat = sa < -0.5 ? 0.085 * Math.pow((-sa - 0.5) / 0.5, 1.8) : 0;
+            ell *= 1 - southFlat + 0.032 * Math.cos(ang - 0.6);
+          }
+          let h = 0;
+          if (!isCeres) {
+            for (let i = 0; i < harmLen; i++) {
+              const hm = harm[i];
+              h += hm[1] * Math.sin(hm[0] * ang + hm[2]);
+            }
+          }
+          const n = vn(ca * 2.6 + ox, sa * 2.6 + oy, oz) - 0.5;
+          return ell * (1 + lumpAmp * (h * 0.72 + n * 0.9));
+        }
+
+        const groovesArr = P.grooves;
+        const nGrooves = groovesArr.length;
+        const hasGrooves = nGrooves > 0;
+        const ridgeAmp = P.ridgeAmp;
+        const macroAmp = isCeres ? 0.10 : 0.22;
+
+        function sampleHeight(nx, ny, nz, cList, bList, gWarp) {
+          const n1 = vn(nx * 2.8 + ox, ny * 2.8 + oy, nz * 2.8 + oz);
+          const n2 = vn(nx * 6.4 + ox + 11, ny * 6.4 + oy - 7, nz * 6.4 + oz + 3);
+          const n3 = vn(nx * 14.5 + ox - 5, ny * 14.5 + oy + 9, nz * 14.5 + oz + 13);
+          const n4 = vn(nx * 31.0 + ox + 17, ny * 31.0 + oy + 3, nz * 31.0 + oz - 11);
+          const ridge = 1 - Math.abs(n1 * 2 - 1);
+          let h = (n1 - 0.5) * macroAmp + (ridge - 0.5) * ridgeAmp + (n2 - 0.5) * 0.11 + (n3 - 0.5) * 0.068 + (n4 - 0.5) * 0.036;
+
+          if (hasGrooves) {
+            for (let gIdx = 0; gIdx < nGrooves; gIdx++) {
+              const gr = groovesArr[gIdx];
+              const distPlane = ny - gr.ny - gr.tiltX * nx - gr.tiltZ * (nz - 0.7) + gWarp;
+              const ad = Math.abs(distPlane) / gr.width;
+              if (ad < 1.9) {
+                if (ad < 1.0) {
+                  const trough = Math.cos(ad * Math.PI * 0.5);
+                  h -= gr.depth * trough * trough;
+                } else {
+                  const lip = 1 - (ad - 1.0) / 0.9;
+                  h += gr.depth * 0.18 * lip * lip;
+                }
+              }
+            }
+          }
+
+          for (let cIdx = 0, cl = cList.length; cIdx < cl; cIdx++) {
+            const c = cList[cIdx];
+            const dx = nx - c.x, dy = ny - c.y, dz = nz - c.z;
+            const rMax = c.r * 1.48;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 >= rMax * rMax) continue;
+            const t = Math.sqrt(d2) / c.r;
+            if (t < 0.88) {
+              const u = t / 0.88;
+              h -= c.depth * (1 - u * u) * (0.85 + 0.15 * (1 - u));
+            } else {
+              const rim = Math.sin(((t - 0.88) / 0.60) * Math.PI);
+              h += c.rim * rim * rim;
+            }
+          }
+
+          for (let bIdx = 0, bl = bList.length; bIdx < bl; bIdx++) {
+            const b = bList[bIdx];
+            const dx = nx - b.x, dy = ny - b.y, dz = nz - b.z;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 >= b.r * b.r) continue;
+            const t = 1 - Math.sqrt(d2) / b.r;
+            h += b.h * t * (0.7 + 0.3 * t);
+          }
+
+          return h;
+        }
+
+        // Precompute angular silhouette lookup (720 bins) so inner loop avoids trig + noise per pixel
+        const LUT_N = 720;
+        const radLUT = new Float32Array(LUT_N);
+        for (let a = 0; a < LUT_N; a++) {
+          radLUT[a] = shapeRad((a / LUT_N) * Math.PI * 2 - Math.PI);
+        }
+        const LUT_SCALE = LUT_N / (Math.PI * 2);
+
+        const maxBound = Math.ceil(R * Math.max(prx, pry) * (1 + lumpAmp * 1.6) + 4);
+        const minI = Math.max(0, Math.floor(cx0 - maxBound));
+        const maxI = Math.min(S - 1, Math.ceil(cx0 + maxBound));
+        const minJ = Math.max(0, Math.floor(cy0 - maxBound));
+        const maxJ = Math.min(S - 1, Math.ceil(cy0 + maxBound));
+
+        const eps = 0.011;
+        const bumpFactor = P.bumpScale * 0.16 / eps;
+        const baseR = P.base[0], baseG = P.base[1], baseB = P.base[2];
+        const darkR = P.dark[0], darkG = P.dark[1], darkB = P.dark[2];
+        const lightR = P.light[0], lightG = P.light[1], lightB = P.light[2];
+        const seedMask = P.seed & 4095;
+        const darkSeedMask = P.seed & 1023;
+        const albSpread = 1.2 + P.albedoVar * 2.2;
+        const grainAmp = P.grainAmp;
+        const occSpots = P.occatorSpots, occCenter = P.occatorCenter;
+        const metalness = P.metalness;
+
+        for (let j = minJ; j <= maxJ; j++) {
+          const sy = (cy0 - j) * invR;
+          for (let i = minI; i <= maxI; i++) {
+            const sx = (i - cx0) * invR;
+            const lx = sx * cosR + sy * sinR;
+            const ly = -sx * sinR + sy * cosR;
+            const ang = Math.atan2(ly, lx);
+            const af = (ang + Math.PI) * LUT_SCALE;
+            const ai = Math.floor(af) % LUT_N;
+            const aiNext = (ai + 1) % LUT_N;
+            const frac = af - Math.floor(af);
+            const rr = radLUT[ai] + (radLUT[aiNext] - radLUT[ai]) * frac;
+            const dist = Math.hypot(lx, ly);
+            // Airless body: strictly ZERO outer glow / halo beyond silhouette limb
+            if (dist >= rr) continue;
+
+            const edge = Math.min(1, (rr - dist) * R); // 1px anti-aliased silhouette edge only
+            const rn = dist / rr;
+            const nx = lx / rr;
+            const ny = ly / rr;
+            const nz = Math.sqrt(Math.max(0, 1 - rn * rn));
+
+            // Macro normal back in screen space for true solar terminator
+            const mnX = nx * cosR - ny * sinR;
+            const mnY = nx * sinR + ny * cosR;
+            const macroDot = mnX * Lx + mnY * Ly + nz * Lz;
+
+            // Crisp airless-body solar terminator (very narrow penumbra, deep vacuum shadow)
+            const macroLit = astSmoothstep(-0.022, 0.068, macroDot);
+            const o = (j * S + i) * 4;
+
+            if (macroLit <= 0.001) {
+              const grainDark = (hash(i, j, darkSeedMask) - 0.5) * 0.014;
+              const f = 0.009 + Math.max(0, grainDark);
+              d[o]     = lerp(d[o],     baseR * f, edge);
+              d[o + 1] = lerp(d[o + 1], baseG * f, edge);
+              d[o + 2] = lerp(d[o + 2], baseB * f, edge);
+              continue;
+            }
+
+            // Spatial grid lookup for only nearby craters & boulders
+            const gxI = Math.max(0, Math.min(GRID_N - 1, Math.floor((nx - GRID_MIN) * GRID_INV)));
+            const gyI = Math.max(0, Math.min(GRID_N - 1, Math.floor((ny - GRID_MIN) * GRID_INV)));
+            const cellIdx = gyI * GRID_N + gxI;
+            const cList = craterGrid[cellIdx];
+            const bList = boulderGrid[cellIdx];
+            const gWarp = hasGrooves ? (vn(nx * 7 + 0.5, ny * 7, nz * 7) - 0.5) * 0.035 : 0;
+
+            // Finite-difference heightfield bump normal in local asteroid coordinates
+            const hC = sampleHeight(nx, ny, nz, cList, bList, gWarp);
+            const x1 = Math.min(0.995, nx + eps);
+            const z1 = Math.sqrt(Math.max(0.002, 1 - x1 * x1 - ny * ny));
+            const hX = sampleHeight(x1, ny, z1, cList, bList, gWarp);
+            const y1 = Math.min(0.995, ny + eps);
+            const z2 = Math.sqrt(Math.max(0.002, 1 - nx * nx - y1 * y1));
+            const hY = sampleHeight(nx, y1, z2, cList, bList, gWarp);
+
+            let pnx = nx - (hX - hC) * bumpFactor;
+            let pny = ny - (hY - hC) * bumpFactor;
+            let pnz = nz;
+            const pLen = Math.hypot(pnx, pny, pnz) || 1;
+            pnx /= pLen; pny /= pLen; pnz /= pLen;
+
+            // Rotate perturbed normal to screen/light frame
+            const wnX = pnx * cosR - pny * sinR;
+            const wnY = pnx * sinR + pny * cosR;
+            const wnZ = pnz;
+
+            const microDot = wnX * Lx + wnY * Ly + wnZ * Lz;
+            const mu0 = Math.max(0, microDot);
+            const mu = Math.max(0.03, wnZ);
+
+            // Calibrated airless regolith scattering (Lommel-Seeliger + slight Lambert)
+            // Sub-solar mu0=1, mu=1 -> shade ~1.06 so Ceres reads ~#5f5e5c and Vesta ~#7d776f
+            const lommel = (mu0 / (mu0 + mu * 0.72 + 0.06)) * 1.88;
+            const lambert = Math.pow(mu0, 0.88) * 0.96;
+            // Self-shadowed crisp crater walls & canyon grooves inside sunlit face
+            const microShadow = astSmoothstep(-0.04, 0.14, microDot);
+            const limbDark = 0.78 + 0.22 * astSmoothstep(0.0, 0.28, nz);
+
+            let shade = ((lommel * 0.68 + lambert * 0.32) * (0.14 + 0.86 * microShadow) * limbDark) * macroLit;
+            shade = Math.min(1.18, Math.max(0.009, shade));
+
+            // Base mineral albedo variation from 3D procedural noise + crater rims + ejecta
+            const albN1 = vn(nx * 3.9 + ox + 4.1, ny * 3.9 + oy - 2.3, nz * 3.9 + oz + 1.7);
+            const albN2 = vn(nx * 11.2 + ox - 8.4, ny * 11.2 + oy + 5.1, nz * 11.2 + oz);
+            const albMix = clamp(0.5 + (albN1 - 0.5) * albSpread + (albN2 - 0.5) * 0.45);
+            let cr = albMix < 0.5 ? lerp(darkR, baseR, albMix * 2) : lerp(baseR, lightR, (albMix - 0.5) * 2);
+            let cg = albMix < 0.5 ? lerp(darkG, baseG, albMix * 2) : lerp(baseG, lightG, (albMix - 0.5) * 2);
+            let cb = albMix < 0.5 ? lerp(darkB, baseB, albMix * 2) : lerp(baseB, lightB, (albMix - 0.5) * 2);
+
+            // Fine rocky regolith pixel grain (eliminates plastic gradient appearance)
+            const pxGrain = (hash(i * 3 + 7, j * 5 + 11, seedMask) - 0.5) * grainAmp * 2;
+            const coarseGrain = (vn(nx * 46 + ox, ny * 46 + oy, nz * 46 + oz) - 0.5) * grainAmp * 1.4;
+            const grainMul = 1 + pxGrain + coarseGrain;
+            cr *= grainMul; cg *= grainMul; cb *= grainMul;
+
+            // Subtle crater floor darkening & bright ejecta/rim dust
+            let brightDust = 0;
+            for (let cIdx = 0, cl = cList.length; cIdx < cl; cIdx++) {
+              const c = cList[cIdx];
+              const dx = nx - c.x, dy = ny - c.y, dz = nz - c.z;
+              const rE = c.r * 2.1;
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 >= rE * rE) continue;
+              const t = Math.sqrt(d2) / c.r;
+              if (t < 0.85) {
+                const floorDark = 1 - 0.09 * (1 - t / 0.85);
+                cr *= floorDark; cg *= floorDark; cb *= floorDark;
+              } else if (t < 1.26) {
+                const rimW = 1 - Math.abs(t - 1.02) / 0.24;
+                if (rimW > 0) brightDust = Math.max(brightDust, c.bright * rimW);
+              }
+              if (c.ejecta > 0 && t > 0.9 && t < 2.1) {
+                const ray = 0.55 + 0.45 * vn(Math.atan2(dy, dx) * 9 + c.x * 13, t * 2, c.y * 13);
+                const fade = 1 - (t - 0.9) / 1.2;
+                brightDust = Math.max(brightDust, c.ejecta * fade * fade * ray * 0.55);
+              }
+            }
+
+            // Boulder tint variation
+            for (let bIdx = 0, bl = bList.length; bIdx < bl; bIdx++) {
+              const b = bList[bIdx];
+              const dx = nx - b.x, dy = ny - b.y, dz = nz - b.z;
+              if (dx * dx + dy * dy + dz * dz < b.r * b.r) {
+                cr *= b.tint; cg *= b.tint; cb *= b.tint;
+              }
+            }
+
+            if (brightDust > 0) {
+              cr = lerp(cr, cr + 52, brightDust);
+              cg = lerp(cg, cg + 50, brightDust);
+              cb = lerp(cb, cb + 48, brightDust);
+            }
+
+            // Vesta trough floor slight darkening
+            if (isVesta) {
+              for (let gIdx = 0; gIdx < nGrooves; gIdx++) {
+                const gr = groovesArr[gIdx];
+                const distPlane = Math.abs(ny - gr.ny - gr.tiltX * nx - gr.tiltZ * (nz - 0.7) + gWarp);
+                if (distPlane < gr.width) {
+                  const gd = 1 - 0.24 * (1 - distPlane / gr.width);
+                  cr *= gd; cg *= gd; cb *= gd;
+                }
+              }
+            }
+
+            // Ceres Occator crater muted bright salt/carbonate faculae (Cerealia + secondary flecks)
+            if (isCeres && Math.hypot(nx - occCenter.x, ny - occCenter.y) < 0.12 && nz > 0.4) {
+              let fac = 0;
+              for (let fIdx = 0; fIdx < occSpots.length; fIdx++) {
+                const sp = occSpots[fIdx];
+                const df = Math.hypot(nx - sp.x, ny - sp.y) / sp.r;
+                if (df < 1.25) {
+                  const m = 1 - Math.min(1, df / 1.25);
+                  const noiseBreak = 0.68 + 0.32 * vn(nx * 55, ny * 55, nz * 55);
+                  fac = Math.max(fac, sp.s * m * m * noiseBreak);
+                }
+              }
+              if (fac > 0) {
+                // Realistic muted off-white mineral deposit, never a flat white blob
+                cr = lerp(cr, 198, fac);
+                cg = lerp(cg, 200, fac);
+                cb = lerp(cb, 202, fac);
+              }
+            }
+
+            // Subtle metallic micro-sheen only for M-type asteroids (e.g., Psyche)
+            let spec = 0;
+            if (metalness > 0) {
+              const ndoth = Math.max(0, wnX * Hx + wnY * Hy + wnZ * Hz);
+              spec = Math.pow(ndoth, 20) * metalness * macroLit * microShadow * (0.65 + 0.35 * albN2) * 58;
+            }
+
+            const outR = Math.min(255, cr * shade + spec);
+            const outG = Math.min(255, cg * shade + spec * 0.98);
+            const outB = Math.min(255, cb * shade + spec * 0.95);
+
+            d[o]     = lerp(d[o],     outR, edge);
+            d[o + 1] = lerp(d[o + 1], outG, edge);
+            d[o + 2] = lerp(d[o + 2], outB, edge);
+          }
+        }
+        g.putImageData(img, 0, 0);
+      }
+
       function artFor(key, frame) {
         const meta = BODIES.find(b => b.key === key), live = state.liveData[key] || {};
         const cv = document.createElement("canvas"); cv.width = cv.height = S;
@@ -3517,11 +4179,14 @@ html.night .btn-weather{border-color:var(--line);background:rgba(176,40,34,.14);
           drawSunScaleMarkers(g, 100);
         } else if (meta.cat === "deep") drawDeep(g,key,r);
         else if (meta.cat === "comets") drawCometCinematic(g, key, live, r);
-        else {
+        else if (meta.cat === "asteroids") {
+          const L = computeBodyLightVec(key);
+          drawRealisticAsteroid(g, key, meta, L);
+        } else {
           const L = computeBodyLightVec(key);
           const t = state.staticData.Saturn ? state.staticData.Saturn.ringTilt || 8 : 8;
           const tilt = key === "Saturn" ? (Math.sign(t) || 1)*Math.max(3,Math.abs(t))*D2R : .05;
-          sphere(g,key,key === "Saturn" ? 59 : meta.cat === "asteroids" ? 92 : 112, L, tilt, 0);
+          sphere(g,key,key === "Saturn" ? 59 : 112, L, tilt, 0);
         }
         return cv;
       }
