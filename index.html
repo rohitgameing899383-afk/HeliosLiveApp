@@ -569,6 +569,69 @@ html.night .nav-btn.active{color:#e05a50;background:rgba(160,40,34,.14)}
 html.night .nav-btn.active::before{background:#d44c42;box-shadow:0 0 8px rgba(212,76,66,.5)}
 html.night body[data-page="home"] .body-card{background:#140808;border-color:#441816}
 html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(190,68,60,.18)}
+/* Android Touch & Modal Scroll Polish */
+.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button,a,.search-chip{-webkit-tap-highlight-color:transparent}
+/* Live Search & Filter Bar */
+.search-modal-box{max-width:580px!important;max-height:88vh!important;padding:14px!important;gap:10px!important}
+.search-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.search-chip{appearance:none;background:#15171e;border:1px solid #323642;color:var(--text-muted);border-radius:6px;padding:5px 9px;font-size:.73rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s;min-height:28px;display:inline-flex;align-items:center;gap:5px}
+.search-chip:hover{color:var(--text-primary);border-color:#5a6070}
+.search-chip.active{background:rgba(229,169,59,.16);border-color:var(--gold);color:#ffd275;font-weight:700}
+.search-chip.vis-toggle{border-color:rgba(46,204,113,.38);color:#9ee6be}
+.search-chip.vis-toggle.active{background:rgba(46,204,113,.18);border-color:var(--above-green);color:#d7f8e5;font-weight:700}
+.search-meta-bar{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;color:var(--text-muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+#searchList{display:flex;flex-direction:column;gap:0;max-height:54vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+#searchList a.search-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);text-decoration:none;color:var(--text-primary);border-radius:5px;transition:background-color .14s ease}
+#searchList a.search-row:hover,#searchList a.search-row:active{background:rgba(255,255,255,.05)}
+.search-row-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.search-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--below-red)}
+.search-dot.up{background:var(--above-green);box-shadow:0 0 6px rgba(46,204,113,.55)}
+.search-row-text{display:flex;flex-direction:column;min-width:0}
+.search-row-name{font-size:.86rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-row-type{font-size:.7rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-row-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.search-row-nums{display:flex;align-items:center;gap:8px;font-size:.72rem;white-space:nowrap}
+.search-alt.up{color:var(--above-green);font-weight:600}
+.search-alt.down{color:#e07b70}
+.search-mag{color:var(--text-muted)}
+.search-row-meta .obs-badge{font-size:.63rem;padding:1px 6px;white-space:nowrap}
+.search-empty{padding:24px 8px;text-align:center;color:var(--text-muted);font-size:.84rem}
+/* Details Modal Synced Visibility & Best Viewing Window */
+.detail-vis-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+.detail-best-win{background:linear-gradient(180deg,rgba(22,32,50,.65),rgba(16,20,30,.75));border:1px solid rgba(125,211,252,.28);border-radius:7px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.detail-best-win-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+.detail-best-win-label{font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#93c5fd}
+.detail-best-win-val{font-size:.9rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.detail-best-win-sub{font-size:.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+/* Interactive 3D Solar System Mini-Orrery */
+.mini-orrery-card{background:#12151d;border:1px solid #2b3242;border-radius:8px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.mini-orrery-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mini-orrery-title{font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
+.mini-orrery-actions{display:flex;align-items:center;gap:6px}
+.mini-orrery-reset{background:#1b1f29;border:1px solid rgba(229,169,59,.45);color:#ffd275;border-radius:5px;padding:3px 8px;font-size:.68rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
+.mini-orrery-reset:hover{background:rgba(229,169,59,.18);border-color:var(--gold)}
+.mini-orrery-stage{position:relative;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#04060c}
+#detailOrreryCanvas{width:100%;height:240px;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#04060c}
+#detailOrreryCanvas.dragging{cursor:grabbing}
+.mini-orrery-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;font-size:.68rem;color:var(--text-muted)}
+.mini-orrery-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mini-orrery-swatch{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mini-orrery-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.mini-orrery-line{display:inline-block;width:14px;height:0;border-top:2px solid}
+/* Night-Vision overrides for new components */
+html.night .search-chip{background:#120606;border-color:#441816;color:#9b453e}
+html.night .search-chip.active{background:rgba(150,42,34,.22);border-color:#b8493c;color:#df6d60}
+html.night .search-chip.vis-toggle{border-color:#5a221d;color:#b25249}
+html.night .search-chip.vis-toggle.active{background:rgba(140,36,30,.28);border-color:#cf5a4d;color:#e87c70}
+html.night #searchList a.search-row{border-bottom-color:rgba(160,52,44,.22)}
+html.night .detail-best-win{background:#140707;border-color:#4b1b18}
+html.night .detail-best-win-label{color:#bf5448}
+html.night .mini-orrery-card{background:#110606;border-color:#441816}
+html.night .mini-orrery-title{color:#cf584b}
+html.night .mini-orrery-reset{background:#1a0908;border-color:#6e2822;color:#d6665a}
+html.night #detailOrreryCanvas{background:#090202}
+html.night .mini-orrery-stage{border-color:#3a1412}
 </style>
 </head>
 <body data-page="home">
@@ -939,7 +1002,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
   </main>
 <nav class="bottom-nav" aria-label="Primary navigation"><button type="button" class="nav-btn" data-go="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg></button><button type="button" class="nav-btn" data-go="search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button type="button" class="nav-btn" data-go="planets" aria-label="Planets" title="Planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/></svg></button><button type="button" class="nav-btn" data-go="comets" aria-label="Comets" title="Comets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3.6"/><path d="M9.5 13.5L20 3M12 16.2L20.2 9.5M7.2 11.4L14.2 3.8"/></svg></button><button type="button" class="nav-btn" data-go="starsdeep" aria-label="Stars &amp; Deep Sky" title="Stars &amp; Deep Sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5a8.5 8.5 0 1 0 6.5 13A7.5 7.5 0 0 1 14 3.5z"/><path d="M18.5 4.5v3.5M16.75 6.25h3.5"/></svg></button><button type="button" class="nav-btn" data-go="radar" aria-label="Sky Dome Radar" title="Sky Dome Radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.6-6.6"/></svg></button><button type="button" class="nav-btn" data-go="tonight" aria-label="Tonight’s Sky" title="Tonight’s Sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18h19M6.5 18a5.5 5.5 0 0 1 11 0M12 4.5v3.5M5 9.5l2.5 2.5M19 9.5L16.5 12"/></svg></button><button type="button" class="nav-btn" data-go="settings" aria-label="Export &amp; Settings" title="Export &amp; Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></svg></button></nav>
 <div id="nightLayer"></div>
-<div class="modal-backdrop" id="searchModal" role="dialog" aria-label="Search objects"><div class="modal"><div class="modal-header"><input class="text-input" id="searchInput" placeholder="Search: Mars, Vega, M31…" autocomplete="off"><button type="button" class="icon-close-btn" id="searchClose" aria-label="Close search">✕</button></div><div id="searchList"></div></div></div>
+<div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search objects"><div class="modal search-modal-box"><div class="modal-header"><input class="text-input" id="searchInput" placeholder="Search: Mars, Halley, Vega, M31…" autocomplete="off" aria-label="Search celestial objects"><button type="button" class="icon-close-btn" id="searchClose" aria-label="Close search">✕</button></div><div class="search-filters" id="searchFilters" role="group" aria-label="Filter objects by category"><button type="button" class="search-chip active" data-scat="all">All</button><button type="button" class="search-chip" data-scat="planets">Planets</button><button type="button" class="search-chip" data-scat="comets">Comets</button><button type="button" class="search-chip" data-scat="asteroids">Asteroids</button><button type="button" class="search-chip" data-scat="stars">Stars</button><button type="button" class="search-chip" data-scat="deep">Deep Sky</button><button type="button" class="search-chip" data-scat="sun">Sun &amp; Moon</button><button type="button" class="search-chip vis-toggle" id="searchVisToggle" aria-pressed="false">● Above Horizon</button></div><div class="search-meta-bar"><span id="searchCount">0 objects</span><span>Live altitude · Mag · Equipment</span></div><div id="searchList"></div></div></div>
 <!-- Location Modal (GPS + Manual Decimal/DMS) -->
   <div class="modal-backdrop" id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
     <div class="modal">
@@ -1080,7 +1143,10 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           <div style="min-width:0;">
             <h2 class="modal-title" id="detailModalName">--</h2>
             <p class="modal-subtitle" id="detailModalSubtitle">--</p>
-            <span class="horizon-pill above" id="detailModalPill" style="margin-top:5px;">● ABOVE THE HORIZON</span>
+            <div class="detail-vis-row">
+              <span class="horizon-pill above" id="detailModalPill">● ABOVE THE HORIZON</span>
+              <span class="obs-badge naked" id="detailObsBadge" style="display:none;">--</span>
+            </div>
             <div class="hint-3d" style="margin-top:4px;">Drag to rotate · Pinch/scroll to zoom</div>
           </div>
         </div>
@@ -1098,6 +1164,14 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           <canvas class="jup-moons-canvas detail" id="detailJupMoonsCanvas"></canvas>
           <div class="jup-moons-list" id="detailJupMoonsList"></div>
         </div>
+      </div>
+
+      <div class="detail-best-win" id="detailBestWinBox" aria-label="Best viewing window tonight">
+        <div class="detail-best-win-left">
+          <span class="detail-best-win-label">Best Viewing Window Tonight (Dark Sky &lt; −18°)</span>
+          <span class="detail-best-win-val" id="detailBestWinVal">--</span>
+        </div>
+        <span class="detail-best-win-sub" id="detailBestWinSub">Calculating…</span>
       </div>
 
       <nav class="crumb" id="detailCrumb"></nav>
@@ -1164,6 +1238,28 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           <span class="val mono" id="detailTransitAz">--</span>
         </div>
       </div>
+
+      <section class="mini-orrery-card" id="detailOrreryWrap" style="display:none;" aria-label="Interactive 3D Solar System Orbit View">
+        <div class="mini-orrery-head">
+          <span class="mini-orrery-title" id="detailOrreryTitle">3D Solar System Orbit</span>
+          <div class="mini-orrery-actions">
+            <span class="mini-orrery-sub" id="detailOrreryMeta" style="font-size:.68rem;color:var(--text-muted);font-variant-numeric:tabular-nums;">--</span>
+            <button type="button" class="mini-orrery-reset" id="detailOrreryReset" aria-label="Reset 3D orbit view">⟲ Reset 3D</button>
+          </div>
+        </div>
+        <div class="mini-orrery-stage">
+          <canvas id="detailOrreryCanvas" width="600" height="240" aria-label="Interactive 3D orbit projection"></canvas>
+        </div>
+        <div class="mini-orrery-foot">
+          <div class="mini-orrery-legend">
+            <span class="mini-orrery-swatch"><span class="mini-orrery-dot" style="background:#ffc233"></span>Sun</span>
+            <span class="mini-orrery-swatch"><span class="mini-orrery-dot" style="background:#38bdf8"></span>Earth</span>
+            <span class="mini-orrery-swatch"><span class="mini-orrery-line" style="border-color:#e5a93b"></span>Above ecliptic</span>
+            <span class="mini-orrery-swatch"><span class="mini-orrery-line" style="border-color:#e5a93b;border-top-style:dashed"></span>Below ecliptic</span>
+          </div>
+          <span>Drag to rotate · Pinch/scroll to zoom</span>
+        </div>
+      </section>
 
       <section class="naval-card" aria-label="Naval and Observatory Telemetry">
         <div class="naval-head">
@@ -3008,9 +3104,75 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
       };
 
-      function drawDeep(g, key, r) {
+      function magBrightnessFactor(mag, refBright, refFaint, minF, maxF) {
+        if (!Number.isFinite(mag)) return 1.0;
+        const u = clamp((refFaint - mag) / Math.max(0.1, refFaint - refBright));
+        return minF + (maxF - minF) * Math.pow(u, 1.35);
+      }
+
+      const GRAIN_PATTERN_CACHE = new WeakMap();
+      function getStarGrainPattern(g) {
+        if (!g || typeof STAR_GRAIN_TILE === "undefined" || !STAR_GRAIN_TILE) return null;
+        if (GRAIN_PATTERN_CACHE.has(g)) return GRAIN_PATTERN_CACHE.get(g);
+        let pat = null;
+        try { pat = g.createPattern(STAR_GRAIN_TILE, "repeat"); } catch (_e) { pat = null; }
+        if (pat) GRAIN_PATTERN_CACHE.set(g, pat);
+        return pat;
+      }
+
+      function drawDeep(g, key, r, mag, viewState) {
+        const meta = BODIES.find(b => b.key === key);
+        const effMag = Number.isFinite(mag) ? mag : (meta && meta.star && Number.isFinite(meta.star.mag) ? meta.star.mag : 4.5);
+        const zoom = viewState ? Math.max(0.75, Math.min(3.5, viewState.zoom || 1.0)) : 1.0;
+        const yaw = viewState ? (viewState.yaw || 0) : 0;
+        const pitch = viewState ? Math.max(-1.2, Math.min(1.2, viewState.pitch || 0)) : 0;
+        const tiltY = Math.max(0.75, Math.min(1.0, Math.cos(pitch * 0.45)));
+        // Magnitude-driven exposure: LMC (0.9) & M45 (1.6) glow brightly; M51 (8.4)/M57 (8.8) softer; mag 18–28 ultra-faint
+        const dsoBright = effMag <= 12
+          ? magBrightnessFactor(effMag, 0.8, 12.0, 0.42, 1.12)
+          : magBrightnessFactor(effMag, 12.0, 28.0, 0.08, 0.42);
+        const exposure = clamp(dsoBright * (0.94 + Math.min(1.4, zoom - 1) * 0.14), 0.08, 1.25);
+
+        // Subtle DSS deep-space background + grain
+        g.save();
+        g.globalCompositeOperation = "source-over";
+        const bgGrad = g.createLinearGradient(0, 0, S, S);
+        bgGrad.addColorStop(0, "#020309");
+        bgGrad.addColorStop(0.5, "#050712");
+        bgGrad.addColorStop(1, "#010207");
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, S, S);
+        const grainPat = getStarGrainPattern(g);
+        if (grainPat) {
+          g.globalAlpha = 0.55;
+          g.fillStyle = grainPat;
+          g.fillRect(0, 0, S, S);
+          g.globalAlpha = 1;
+        }
+        // Varied background field stars unaffected by DSO surface brightness
+        const fieldTints = ["#b8d4ff", "#dce8ff", "#fff4e2", "#ffd9b3", "#eef2ff"];
+        for (let i = 0; i < 120; i++) {
+          const sx = ((r() * S - yaw * 24) % S + S) % S;
+          const sy = ((r() * S + pitch * 18) % S + S) % S;
+          const fm = Math.pow(r(), 2.8);
+          g.fillStyle = fieldTints[i % fieldTints.length];
+          g.globalAlpha = 0.16 + fm * 0.72;
+          g.beginPath();
+          g.arc(sx, sy, 0.35 + fm * 1.15, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+
+        // Transform object view for crisp drag/zoom
+        g.save();
+        g.translate(S * 0.5, S * 0.5);
+        g.rotate(yaw * 0.45);
+        g.scale(Math.pow(zoom, 0.78), Math.pow(zoom, 0.78) * tiltY);
+        g.translate(-S * 0.5, -S * 0.5);
+        g.globalAlpha = exposure;
+
         const gauss = () => (r()+r()+r()-1.5)/1.5, dot = (x,y,c,w) => { g.fillStyle = c; g.fillRect(x,y,w,w); };
-        const cloud = (cols, n, sx, sy) => { for (let i=0;i<n;i++) glow(g, 140+gauss()*sx, 140+gauss()*sy, 8+r()*34, cols[i%cols.length]+"24", cols[i%cols.length]+"00"); };
+        const cloud = (cols, n, sx, sy) => { for (let i=0;i<n;i++) glow(g, 140+gauss()*sx, 140+gauss()*sy, 8+r()*34, cols[i%cols.length]+"28", cols[i%cols.length]+"00"); };
         const stars = (n, spread, col) => { for (let i=0;i<n;i++) dot(140+gauss()*gauss()*spread*2, 140+gauss()*gauss()*spread*2, col, .6+r()*1.8); };
         if (key === "M31" || key === "M51") {
           g.save(); g.translate(140,140);
@@ -3035,6 +3197,16 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         } else if (key === "M44") {
           for (let i=0;i<55;i++) { const x = 140+gauss()*100, y = 140+gauss()*90; if (i < 10) spikes(g,x,y,14,"#fff1d0"); glow(g,x,y,2+r()*4,i%5 ? "#dce6ff" : "#ffd28a","#0000"); }
         } else { glow(g,140,140,95,"#ffe8bd77","#ffe8bd00"); stars(2400,75,"#ffeccbcc"); glow(g,140,140,28,"#fff5dddd","#fff5dd00"); }
+        g.restore();
+
+        // Keep faint DSOs identifiable with a soft subtle core shimmer (never totally invisible)
+        if (exposure < 0.35) {
+          g.save();
+          const cA = clamp(0.18 + (zoom - 1) * 0.12, 0.18, 0.45);
+          glow(g, 140, 140, 10 + zoom * 2, `rgba(215,228,255,${cA.toFixed(3)})`, "rgba(160,190,240,0)");
+          g.restore();
+        }
+        g.restore();
       }
 
       /* ---------- Sun Scale Reference Markers (TheSkyLive-style) ---------- */
@@ -3997,7 +4169,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         const g = canvas.getContext("2d");
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         const meta = BODIES.find(b => b.key === key);
-        // Live crisp vector/canvas re-render for stars & comets so zooming stays sharp
+        // Live crisp vector/canvas re-render for stars, comets & deep-sky objects so zooming stays sharp
         if (meta && meta.cat === "stars") {
           const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
           drawRealisticStar(g, key, meta, seededRand(seed), viewState);
@@ -4006,6 +4178,14 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         if (meta && meta.cat === "comets") {
           const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
           drawCometCinematic(g, key, state.liveData[key] || {}, seededRand(seed), viewState);
+          return;
+        }
+        if (meta && meta.cat === "deep") {
+          const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+          const l = state.liveData[key] || {};
+          const st = state.staticData[key] || {};
+          const m = Number.isFinite(l.mag) ? l.mag : (Number.isFinite(st.mag) ? st.mag : (meta.star ? meta.star.mag : NaN));
+          drawDeep(g, key, seededRand(seed), m, viewState);
           return;
         }
         const id = artKey(key, 0);
@@ -4400,6 +4580,35 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           : (Number.isFinite(safeLive.r) && safeLive.r > 0 ? safeLive.r : NaN);
         const rAU = Number.isFinite(rawR) ? rawR : 3.5;
 
+        // Real-time Apparent Magnitude (lower = brighter; higher 18–28 = progressively dimmer/fainter)
+        const stEntry = state.staticData && state.staticData[key] ? state.staticData[key] : null;
+        let appMag = Number.isFinite(safeLive.mag) ? safeLive.mag
+          : (stEntry && Number.isFinite(stEntry.mag) ? stEntry.mag : NaN);
+        if (!Number.isFinite(appMag)) {
+          const metaObj = BODIES.find(b => b.key === key);
+          if (metaObj && metaObj.orbit && typeof calcOrbitMag === "function") {
+            const dEst = Number.isFinite(safeLive.geoDist) && safeLive.geoDist > 0 ? safeLive.geoDist : rAU;
+            appMag = calcOrbitMag(metaObj, { dist: dEst, helio: rAU });
+          }
+        }
+        // Smooth magnitude-driven brightness multiplier:
+        // mag <= 6: rich luminous glow (1.0–1.22); mag 6–12: strong clear coma/tails (0.68–1.0);
+        // mag 12–18: steadily softer (0.24–0.68); mag 18–28: faint astrophotography signal (0.06–0.24)
+        let magBright = 0.85;
+        if (Number.isFinite(appMag)) {
+          if (appMag <= 6) {
+            magBright = 1.0 + 0.22 * sstep(6, -1, appMag);
+          } else if (appMag <= 12) {
+            magBright = lerp(1.0, 0.68, (appMag - 6) / 6);
+          } else if (appMag <= 18) {
+            magBright = lerp(0.68, 0.24, Math.pow((appMag - 12) / 6, 0.92));
+          } else {
+            magBright = lerp(0.24, 0.06, clamp((appMag - 18) / 10));
+          }
+        }
+        const tailMagMul = clamp(Math.pow(magBright, 1.08), 0.06, 1.24);
+        const comaMagMul = clamp(Math.pow(magBright, 0.96), 0.09, 1.22);
+
         // Distance-driven physical activity regimes:
         // > 5 AU: tiny faint icy nucleus + minimal misty haze, STRICTLY NO tail
         // 3 - 4.8 AU: growing subtle coma, barely-perceptible nascent plume
@@ -4434,9 +4643,10 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           g.fillRect(0, 0, S, S);
         }
 
-        if (typeof STAR_GRAIN_TILE !== "undefined" && STAR_GRAIN_TILE) {
+        const cometGrainPat = getStarGrainPattern(g);
+        if (cometGrainPat) {
           g.globalAlpha = 0.62;
-          g.fillStyle = g.createPattern(STAR_GRAIN_TILE, "repeat") || "transparent";
+          g.fillStyle = cometGrainPat;
           g.fillRect(0, 0, S, S);
           g.globalAlpha = 1;
         }
@@ -4494,7 +4704,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           const dustLen = Math.min(182, (28 + 148 * tailAct + 24 * flare) * sig.dustLen);
           const dustFan = Math.min(62, (12 + 40 * tailAct) * sig.fan);
           const dustCurve = sig.curve * (10 + 34 * tailAct) * (0.92 + 0.14 * sig.fan);
-          const dustStrength = clamp((0.18 + 0.82 * tailAct) * sig.dustBias, 0, 1.35);
+          const dustStrength = clamp((0.18 + 0.82 * tailAct) * sig.dustBias * tailMagMul, 0, 1.45);
 
           // Wide soft milky dust plume built from overlapping radial-gradient puffs (zero hard edges)
           const outerSteps = 26;
@@ -4543,7 +4753,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
 
           // B. Straight, narrow, wispy bluish ION (PLASMA) TAIL oriented away from the Sun
           const ionLen = Math.min(202, (36 + 158 * tailAct + 26 * flare) * sig.ionLen);
-          const ionStrength = clamp((0.20 + 0.80 * tailAct) * sig.ionBias, 0, 1.35);
+          const ionStrength = clamp((0.20 + 0.80 * tailAct) * sig.ionBias * tailMagMul, 0, 1.45);
 
           // Soft ambient outer plasma envelope built from overlapping blurred puffs
           const ionPuffs = 22;
@@ -4611,8 +4821,8 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         const cR = Math.round(lerp(182, 74, greenBlend));
         const cG = Math.round(lerp(208, 240, greenBlend));
         const cB = Math.round(lerp(236, 198, greenBlend));
-        const outerA = rAU >= 4.9 ? (0.10 + 0.14 * farHaze) : (0.18 + 0.30 * comaAct);
-        const innerA = rAU >= 4.9 ? (0.18 + 0.22 * farHaze) : (0.34 + 0.44 * comaAct);
+        const outerA = (rAU >= 4.9 ? (0.10 + 0.14 * farHaze) : (0.18 + 0.30 * comaAct)) * comaMagMul;
+        const innerA = (rAU >= 4.9 ? (0.18 + 0.22 * farHaze) : (0.34 + 0.44 * comaAct)) * comaMagMul;
 
         // Outer diffused misty envelope
         const gOuter = g.createRadialGradient(0, 0, 0, 0, 0, comaBaseR * 1.48);
@@ -4639,8 +4849,8 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         // Subtle sunward bow-shock glow during strong perihelion activity (< 1.25 AU)
         if (flare > 0.04) {
           const bow = g.createRadialGradient(-comaBaseR * 0.18, 0, 0, -comaBaseR * 0.14, 0, comaBaseR * 0.56);
-          bow.addColorStop(0, `rgba(255,248,224,${(0.24 * flare).toFixed(3)})`);
-          bow.addColorStop(0.5, `rgba(182,255,232,${(0.14 * flare).toFixed(3)})`);
+          bow.addColorStop(0, `rgba(255,248,224,${(0.24 * flare * comaMagMul).toFixed(3)})`);
+          bow.addColorStop(0.5, `rgba(182,255,232,${(0.14 * flare * comaMagMul).toFixed(3)})`);
           bow.addColorStop(1, "rgba(72,224,192,0)");
           g.fillStyle = bow;
           g.beginPath();
@@ -4648,26 +4858,34 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           g.fill();
         }
 
-        // 5. Condensed false nucleus & razor-sharp pinpoint bright core
+        // 5. Condensed false nucleus & guaranteed pinpoint icy core (ALWAYS visible even > 5 AU & faint mag)
+        const zoomClearBoost = Math.max(0, zoom - 1.0);
         const coreR = rAU >= 4.9
-          ? (1.35 + 0.55 * farHaze)
-          : (1.95 + 1.85 * comaAct + 0.85 * flare);
-        const condensedR = coreR * (rAU >= 4.9 ? 2.4 : (3.4 + 1.4 * comaAct));
+          ? (1.35 + 0.55 * farHaze) * (0.85 + 0.30 * comaMagMul) + Math.min(1.15, zoomClearBoost * 0.45)
+          : (1.95 + 1.85 * comaAct + 0.85 * flare) * (0.68 + 0.42 * comaMagMul);
+        const condensedR = coreR * (rAU >= 4.9 ? (2.6 + Math.min(1.2, zoomClearBoost * 0.5)) : (3.4 + 1.4 * comaAct));
+        const condAlpha = rAU >= 4.9
+          ? clamp(0.42 + 0.38 * comaMagMul + zoomClearBoost * 0.16, 0.42, 0.96)
+          : clamp(0.32 + 0.62 * comaMagMul + zoomClearBoost * 0.12, 0.32, 1.0);
         const gCond = g.createRadialGradient(0, 0, 0, 0, 0, condensedR);
-        gCond.addColorStop(0, "rgba(255,255,255,1)");
-        gCond.addColorStop(0.32, rAU >= 4.9 ? "rgba(222,236,255,0.72)" : "rgba(228,255,248,0.88)");
-        gCond.addColorStop(0.7, rAU >= 4.9 ? "rgba(162,196,238,0.22)" : "rgba(86,238,200,0.34)");
+        gCond.addColorStop(0, `rgba(255,255,255,${condAlpha.toFixed(3)})`);
+        gCond.addColorStop(0.32, rAU >= 4.9 ? `rgba(218,236,255,${(condAlpha * 0.72).toFixed(3)})` : `rgba(228,255,248,${(condAlpha * 0.86).toFixed(3)})`);
+        gCond.addColorStop(0.7, rAU >= 4.9 ? `rgba(156,196,242,${(condAlpha * 0.24).toFixed(3)})` : `rgba(86,238,200,${(condAlpha * 0.34).toFixed(3)})`);
         gCond.addColorStop(1, "rgba(64,220,192,0)");
         g.fillStyle = gCond;
         g.beginPath();
         g.arc(0, 0, condensedR, 0, Math.PI * 2);
         g.fill();
 
-        // Crisp pinpoint nucleus dot
+        // Crisp pinpoint icy nucleus dot (minimum visibility floor ensures distant/dim comets are never invisible)
         g.globalCompositeOperation = "source-over";
-        g.fillStyle = "#ffffff";
+        const nucAlpha = clamp(Math.max(0.50, 0.36 + 0.60 * magBright) + zoomClearBoost * 0.18, 0.50, 1.0);
+        const nucDotR = Math.max(1.25, coreR * 0.72);
+        g.fillStyle = rAU >= 4.9
+          ? `rgba(232,244,255,${nucAlpha.toFixed(3)})`
+          : `rgba(255,255,255,${nucAlpha.toFixed(3)})`;
         g.beginPath();
-        g.arc(0, 0, coreR * 0.72, 0, Math.PI * 2);
+        g.arc(0, 0, nucDotR, 0, Math.PI * 2);
         g.fill();
 
         g.restore();
@@ -4762,13 +4980,15 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         const zoom = viewState ? Math.max(0.75, Math.min(3.5, viewState.zoom || 1.0)) : 1.0;
         const tiltY = Math.max(0.78, Math.min(1.0, Math.cos(pitch * 0.45)));
 
-        // Scale intensity, halo, and spikes from Sirius (-1.46) to Altair (+0.76)
-        const bNorm = clamp((0.9 - mag) / 2.36);
+        // Full magnitude-driven optical scaling: Sirius (-1.46) blazing, Altair (+0.76) softer, mag 12–28 progressively fainter
+        const bNorm = mag <= 1.2
+          ? clamp((1.2 - mag) / 2.66)
+          : clamp(Math.pow(clamp((28 - mag) / 26.8), 1.8) * 0.35);
         const zoomBoost = 0.88 + Math.min(1.35, zoom) * 0.12;
-        const scale = (0.68 + 0.42 * bNorm) * zoomBoost;
-        const coreR = (2.15 + 1.35 * bNorm) * Math.pow(zoom, 0.08);
-        const midR = (11.5 + 5.8 * bNorm) * Math.pow(zoom, 0.14);
-        const outerR = (54.0 + 30.0 * bNorm) * Math.pow(zoom, 0.18);
+        const scale = (mag <= 1.2 ? (0.64 + 0.46 * bNorm) : lerp(0.18, 0.64, clamp((28 - mag) / 26.8))) * zoomBoost;
+        const coreR = (1.65 + 1.85 * bNorm) * Math.pow(zoom, 0.08);
+        const midR = (7.5 + 9.8 * bNorm) * Math.pow(zoom, 0.14);
+        const outerR = (30.0 + 54.0 * bNorm) * Math.pow(zoom, 0.18);
 
         // 1. Subtle deep-space astrophotography background gradient (never flat #000)
         g.save();
@@ -4802,13 +5022,11 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         g.fillStyle = bgDepth;
         g.fillRect(0, 0, S, S);
 
-        // Subtle DSS sky-plate sensor grain
-        if (STAR_GRAIN_TILE) {
-          const pat = g.createPattern(STAR_GRAIN_TILE, "repeat");
-          if (pat) {
-            g.fillStyle = pat;
-            g.fillRect(0, 0, S, S);
-          }
+        // Subtle DSS sky-plate sensor grain (cached per context to prevent per-frame allocation)
+        const starGrainPat = getStarGrainPattern(g);
+        if (starGrainPat) {
+          g.fillStyle = starGrainPat;
+          g.fillRect(0, 0, S, S);
         }
 
         // Helper for crisp tapered diffraction spikes (used on primary + bright companions + top field stars)
@@ -5706,13 +5924,20 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           drawCometCinematic(g, key, live, r, null);
           return cv;
         }
+        if (meta.cat === "deep") {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cv.width = cv.height = Math.round(S * dpr);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const m = Number.isFinite(live.mag) ? live.mag : (meta.star ? meta.star.mag : NaN);
+          drawDeep(g, key, r, m, null);
+          return cv;
+        }
         starfield(g, seed);
         if (key === "Sun") {
           glow(g,140,140,126,"rgba(220,224,232,.18)","rgba(220,224,232,0)");
           sphere(g,key,100,[0,0,1],0,frame*.45);
           drawSunScaleMarkers(g, 100);
-        } else if (meta.cat === "deep") drawDeep(g,key,r);
-        else if (meta.cat === "asteroids") {
+        } else if (meta.cat === "asteroids") {
           const L = computeBodyLightVec(key);
           drawRealisticAsteroid(g, key, meta, L);
         } else {
@@ -5726,12 +5951,18 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
 
       function artKey(key, frame) {
         const l = state.liveData[key] || {}, moon = state.liveData.Moon || {};
+        const st = state.staticData[key] || {};
         const mode = canRender3D(key) ? "3d" : "2d";
         const base = `${key}|${mode}|${key === "Sun" ? frame : ""}|${key === "Moon" ? Math.round(moon.phaseDeg || 0) : Math.round(l.phaseAngle || 0)}|${getSimTime().toDateString()}`;
         const b = BODIES.find(q => q.key === key);
         if (b && b.cat === "comets" && mode === "2d") {
           const rAU = Number.isFinite(l.helioDist) ? l.helioDist : 2;
-          return base + "|r" + Math.round(rAU * 8);
+          const mVal = Number.isFinite(l.mag) ? l.mag : (Number.isFinite(st.mag) ? st.mag : 10);
+          return base + "|r" + Math.round(rAU * 8) + "|m" + Math.round(mVal * 2);
+        }
+        if (b && (b.cat === "deep" || b.cat === "stars") && mode === "2d") {
+          const mVal = Number.isFinite(l.mag) ? l.mag : (b.star ? b.star.mag : 4);
+          return base + "|m" + Math.round(mVal * 2);
         }
         return base;
       }
@@ -7595,10 +7826,14 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         $("locSensor").onclick = () => { aim.dragged = false; };
         let last = null;
         const cv = $("locCanvas");
-        cv.onpointerdown = e => { last = [e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); };
+        cv.onpointerdown = e => {
+          last = [e.clientX, e.clientY];
+          try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (_e) {}
+        };
         cv.onpointerup = cv.onpointercancel = () => { last = null; };
         cv.onpointermove = e => {
           if (!last) return;
+          if (e.cancelable) e.preventDefault();
           if (!aim.manual && aim.basis) { const f = aim.basis[2]; aim.az = Math.atan2(f[0],f[1])/D2R; aim.alt = Math.asin(f[2])/D2R; }
           aim.manual = aim.dragged = true;
           aim.az = (aim.az-(e.clientX-last[0])*.4+360)%360;
@@ -7644,11 +7879,85 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           const refMode = getRefractionMode();
           const nextStatic = {};
           const eve = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), 12, 0, 0, 0);
-          const sunAt = (dir, from) => {
-            try { return extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6)); }
+          const sunAt = (dir, from, altDeg = -6) => {
+            try { return extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, altDeg)); }
             catch (_e) { return null; }
           };
-          const dusk = sunAt(-1, eve), dawn = dusk && sunAt(1, dusk);
+          const dusk = sunAt(-1, eve, -6), dawn = dusk && sunAt(1, dusk, -6);
+          const astroDusk = sunAt(-1, eve, -18), astroDawn = astroDusk && sunAt(1, astroDusk, -18);
+          const sunBodyRef = BODIES.find(x => x.key === "Sun");
+          const sunAltAtNoon = sunBodyRef ? altAt(sunBodyRef, +eve) : 45;
+          const sunAltAtMid = sunBodyRef ? altAt(sunBodyRef, +eve + 43200000) : -35;
+          const darkPolarNight = !astroDusk && !astroDawn && sunAltAtMid < -18 && sunAltAtNoon < -18;
+          const darkWinStart = astroDusk ? +astroDusk : (darkPolarNight ? dayStartMs : null);
+          const darkWinEnd = astroDawn ? +astroDawn : (darkPolarNight ? dayEndMs : null);
+
+          function computeBestWindow(b) {
+            if (b.key === "Sun") {
+              return { label: "Daytime only", sub: "Use certified solar filter — never look directly", mode: "daytime", peakAlt: null };
+            }
+            if (!darkWinStart || !darkWinEnd || darkWinEnd <= darkWinStart) {
+              return { label: "No astro night (< −18°)", sub: "Twilight persists all night at this date & latitude", mode: "twilight", peakAlt: null };
+            }
+            const stepMs = 600000; // 10 min
+            const intervals = [];
+            let cur = null;
+            let bestAltOverall = -90;
+            for (let t = darkWinStart; t <= darkWinEnd; t += stepMs) {
+              const tt = Math.min(t, darkWinEnd);
+              const a = altAt(b, tt);
+              if (Number.isFinite(a) && a > bestAltOverall) bestAltOverall = a;
+              if (Number.isFinite(a) && a > 0) {
+                if (!cur) cur = { startMs: tt, endMs: tt, peakMs: tt, peakAlt: a };
+                else {
+                  cur.endMs = tt;
+                  if (a > cur.peakAlt) { cur.peakAlt = a; cur.peakMs = tt; }
+                }
+              } else if (cur) {
+                intervals.push(cur);
+                cur = null;
+              }
+              if (tt === darkWinEnd) break;
+            }
+            if (cur) intervals.push(cur);
+            if (!intervals.length) {
+              return {
+                label: "Below horizon in darkness",
+                sub: bestAltOverall > -90 ? `Highest dark-sky alt: ${bestAltOverall.toFixed(1)}°` : "Not visible while Sun < −18°",
+                mode: "hidden",
+                peakAlt: bestAltOverall
+              };
+            }
+            intervals.sort((x, y) => y.peakAlt - x.peakAlt);
+            const best = intervals[0];
+            // Refine start/end to ~1 min precision inside dark window
+            let sMs = best.startMs;
+            if (sMs > darkWinStart) {
+              let lo = Math.max(darkWinStart, sMs - stepMs), hi = sMs;
+              for (let k = 0; k < 8; k++) { const mid = (lo + hi) * 0.5; if (altAt(b, mid) > 0) hi = mid; else lo = mid; }
+              sMs = hi;
+            }
+            let eMs = best.endMs;
+            if (eMs < darkWinEnd) {
+              let lo = eMs, hi = Math.min(darkWinEnd, eMs + stepMs);
+              for (let k = 0; k < 8; k++) { const mid = (lo + hi) * 0.5; if (altAt(b, mid) > 0) lo = mid; else hi = mid; }
+              eMs = lo;
+            }
+            const durMin = Math.max(1, Math.round((eMs - sMs) / 60000));
+            const dh = Math.floor(durMin / 60), dm = durMin % 60;
+            const durStr = dh > 0 ? `${dh}h ${dm}m` : `${dm}m`;
+            const isFull = sMs <= darkWinStart + 60000 && eMs >= darkWinEnd - 60000;
+            return {
+              startMs: sMs,
+              endMs: eMs,
+              peakMs: best.peakMs,
+              peakAlt: best.peakAlt,
+              durMin,
+              mode: "ok",
+              label: `${formatTime12h(new Date(sMs), dayStart)} – ${formatTime12h(new Date(eMs), dayStart)}`,
+              sub: `Peak ${best.peakAlt.toFixed(1)}° at ${formatTime12h(new Date(best.peakMs), dayStart)} · ${durStr}${isFull ? " (all dark night)" : ""}`
+            };
+          }
 
           BODIES.forEach((b) => {
             try {
@@ -7764,9 +8073,10 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
               }
               else if (!b.star && !b.orbit) { try { mtrend = Astronomy.Illumination(bodyId, next).mag - mag; } catch (_e) {} }
               if (dusk && dawn) for (let t = +dusk; t <= +dawn; t += 1800000) tonight = Math.max(tonight, altAt(b, t));
+              const bestWindow = computeBestWindow(b);
 
               nextStatic[b.key] = {
-                mtrend, tonight,
+                mtrend, tonight, bestWindow,
                 curve, peak, minAlt,
                 dayStart,
                 dayEndMs,
@@ -8123,7 +8433,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         if (key === "Sun") return { cls: "solar-warn", label: "⚠ Solar Filter Required" };
         if (key === "Moon") return { cls: "naked", label: "👁 Naked Eye" };
         if (typeof mag !== "number" || !Number.isFinite(mag)) return null;
-        if (mag <= 5.5) return { cls: "naked", label: "👁 Naked Eye" };
+        if (mag < 6.0) return { cls: "naked", label: "👁 Naked Eye" };
         if (mag <= 9.5) return { cls: "bino", label: "🔭 Binoculars" };
         if (mag <= 13.5) return { cls: "scope", label: "🔭 Telescope" };
         return { cls: "dso", label: "🌌 Deep Space / Imaging" };
@@ -8657,10 +8967,38 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           helioPhase = `${live.helioDist.toFixed(3)} AU${pPct}`;
         }
         document.getElementById("detailHelioPhase").textContent = helioPhase;
+
+        // Synced visibility/equipment badge & Best Viewing Window tonight
+        const dObsBadge = document.getElementById("detailObsBadge");
+        if (dObsBadge) {
+          const obsInfo = getObservabilityInfo(st.mag, meta.cat, meta.key);
+          if (obsInfo) {
+            dObsBadge.style.display = "";
+            dObsBadge.className = `obs-badge ${obsInfo.cls}`;
+            dObsBadge.textContent = obsInfo.label;
+          } else {
+            dObsBadge.style.display = "none";
+          }
+        }
+        const bwVal = document.getElementById("detailBestWinVal");
+        const bwSub = document.getElementById("detailBestWinSub");
+        if (bwVal && bwSub) {
+          if (st.bestWindow) {
+            bwVal.textContent = st.bestWindow.label;
+            bwSub.textContent = st.bestWindow.sub || "";
+          } else {
+            bwVal.textContent = "—";
+            bwSub.textContent = "Awaiting ephemeris calculation";
+          }
+        }
+
         const graphKey = `${meta.key}_${st.dayStart ? st.dayStart.getTime() : 0}_${Math.floor(now.getTime() / 60000)}`;
         if (state.lastAltGraphKey !== graphKey) {
           drawAltGraph(st, meta.key);
           state.lastAltGraphKey = graphKey;
+        }
+        if (typeof drawMiniOrrery === "function" && state.detailBody === meta.key) {
+          drawMiniOrrery();
         }
       }
 
@@ -9563,6 +9901,476 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
       }
 
+      /* =========================================================
+       * Interactive 3D Solar System Mini-Orrery (Pure 2D Canvas 3D Projection)
+       * Zero extra WebGL contexts for maximum Android stability.
+       * ========================================================= */
+      const miniOrr = {
+        yaw: 0.62,
+        pitch: 0.56,
+        zoom: 1.0,
+        bodyKey: null,
+        cacheKey: "",
+        bodyOrbitPts: null,
+        periPt: null,
+        earthOrbitPts: null,
+        refOrbits: null,
+        frameRadius: 2.0,
+        bound: false,
+        ro: null,
+        pointers: new Map(),
+        lastPinchDist: 0,
+        touchPinchDist: 0,
+        touchPrev: null,
+        activeTouch: false,
+        rafId: 0
+      };
+
+      const OBL_RAD = 23.4392911 * D2R;
+      const COS_OBL = Math.cos(OBL_RAD), SIN_OBL = Math.sin(OBL_RAD);
+      function eqToEcl3D(v) {
+        if (!v) return [0, 0, 0];
+        const x = v[0], y = v[1], z = v[2];
+        return [x, y * COS_OBL + z * SIN_OBL, -y * SIN_OBL + z * COS_OBL];
+      }
+
+      function miniOrrSamplePlanet(name, perDays, nowMs) {
+        const pts = [];
+        const steps = 96;
+        for (let i = 0; i <= steps; i++) {
+          try {
+            const hv = Astronomy.HelioVector(Astronomy.Body[name], new Date(nowMs + (i / steps - 0.5) * perDays * 86400000));
+            pts.push(eqToEcl3D([hv.x, hv.y, hv.z]));
+          } catch (_e) {}
+        }
+        return pts;
+      }
+
+      function ensureMiniOrrCache(meta, nowMs) {
+        const epochBucket = Math.floor(nowMs / (15 * 86400000));
+        const key = `${meta.key}|${epochBucket}`;
+        if (miniOrr.cacheKey === key && miniOrr.earthOrbitPts) return;
+        miniOrr.cacheKey = key;
+        miniOrr.bodyKey = meta.key;
+        miniOrr.earthOrbitPts = miniOrrSamplePlanet("Earth", 365.25, nowMs);
+        miniOrr.periPt = null;
+        miniOrr.bodyOrbitPts = [];
+        let maxR = 1.65;
+
+        if (meta.orbit) {
+          const o = meta.orbit;
+          const isOpen = o.e >= 0.999;
+          const steps = 160;
+          const q = Math.max(0.05, o.q);
+          if (o.e < 0.999) {
+            const a = q / Math.max(1e-5, 1 - o.e);
+            const n = 0.01720209895 / Math.pow(a, 1.5);
+            for (let i = 0; i <= steps; i++) {
+              const E = (i / steps) * Math.PI * 2;
+              const M = E - o.e * Math.sin(E);
+              const jd = o.tp + M / n;
+              const p = eqToEcl3D(cometHelio(o, jd));
+              if (p.every(Number.isFinite)) miniOrr.bodyOrbitPts.push(p);
+            }
+            const apo = a * (1 + o.e);
+            maxR = apo > 12 ? Math.min(20, Math.max(4.5, q * 6.5)) : Math.max(1.8, apo * 1.15);
+          } else {
+            // Near-parabolic / hyperbolic comets: sample smoothly across ±1.9 rad around perihelion
+            for (let i = 0; i <= steps; i++) {
+              const nu = (i / steps - 0.5) * Math.PI * 1.15;
+              const s = Math.tan(nu * 0.5);
+              const W = 2 * (s + (s * s * s) / 3);
+              const dt = W * Math.pow(q, 1.5) / 0.03649116245;
+              const p = eqToEcl3D(cometHelio(o, o.tp + dt));
+              if (p.every(Number.isFinite)) miniOrr.bodyOrbitPts.push(p);
+            }
+            maxR = Math.max(2.6, Math.min(7.5, q * 6.5));
+          }
+          const periRaw = eqToEcl3D(cometHelio(o, o.tp));
+          if (periRaw.every(Number.isFinite)) miniOrr.periPt = periRaw;
+          // Ensure current live position is framed cleanly if within reasonable range
+          try {
+            const curJd = Astronomy.MakeTime(new Date(nowMs)).tt + 2451545;
+            const curP = eqToEcl3D(cometHelio(o, curJd));
+            const curDist = Math.hypot(curP[0], curP[1], curP[2]);
+            if (Number.isFinite(curDist) && curDist > 0) {
+              maxR = Math.max(maxR, Math.min(isOpen ? 10 : 28, curDist * 1.25));
+            }
+          } catch (_e) {}
+        } else if (meta.isPlanet) {
+          const pDef = PLANETS.find(p => p[0] === meta.key);
+          if (pDef) {
+            miniOrr.bodyOrbitPts = miniOrrSamplePlanet(pDef[0], pDef[1], nowMs);
+            for (const p of miniOrr.bodyOrbitPts) {
+              maxR = Math.max(maxR, Math.hypot(p[0], p[1], p[2]) * 1.08);
+            }
+          }
+        } else {
+          maxR = 1.65;
+        }
+        miniOrr.frameRadius = Math.max(1.35, Math.min(44, maxR));
+
+        // Subtle reference planet rings tailored to scale
+        const refDefs = [
+          ["Mercury", 88, 0.39],
+          ["Venus", 224.7, 0.72],
+          ["Mars", 687, 1.52],
+          ["Jupiter", 4333, 5.2],
+          ["Saturn", 10759, 9.54]
+        ];
+        miniOrr.refOrbits = refDefs
+          .filter(([n, _per, au]) => n !== meta.key && au <= miniOrr.frameRadius * 1.35 && au >= miniOrr.frameRadius * 0.04)
+          .map(([n, per]) => ({ name: n, pts: miniOrrSamplePlanet(n, per, nowMs) }));
+      }
+
+      function scheduleMiniOrrDraw() {
+        if (miniOrr.rafId) return;
+        miniOrr.rafId = requestAnimationFrame(() => {
+          miniOrr.rafId = 0;
+          drawMiniOrrery();
+        });
+      }
+
+      function bindMiniOrrery() {
+        const cv = document.getElementById("detailOrreryCanvas");
+        if (!cv || miniOrr.bound) return;
+        miniOrr.bound = true;
+
+        const resetBtn = document.getElementById("detailOrreryReset");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            miniOrr.yaw = 0.62;
+            miniOrr.pitch = 0.56;
+            miniOrr.zoom = 1.0;
+            scheduleMiniOrrDraw();
+          });
+        }
+
+        // Mouse/pen drag via pointer events (touch handled explicitly for rock-solid pinch-to-zoom)
+        cv.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch") return;
+          cv.classList.add("dragging");
+          miniOrr.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (_err) {}
+        });
+        cv.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          const prev = miniOrr.pointers.get(e.pointerId);
+          if (!prev) return;
+          miniOrr.yaw += (e.clientX - prev.x) * 0.01;
+          miniOrr.pitch = clamp(miniOrr.pitch + (e.clientY - prev.y) * 0.008, -1.42, 1.42);
+          miniOrr.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          scheduleMiniOrrDraw();
+        });
+        const endPtr = (e) => {
+          miniOrr.pointers.delete(e.pointerId);
+          if (!miniOrr.pointers.size) cv.classList.remove("dragging");
+        };
+        cv.addEventListener("pointerup", endPtr);
+        cv.addEventListener("pointercancel", endPtr);
+
+        // Two-finger pinch-to-zoom + 1-finger drag on mobile Android/iOS
+        cv.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches.length) return;
+          miniOrr.activeTouch = true;
+          if (e.touches.length === 1) {
+            miniOrr.touchPinchDist = 0;
+            miniOrr.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            cv.classList.add("dragging");
+          } else if (e.touches.length >= 2) {
+            miniOrr.touchPrev = null;
+            miniOrr.touchPinchDist = Math.hypot(
+              e.touches[1].clientX - e.touches[0].clientX,
+              e.touches[1].clientY - e.touches[0].clientY
+            );
+          }
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        cv.addEventListener("touchmove", (e) => {
+          if (!miniOrr.activeTouch || !e.touches || !e.touches.length) return;
+          if (e.touches.length === 1 && miniOrr.touchPrev) {
+            const dx = e.touches[0].clientX - miniOrr.touchPrev.x;
+            const dy = e.touches[0].clientY - miniOrr.touchPrev.y;
+            miniOrr.yaw += dx * 0.011;
+            miniOrr.pitch = clamp(miniOrr.pitch + dy * 0.009, -1.42, 1.42);
+            miniOrr.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            scheduleMiniOrrDraw();
+          } else if (e.touches.length >= 2) {
+            const dist = Math.hypot(
+              e.touches[1].clientX - e.touches[0].clientX,
+              e.touches[1].clientY - e.touches[0].clientY
+            );
+            if (miniOrr.touchPinchDist > 8 && dist > 8) {
+              miniOrr.zoom = clamp(miniOrr.zoom * (dist / miniOrr.touchPinchDist), 0.35, 6.0);
+              scheduleMiniOrrDraw();
+            }
+            miniOrr.touchPinchDist = dist;
+          }
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        const endTouch = (e) => {
+          if (!e.touches || e.touches.length === 0) {
+            miniOrr.activeTouch = false;
+            miniOrr.touchPrev = null;
+            miniOrr.touchPinchDist = 0;
+            cv.classList.remove("dragging");
+          } else if (e.touches.length === 1) {
+            miniOrr.touchPinchDist = 0;
+            miniOrr.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        };
+        cv.addEventListener("touchend", endTouch, { passive: true });
+        cv.addEventListener("touchcancel", endTouch, { passive: true });
+
+        cv.addEventListener("wheel", (e) => {
+          if (e.cancelable) e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+          miniOrr.zoom = clamp(miniOrr.zoom * factor, 0.35, 6.0);
+          scheduleMiniOrrDraw();
+        }, { passive: false });
+
+        if (typeof ResizeObserver !== "undefined") {
+          miniOrr.ro = new ResizeObserver(() => {
+            if (state.detailBody) scheduleMiniOrrDraw();
+          });
+          miniOrr.ro.observe(cv);
+        }
+      }
+
+      function drawMiniOrrery() {
+        try {
+          const wrap = document.getElementById("detailOrreryWrap");
+          const cv = document.getElementById("detailOrreryCanvas");
+          if (!wrap || !cv || !state.detailBody) return;
+          const meta = BODIES.find(b => b.key === state.detailBody);
+          const show = Boolean(meta && (meta.isPlanet || meta.orbit || meta.key === "Sun" || meta.key === "Moon"));
+          wrap.style.display = show ? "flex" : "none";
+          if (!show || !state.engineReady) return;
+          bindMiniOrrery();
+
+          const rect = cv.getBoundingClientRect();
+          const w = Math.max(220, Math.round(rect.width || cv.clientWidth || 320));
+          const h = Math.max(180, Math.round(rect.height || cv.clientHeight || 240));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+          if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+          const g = cv.getContext("2d");
+          if (!g) return;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const now = getSimTime();
+          const nowMs = +now;
+          ensureMiniOrrCache(meta, nowMs);
+
+          // Deep-space background
+          const bg = g.createRadialGradient(w * 0.5, h * 0.5, 4, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          bg.addColorStop(0, "#0b1120");
+          bg.addColorStop(1, "#03050a");
+          g.fillStyle = bg;
+          g.fillRect(0, 0, w, h);
+
+          // 3D perspective camera projection around Sun (0,0,0)
+          const cyw = Math.cos(miniOrr.yaw), syw = Math.sin(miniOrr.yaw);
+          const cpt = Math.cos(miniOrr.pitch), spt = Math.sin(miniOrr.pitch);
+          const baseScale = (Math.min(w, h) * 0.42 * miniOrr.zoom) / miniOrr.frameRadius;
+          const camDist = miniOrr.frameRadius * 4.4 / Math.max(0.55, Math.pow(miniOrr.zoom, 0.35));
+
+          const project = (pt) => {
+            const x0 = pt[0], y0 = pt[1], z0 = pt[2] || 0;
+            // Rotate around Z (yaw)
+            const x1 = x0 * cyw - y0 * syw;
+            const y1 = x0 * syw + y0 * cyw;
+            const z1 = z0;
+            // Tilt around X (pitch) so z=ecliptic normal leans toward viewer
+            const y2 = y1 * cpt - z1 * spt;
+            const z2 = y1 * spt + z1 * cpt;
+            const persp = camDist / Math.max(0.25, camDist + z2);
+            return [w * 0.5 + x1 * baseScale * persp, h * 0.5 - y2 * baseScale * persp, z2, persp];
+          };
+
+          // Subtle ecliptic reference grid ring (1 AU / frame radius)
+          g.save();
+          g.strokeStyle = "rgba(148,163,184,0.12)";
+          g.lineWidth = 1;
+          for (const f of [0.5, 1.0]) {
+            const rad = miniOrr.frameRadius * f;
+            g.beginPath();
+            for (let i = 0; i <= 64; i++) {
+              const a = (i / 64) * Math.PI * 2;
+              const p = project([Math.cos(a) * rad, Math.sin(a) * rad, 0]);
+              if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
+            }
+            g.stroke();
+          }
+          // Subtle X/Y ecliptic axes
+          g.strokeStyle = "rgba(148,163,184,0.10)";
+          for (const seg of [[[-miniOrr.frameRadius, 0, 0], [miniOrr.frameRadius, 0, 0]], [[0, -miniOrr.frameRadius, 0], [0, miniOrr.frameRadius, 0]]]) {
+            const p0 = project(seg[0]), p1 = project(seg[1]);
+            g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+          }
+          g.restore();
+
+          // Subtle reference planet orbits
+          if (miniOrr.refOrbits) {
+            g.save();
+            g.strokeStyle = "rgba(148,163,184,0.22)";
+            g.lineWidth = 0.9;
+            for (const ro of miniOrr.refOrbits) {
+              if (!ro.pts || ro.pts.length < 2) continue;
+              g.beginPath();
+              for (let i = 0; i < ro.pts.length; i++) {
+                const p = project(ro.pts[i]);
+                if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
+              }
+              g.stroke();
+            }
+            g.restore();
+          }
+
+          // Earth's orbit (always prominent for context)
+          if (miniOrr.earthOrbitPts && miniOrr.earthOrbitPts.length > 1) {
+            g.save();
+            g.strokeStyle = "rgba(56,189,248,0.52)";
+            g.lineWidth = 1.25;
+            g.beginPath();
+            for (let i = 0; i < miniOrr.earthOrbitPts.length; i++) {
+              const p = project(miniOrr.earthOrbitPts[i]);
+              if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]);
+            }
+            g.stroke();
+            g.restore();
+          }
+
+          // Selected object's true 3D orbit: solid above ecliptic (z >= 0), dashed below (z < 0)
+          const orbitCol = meta.cat === "comets" ? "#67e8f9" : (meta.cat === "asteroids" ? "#d6d3d1" : "#e5a93b");
+          if (miniOrr.bodyOrbitPts && miniOrr.bodyOrbitPts.length > 1) {
+            g.save();
+            g.lineWidth = 1.9;
+            g.strokeStyle = orbitCol;
+            for (let i = 1; i < miniOrr.bodyOrbitPts.length; i++) {
+              const a = miniOrr.bodyOrbitPts[i - 1], b = miniOrr.bodyOrbitPts[i];
+              const p0 = project(a), p1 = project(b);
+              const above = (a[2] + b[2]) * 0.5 >= 0;
+              g.globalAlpha = above ? 0.92 : 0.48;
+              g.setLineDash(above ? [] : [4, 4]);
+              g.beginPath();
+              g.moveTo(p0[0], p0[1]);
+              g.lineTo(p1[0], p1[1]);
+              g.stroke();
+            }
+            g.setLineDash([]);
+            g.restore();
+          }
+
+          // Sun glow at origin
+          const sunP = project([0, 0, 0]);
+          const sg = g.createRadialGradient(sunP[0], sunP[1], 0, sunP[0], sunP[1], 14);
+          sg.addColorStop(0, "rgba(255,244,196,1)");
+          sg.addColorStop(0.35, "rgba(255,194,51,0.72)");
+          sg.addColorStop(1, "rgba(255,160,20,0)");
+          g.fillStyle = sg;
+          g.beginPath(); g.arc(sunP[0], sunP[1], 14, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#fff8d6";
+          g.beginPath(); g.arc(sunP[0], sunP[1], 3.8, 0, Math.PI * 2); g.fill();
+
+          // Live Earth marker
+          let earthPt3 = [1, 0, 0];
+          try {
+            const ev = Astronomy.HelioVector(Astronomy.Body.Earth, now);
+            earthPt3 = eqToEcl3D([ev.x, ev.y, ev.z]);
+          } catch (_e) {}
+          const ep = project(earthPt3);
+          g.fillStyle = "#38bdf8";
+          g.beginPath(); g.arc(ep[0], ep[1], 3.8, 0, Math.PI * 2); g.fill();
+          g.font = "600 10px Roboto, sans-serif";
+          g.fillStyle = "rgba(125,211,252,0.92)";
+          g.fillText("Earth", ep[0] + 6, ep[1] + 3);
+
+          // Perihelion marker for comets/asteroids
+          if (miniOrr.periPt) {
+            const pp = project(miniOrr.periPt);
+            g.strokeStyle = "rgba(255,210,117,0.75)";
+            g.lineWidth = 1.2;
+            g.beginPath(); g.arc(pp[0], pp[1], 3.4, 0, Math.PI * 2); g.stroke();
+            g.font = "500 9px Roboto, sans-serif";
+            g.fillStyle = "rgba(255,210,117,0.78)";
+            g.fillText("q", pp[0] + 5, pp[1] - 4);
+          }
+
+          // Live selected object position + drop-line to ecliptic plane for crisp 3D depth perception
+          let selPt3 = null;
+          let liveDistAU = null;
+          if (meta.key === "Sun") {
+            selPt3 = [0, 0, 0];
+            liveDistAU = 0;
+          } else if (meta.key === "Moon") {
+            try {
+              const mv = Astronomy.GeoVector(Astronomy.Body.Moon, now, false);
+              const me = eqToEcl3D([mv.x, mv.y, mv.z]);
+              // Exaggerate lunar orbit visually around Earth for legibility
+              selPt3 = [earthPt3[0] + me[0] * 75, earthPt3[1] + me[1] * 75, earthPt3[2] + me[2] * 75];
+              liveDistAU = Math.hypot(me[0], me[1], me[2]);
+            } catch (_e) {}
+          } else if (meta.orbit) {
+            try {
+              const jd = Astronomy.MakeTime(now).tt + 2451545;
+              selPt3 = eqToEcl3D(cometHelio(meta.orbit, jd));
+              liveDistAU = Math.hypot(selPt3[0], selPt3[1], selPt3[2]);
+            } catch (_e) {}
+          } else if (meta.isPlanet) {
+            try {
+              const hv = Astronomy.HelioVector(Astronomy.Body[meta.key], now);
+              selPt3 = eqToEcl3D([hv.x, hv.y, hv.z]);
+              liveDistAU = Math.hypot(selPt3[0], selPt3[1], selPt3[2]);
+            } catch (_e) {}
+          }
+
+          if (selPt3 && selPt3.every(Number.isFinite) && meta.key !== "Sun") {
+            const sp = project(selPt3);
+            const spPlane = project([selPt3[0], selPt3[1], 0]);
+            if (Math.hypot(sp[0] - spPlane[0], sp[1] - spPlane[1]) > 2) {
+              g.save();
+              g.strokeStyle = selPt3[2] >= 0 ? "rgba(255,210,117,0.42)" : "rgba(148,163,184,0.35)";
+              g.setLineDash([2, 3]);
+              g.lineWidth = 1;
+              g.beginPath(); g.moveTo(sp[0], sp[1]); g.lineTo(spPlane[0], spPlane[1]); g.stroke();
+              g.setLineDash([]);
+              g.fillStyle = "rgba(255,255,255,0.3)";
+              g.beginPath(); g.arc(spPlane[0], spPlane[1], 1.8, 0, Math.PI * 2); g.fill();
+              g.restore();
+            }
+            const halo = g.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], 11);
+            halo.addColorStop(0, "rgba(255,255,255,0.95)");
+            halo.addColorStop(0.45, meta.cat === "comets" ? "rgba(103,232,249,0.55)" : "rgba(229,169,59,0.55)");
+            halo.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = halo;
+            g.beginPath(); g.arc(sp[0], sp[1], 11, 0, Math.PI * 2); g.fill();
+            g.fillStyle = orbitCol;
+            g.beginPath(); g.arc(sp[0], sp[1], 4.2, 0, Math.PI * 2); g.fill();
+            g.font = "700 10.5px Roboto, sans-serif";
+            g.fillStyle = "#f8fafc";
+            g.fillText(meta.key, sp[0] + 7, sp[1] - 4);
+          }
+
+          // Update metadata readout cleanly
+          const metaEl = document.getElementById("detailOrreryMeta");
+          const titleEl = document.getElementById("detailOrreryTitle");
+          if (titleEl) {
+            titleEl.textContent = meta.key === "Moon" ? "3D Earth–Moon View" : `3D Orbit · ${meta.key}`;
+          }
+          if (metaEl) {
+            const parts = [];
+            if (Number.isFinite(liveDistAU)) parts.push(`r = ${liveDistAU.toFixed(meta.key === "Moon" ? 4 : 2)} AU`);
+            if (meta.orbit && Number.isFinite(meta.orbit.i)) parts.push(`i = ${meta.orbit.i.toFixed(1)}°`);
+            if (meta.orbit && Number.isFinite(meta.orbit.e)) parts.push(`e = ${meta.orbit.e.toFixed(3)}`);
+            metaEl.textContent = parts.join(" · ") || `View ${miniOrr.frameRadius.toFixed(1)} AU`;
+          }
+        } catch (_e) {}
+      }
+
       function openDetailModal(bodyKey) {
         state.detailBody = bodyKey;
         const m = BODIES.find(b => b.key === bodyKey);
@@ -9578,6 +10386,9 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
         bindInteractive3DCanvas(dCanvas, dReset);
         ensureDetailCanvasObserver(dCanvas);
+        miniOrr.yaw = 0.62;
+        miniOrr.pitch = 0.56;
+        miniOrr.zoom = 1.0;
         const jWrap = document.getElementById("detailJupMoonsWrap");
         if (jWrap) {
           const isJup = bodyKey === "Jupiter";
@@ -9586,7 +10397,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
             renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
           }
         }
-        // Reveal modal FIRST so #detailCanvas and #altGraph have real visible layout dimensions
+        // Reveal modal FIRST so #detailCanvas, #altGraph and #detailOrreryCanvas have real visible layout dimensions
         document.getElementById("detailModal").classList.add("open");
         detailCanvasLastW = Math.round(dCanvas.getBoundingClientRect().width || 0);
         renderDetailPreviewNow(bodyKey);
@@ -9599,6 +10410,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           if (state.detailBody === bodyKey) {
             renderDetailPreviewNow(bodyKey);
             if (state.staticData[bodyKey]) drawAltGraph(state.staticData[bodyKey], bodyKey);
+            drawMiniOrrery();
           }
         });
       }
@@ -9606,6 +10418,7 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
       function closeDetailModal() {
         closeLocate();
         if (detailPreviewRaf) { cancelAnimationFrame(detailPreviewRaf); detailPreviewRaf = 0; }
+        if (miniOrr.rafId) { cancelAnimationFrame(miniOrr.rafId); miniOrr.rafId = 0; }
         const dCanvas = document.getElementById("detailCanvas");
         const dv = dCanvas ? VIEW3D.get(dCanvas) : null;
         if (dv && dv.animId) { cancelAnimationFrame(dv.animId); dv.animId = 0; }
@@ -9643,10 +10456,36 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
       }
       function switchView(view) { go(view); }
 
+      const searchState = { cat: "all", visibleOnly: false };
+
       function search() {
-        const q = document.getElementById("searchInput").value.trim().toLowerCase();
-        document.getElementById("searchList").innerHTML = BODIES.filter(b => `${b.name} ${b.type}`.toLowerCase().includes(q))
-          .map(b => `<a data-body="${b.key}" data-act="details">${b.name} (${b.type})</a>`).join("") || "No object by that name.";
+        const inputEl = document.getElementById("searchInput");
+        const listEl = document.getElementById("searchList");
+        const countEl = document.getElementById("searchCount");
+        if (!inputEl || !listEl) return;
+        const q = inputEl.value.trim().toLowerCase();
+        const matches = BODIES.filter(b => {
+          if (searchState.cat !== "all" && b.cat !== searchState.cat) return false;
+          const live = state.liveData[b.key];
+          if (searchState.visibleOnly && (!live || !live.isAbove)) return false;
+          if (!q) return true;
+          return `${b.name} ${b.key} ${b.type} ${CATS[b.cat] || ""}`.toLowerCase().includes(q);
+        });
+        if (countEl) {
+          countEl.textContent = `${matches.length} ${matches.length === 1 ? "object" : "objects"}${searchState.visibleOnly ? " visible now" : ""}`;
+        }
+        const esc = s => String(s || "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+        listEl.innerHTML = matches.map(b => {
+          const live = state.liveData[b.key] || {};
+          const st = state.staticData[b.key] || {};
+          const isUp = Boolean(live.isAbove);
+          const altTxt = Number.isFinite(live.altitude) ? `Alt ${live.altitude >= 0 ? "+" : ""}${live.altitude.toFixed(1)}°` : "Alt —";
+          const magVal = Number.isFinite(live.mag) ? live.mag : (Number.isFinite(st.mag) ? st.mag : NaN);
+          const magTxt = Number.isFinite(magVal) ? `Mag ${magVal >= 0 ? "+" : ""}${magVal.toFixed(1)}` : "Mag —";
+          const obsInfo = getObservabilityInfo(magVal, b.cat, b.key);
+          const badgeHtml = obsInfo ? `<span class="obs-badge ${obsInfo.cls}">${esc(obsInfo.label)}</span>` : "";
+          return `<a class="search-row" data-body="${esc(b.key)}" data-act="details"><div class="search-row-main"><span class="search-dot${isUp ? " up" : ""}" aria-hidden="true"></span><div class="search-row-text"><span class="search-row-name">${esc(b.name)}</span><span class="search-row-type">${esc(b.type)}</span></div></div><div class="search-row-meta"><div class="search-row-nums"><span class="search-alt ${isUp ? "up" : "down"}">${altTxt}</span><span class="search-mag">${magTxt}</span></div>${badgeHtml}</div></a>`;
+        }).join("") || `<div class="search-empty">No matching objects${searchState.visibleOnly ? " currently above the horizon" : ""}.</div>`;
       }
 
       function bindShell() {
@@ -9660,6 +10499,27 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         $("menuBtn").onclick = () => $("drawer").classList.toggle("open");
         $("searchInput").oninput = search;
         $("searchClose").onclick = () => $("searchModal").classList.remove("open");
+        const sFilters = $("searchFilters");
+        if (sFilters) {
+          sFilters.addEventListener("click", e => {
+            const catBtn = e.target.closest("[data-scat]");
+            if (catBtn) {
+              e.stopPropagation();
+              searchState.cat = catBtn.dataset.scat || "all";
+              sFilters.querySelectorAll("[data-scat]").forEach(btn => btn.classList.toggle("active", btn === catBtn));
+              search();
+              return;
+            }
+            const visBtn = e.target.closest("#searchVisToggle");
+            if (visBtn) {
+              e.stopPropagation();
+              searchState.visibleOnly = !searchState.visibleOnly;
+              visBtn.classList.toggle("active", searchState.visibleOnly);
+              visBtn.setAttribute("aria-pressed", String(searchState.visibleOnly));
+              search();
+            }
+          });
+        }
         document.addEventListener("keydown", e => { if (e.key === "Escape") { $("searchModal").classList.remove("open"); $("drawer").classList.remove("open"); } });
         document.addEventListener("click", e => {
           const t = e.target.closest("[data-go],[data-act]");
