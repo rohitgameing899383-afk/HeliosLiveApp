@@ -9705,6 +9705,11 @@ html.night .mini-orrery-stage{border-color:#3a1412}
                 renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), now);
               }
             }
+
+            const sModal = document.getElementById("searchModal");
+            if (sModal && sModal.classList.contains("open")) {
+              search(false);
+            }
           } else {
             // Ultra-light 50ms / 20Hz live path (only visible cards + open detail modal + AR pointer)
             computeLivePositions(now, collectFastTickKeys());
@@ -10456,36 +10461,59 @@ html.night .mini-orrery-stage{border-color:#3a1412}
       }
       function switchView(view) { go(view); }
 
-      const searchState = { cat: "all", visibleOnly: false };
+      const searchState = { cat: "all", visibleOnly: false, lastSig: "" };
 
-      function search() {
+      function isBodyAboveHorizon(b) {
+        const live = b && state.liveData ? state.liveData[b.key] : null;
+        return Boolean(live && Number.isFinite(live.altitude) && live.altitude > 0);
+      }
+
+      function search(force) {
         const inputEl = document.getElementById("searchInput");
         const listEl = document.getElementById("searchList");
         const countEl = document.getElementById("searchCount");
+        const visBtn = document.getElementById("searchVisToggle");
         if (!inputEl || !listEl) return;
+        const onlyAbove = Boolean(searchState.visibleOnly);
+        if (visBtn) {
+          visBtn.classList.toggle("active", onlyAbove);
+          visBtn.setAttribute("aria-pressed", String(onlyAbove));
+        }
+        if (state.engineReady && Object.keys(state.liveData).length < BODIES.length) {
+          computeLivePositions(getSimTime(), null);
+        }
         const q = inputEl.value.trim().toLowerCase();
         const matches = BODIES.filter(b => {
           if (searchState.cat !== "all" && b.cat !== searchState.cat) return false;
-          const live = state.liveData[b.key];
-          if (searchState.visibleOnly && (!live || !live.isAbove)) return false;
+          if (onlyAbove && !isBodyAboveHorizon(b)) return false;
           if (!q) return true;
           return `${b.name} ${b.key} ${b.type} ${CATS[b.cat] || ""}`.toLowerCase().includes(q);
         });
         if (countEl) {
-          countEl.textContent = `${matches.length} ${matches.length === 1 ? "object" : "objects"}${searchState.visibleOnly ? " visible now" : ""}`;
+          countEl.textContent = `${matches.length} ${matches.length === 1 ? "object" : "objects"}${onlyAbove ? " visible now" : ""}`;
         }
+        const sig = `${searchState.cat}|${onlyAbove ? 1 : 0}|${q}|` + matches.map(b => {
+          const live = state.liveData[b.key] || {};
+          const st = state.staticData[b.key] || {};
+          const altK = Number.isFinite(live.altitude) ? live.altitude.toFixed(1) : "n";
+          const magV = Number.isFinite(live.mag) ? live.mag : (Number.isFinite(st.mag) ? st.mag : NaN);
+          const magK = Number.isFinite(magV) ? magV.toFixed(1) : "n";
+          return `${b.key}:${altK}:${magK}`;
+        }).join(",");
+        if (!force && sig === searchState.lastSig) return;
+        searchState.lastSig = sig;
         const esc = s => String(s || "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
         listEl.innerHTML = matches.map(b => {
           const live = state.liveData[b.key] || {};
           const st = state.staticData[b.key] || {};
-          const isUp = Boolean(live.isAbove);
+          const isUp = isBodyAboveHorizon(b);
           const altTxt = Number.isFinite(live.altitude) ? `Alt ${live.altitude >= 0 ? "+" : ""}${live.altitude.toFixed(1)}°` : "Alt —";
           const magVal = Number.isFinite(live.mag) ? live.mag : (Number.isFinite(st.mag) ? st.mag : NaN);
           const magTxt = Number.isFinite(magVal) ? `Mag ${magVal >= 0 ? "+" : ""}${magVal.toFixed(1)}` : "Mag —";
           const obsInfo = getObservabilityInfo(magVal, b.cat, b.key);
           const badgeHtml = obsInfo ? `<span class="obs-badge ${obsInfo.cls}">${esc(obsInfo.label)}</span>` : "";
           return `<a class="search-row" data-body="${esc(b.key)}" data-act="details"><div class="search-row-main"><span class="search-dot${isUp ? " up" : ""}" aria-hidden="true"></span><div class="search-row-text"><span class="search-row-name">${esc(b.name)}</span><span class="search-row-type">${esc(b.type)}</span></div></div><div class="search-row-meta"><div class="search-row-nums"><span class="search-alt ${isUp ? "up" : "down"}">${altTxt}</span><span class="search-mag">${magTxt}</span></div>${badgeHtml}</div></a>`;
-        }).join("") || `<div class="search-empty">No matching objects${searchState.visibleOnly ? " currently above the horizon" : ""}.</div>`;
+        }).join("") || `<div class="search-empty">No matching objects${onlyAbove ? " currently above the horizon" : ""}.</div>`;
       }
 
       function bindShell() {
@@ -10497,37 +10525,42 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           try { localStorage.setItem("helios_night", on ? "1" : "0"); } catch (_e) {}
         };
         $("menuBtn").onclick = () => $("drawer").classList.toggle("open");
-        $("searchInput").oninput = search;
+        $("searchInput").oninput = () => search(true);
         $("searchClose").onclick = () => $("searchModal").classList.remove("open");
         const sFilters = $("searchFilters");
         if (sFilters) {
           sFilters.addEventListener("click", e => {
-            const catBtn = e.target.closest("[data-scat]");
+            const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+            const catBtn = targetEl ? targetEl.closest("[data-scat]") : null;
             if (catBtn) {
               e.stopPropagation();
               searchState.cat = catBtn.dataset.scat || "all";
               sFilters.querySelectorAll("[data-scat]").forEach(btn => btn.classList.toggle("active", btn === catBtn));
-              search();
-              return;
+              search(true);
             }
-            const visBtn = e.target.closest("#searchVisToggle");
-            if (visBtn) {
-              e.stopPropagation();
-              searchState.visibleOnly = !searchState.visibleOnly;
-              visBtn.classList.toggle("active", searchState.visibleOnly);
-              visBtn.setAttribute("aria-pressed", String(searchState.visibleOnly));
-              search();
-            }
+          });
+        }
+        const visToggleBtn = $("searchVisToggle");
+        if (visToggleBtn && !visToggleBtn.dataset.bound) {
+          visToggleBtn.dataset.bound = "1";
+          visToggleBtn.addEventListener("click", e => {
+            e.preventDefault();
+            e.stopPropagation();
+            searchState.visibleOnly = !searchState.visibleOnly;
+            visToggleBtn.classList.toggle("active", searchState.visibleOnly);
+            visToggleBtn.setAttribute("aria-pressed", String(searchState.visibleOnly));
+            search(true);
           });
         }
         document.addEventListener("keydown", e => { if (e.key === "Escape") { $("searchModal").classList.remove("open"); $("drawer").classList.remove("open"); } });
         document.addEventListener("click", e => {
-          const t = e.target.closest("[data-go],[data-act]");
+          const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+          const t = targetEl ? targetEl.closest("[data-go],[data-act]") : null;
           if (!t) return;
           $("drawer").classList.remove("open"); $("searchModal").classList.remove("open");
           const goto = t.dataset.go, act = t.dataset.act;
           if (goto === "settings") return openLocationModal();
-          if (goto === "search") { $("searchModal").classList.add("open"); search(); return $("searchInput").focus(); }
+          if (goto === "search") { $("searchModal").classList.add("open"); search(true); return $("searchInput").focus(); }
           if (goto) return go(goto);
           const key = t.closest("[data-body]").dataset.body;
           if (act === "pin") {
