@@ -18,6 +18,13 @@
 
   <!-- 100% Real-Time Astronomical Engine (jsDelivr CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+  <script>
+    if (typeof window.Astronomy === "undefined") {
+      const s = document.createElement("script");
+      s.src = "https://unpkg.com/astronomy-engine@2.1.19/astronomy.browser.min.js";
+      document.head.appendChild(s);
+    }
+  </script>
 
   <!-- Three.js (jsDelivr CDN, ES Module) for Photorealistic 3D Textured Bodies -->
   <script type="module">
@@ -364,7 +371,7 @@ body[data-page="tonight"] .highlights-banner{display:flex}
 .atmos-card{background:#181818;border:1px solid rgba(125,211,252,.28);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .atmos-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .atmos-title{font-size:.84rem;font-weight:700;color:var(--text-primary)}
-.atmos-badge{font-family:var(--font-mono);font-size:.7rem;font-weight:600;color:var(--gold);background:rgba(229,169,59,.12);border:1px solid rgba(229,169,59,.35);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
+.atmos-badge{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.7rem;font-weight:600;color:var(--gold);background:rgba(229,169,59,.12);border:1px solid rgba(229,169,59,.35);border-radius:6px;padding:2px 7px;font-variant-numeric:tabular-nums}
 .atmos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn-weather{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:8px 12px;border-radius:7px;border:1px solid rgba(125,211,252,.4);background:rgba(125,211,252,.1);color:#bae6fd;font-size:.82rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
 .btn-weather:hover{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.6)}
@@ -1368,8 +1375,10 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           depth++;
         }
         if (depth > stack.length) { // closed with an on-screen button: drop the spare entries
+          const delta = stack.length - depth;
+          depth = stack.length;
           rewinding = true;
-          history.go(stack.length - depth);
+          history.go(delta);
         }
       }
 
@@ -1395,7 +1404,7 @@ html.night .mini-orrery-stage{border-color:#3a1412}
   <script>
     (function () {
       "use strict";
-      const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML; // captured before any DOM changes
+      const PRISTINE = "<!doctype html>\n" + document.documentElement.outerHTML.replace(/<html([^>]*)\sclass="[^"]*"/i, "<html$1"); // captured before any DOM changes
 
       /* =========================================================
        * Constants & Catalog
@@ -8195,9 +8204,6 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           }
         }
 
-        const countAboveEl = document.getElementById("countAbove");
-        if (countAboveEl) countAboveEl.textContent = String(aboveCount);
-
         return moonPhaseDeg;
         } catch (_e) {
           return state.summaryData.moonPhaseDeg || 0;
@@ -8483,6 +8489,11 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           arrow(ref.atrend, live.azimuth < 180, live.azimuth < 180 ? "Rising" : "Setting");
           ref.mag.textContent = formatMagnitude(st.mag);
           if (Math.abs(st.mtrend) > 0.001) arrow(ref.mtrend, st.mtrend < 0, st.mtrend < 0 ? "Brightening" : "Fading");
+          else if (ref.mtrend) {
+            ref.mtrend.textContent = "";
+            ref.mtrend.className = "";
+            ref.mtrend.title = "";
+          }
 
           const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !st.riseDate && !st.setDate;
           const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !st.riseDate && !st.setDate);
@@ -8645,6 +8656,58 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           phaseFrac: state.liveData.Moon ? state.liveData.Moon.phaseFraction : 1,
           ringTiltDeg: state.staticData.Saturn ? state.staticData.Saturn.ringTilt : 18
         });
+
+        const listEl = document.getElementById("radarBodyList");
+        let dynRow = document.getElementById("radarDynamicSelectedRow");
+        if (meta.star || meta.orbit) {
+          if (listEl && !dynRow) {
+            dynRow = document.createElement("button");
+            dynRow.type = "button";
+            dynRow.id = "radarDynamicSelectedRow";
+            dynRow.className = "inspector-row selected";
+            const left = document.createElement("span");
+            left.className = "inspector-row-left";
+            const dot = document.createElement("span");
+            dot.className = "inspector-dot";
+            dot.setAttribute("data-role", "dot");
+            const name = document.createElement("span");
+            name.className = "inspector-name";
+            name.setAttribute("data-role", "name");
+            left.appendChild(dot);
+            left.appendChild(name);
+            const right = document.createElement("span");
+            right.className = "inspector-row-right";
+            const alt = document.createElement("span");
+            alt.setAttribute("data-role", "alt");
+            const dir = document.createElement("span");
+            dir.setAttribute("data-role", "dir");
+            dir.style.color = "var(--text-muted)";
+            dir.style.width = "32px";
+            dir.style.textAlign = "right";
+            right.appendChild(alt);
+            right.appendChild(dir);
+            dynRow.appendChild(left);
+            dynRow.appendChild(right);
+            listEl.insertBefore(dynRow, listEl.firstChild);
+          }
+          if (dynRow) {
+            dynRow.classList.add("selected");
+            dynRow.dataset.body = meta.key;
+            const dotEl = dynRow.querySelector('[data-role="dot"]');
+            const nameEl = dynRow.querySelector('[data-role="name"]');
+            const altRowEl = dynRow.querySelector('[data-role="alt"]');
+            const dirRowEl = dynRow.querySelector('[data-role="dir"]');
+            if (dotEl) dotEl.style.background = meta.color;
+            if (nameEl) nameEl.textContent = meta.name;
+            if (altRowEl) {
+              altRowEl.textContent = Number.isFinite(live.altitude) ? `${live.altitude >= 0 ? "+" : ""}${live.altitude.toFixed(1)}°` : "—";
+              altRowEl.style.color = live.isAbove ? "var(--above-green)" : "var(--below-red)";
+            }
+            if (dirRowEl) dirRowEl.textContent = getCompassDir(live.azimuth);
+          }
+        } else if (dynRow) {
+          dynRow.remove();
+        }
 
         BODIES.forEach((b) => {
           const rowRef = state.radarRowRefs[b.key];
@@ -10397,8 +10460,19 @@ html.night .mini-orrery-stage{border-color:#3a1412}
         const jWrap = document.getElementById("detailJupMoonsWrap");
         if (jWrap) {
           const isJup = bodyKey === "Jupiter";
+          const showJup = isJup && state.showJupMoonsDetail;
           jWrap.style.display = isJup ? "block" : "none";
-          if (isJup && state.showJupMoonsDetail) {
+          const dJupBtn = document.getElementById("detailJupMoonsToggle");
+          const dJupPanel = document.getElementById("detailJupMoonsPanel");
+          if (dJupBtn) {
+            dJupBtn.classList.toggle("active", showJup);
+            dJupBtn.setAttribute("aria-expanded", showJup ? "true" : "false");
+            dJupBtn.textContent = showJup
+              ? "Hide Moons (Io, Europa, Ganymede, Callisto)"
+              : "Show Moons (Io, Europa, Ganymede, Callisto)";
+          }
+          if (dJupPanel) dJupPanel.classList.toggle("open", showJup);
+          if (showJup) {
             renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
           }
         }
@@ -10569,7 +10643,10 @@ html.night .mini-orrery-stage{border-color:#3a1412}
           }
           if (act === "map") {
             state.selectedBody = key;
-            if (state.liveData[key] && !state.liveData[key].isAbove && !state.showBelowRadar) $("toggleBelowBtn").click();
+            if (state.liveData[key] && !state.liveData[key].isAbove && !state.showBelowRadar) {
+              const tb = $("toggleBelowBtn");
+              if (tb) tb.click();
+            }
             return go("radar");
           }
           if (act === "tracker") {
@@ -10605,19 +10682,6 @@ html.night .mini-orrery-stage{border-color:#3a1412}
       }
 
       function bindEvents() {
-        // Filter tabs
-        document.querySelectorAll(".filter-tab").forEach((tab) => {
-          tab.addEventListener("click", () => {
-            state.filter = tab.dataset.filter;
-            document.querySelectorAll(".filter-tab").forEach((t) => {
-              const active = t === tab;
-              t.classList.toggle("active", active);
-              t.setAttribute("aria-selected", active ? "true" : "false");
-            });
-            updateCardsUI();
-          });
-        });
-
         const msTickToggle = document.getElementById("msTickToggle");
         if (msTickToggle) {
           msTickToggle.checked = Boolean(state.navalMsTick);
@@ -10856,10 +10920,13 @@ html.night .mini-orrery-stage{border-color:#3a1412}
             if (state.view === "radar") drawSkyDome();
             if (state.page === "events" && typeof drawEclipseViz === "function") drawEclipseViz();
             if (state.page === "solar") drawOrrery();
-            if (state.detailBody && state.staticData[state.detailBody]) {
-              drawAltGraph(state.staticData[state.detailBody], state.detailBody);
-              if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
-                renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
+            if (state.detailBody) {
+              drawMiniOrrery();
+              if (state.staticData[state.detailBody]) {
+                drawAltGraph(state.staticData[state.detailBody], state.detailBody);
+                if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
+                  renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
+                }
               }
             }
             if (state.showJupMoonsCard && state.cardRefs.Jupiter && state.cardRefs.Jupiter.jupCanvas) {
@@ -11084,23 +11151,41 @@ html.night .mini-orrery-stage{border-color:#3a1412}
         bindExtras();
         go("home");
 
+        const bootEngine = () => {
+          state.engineReady = true;
+          if (window.THREE) initThreeEngine();
+          buildObserver();
+          state.forceSlowUpdate = true;
+          tick();
+          restartTickTimer();
+
+          // Only request GPS automatically on first launch when no location is saved yet
+          if (!state.hasSavedLocation) {
+            requestGpsSilently();
+          }
+        };
+
         if (typeof window.Astronomy === "undefined") {
-          document.getElementById("cdnError").style.display = "block";
-          if (typeof window.__heliosDismissSplash === "function") window.__heliosDismissSplash();
+          let tries = 0;
+          const maxTries = 15;
+          const checkAstronomy = () => {
+            if (typeof window.Astronomy !== "undefined") {
+              bootEngine();
+              return;
+            }
+            tries++;
+            if (tries >= maxTries) {
+              document.getElementById("cdnError").style.display = "block";
+              if (typeof window.__heliosDismissSplash === "function") window.__heliosDismissSplash();
+              return;
+            }
+            setTimeout(checkAstronomy, 200);
+          };
+          setTimeout(checkAstronomy, 200);
           return;
         }
 
-        state.engineReady = true;
-        if (window.THREE) initThreeEngine();
-        buildObserver();
-        state.forceSlowUpdate = true;
-        tick();
-        restartTickTimer();
-
-        // Only request GPS automatically on first launch when no location is saved yet
-        if (!state.hasSavedLocation) {
-          requestGpsSilently();
-        }
+        bootEngine();
       }
 
       if (document.readyState === "loading") {
