@@ -232,8 +232,8 @@ body[data-page="tonight"] .watchlist-section{display:block}
 .vis-stage{position:relative;display:inline-block;margin:auto;line-height:0;border-radius:6px;overflow:hidden}
 .vis-stage canvas{display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .vis-stage canvas.dragging{cursor:grabbing}
-#detailModal .planet-canvas-wrap{position:relative;display:inline-block;line-height:0;border-radius:6px;overflow:hidden}
-#detailCanvas.planet-canvas{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#detailModal .planet-canvas-wrap{position:relative;display:inline-block;flex-shrink:0;line-height:0;border-radius:6px;overflow:hidden}
+#detailCanvas.planet-canvas{display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #detailCanvas.planet-canvas.dragging{cursor:grabbing}
 .reset-3d-btn{position:absolute;top:6px;right:6px;z-index:4;display:none;align-items:center;gap:4px;background:rgba(20,20,20,.82);border:1px solid rgba(229,169,59,.55);color:#ffd275;border-radius:4px;padding:3px 7px;font-size:.66rem;font-weight:700;line-height:1.2;backdrop-filter:blur(4px);cursor:pointer;transition:background-color .15s,border-color .15s}
 .reset-3d-btn:hover{background:rgba(229,169,59,.22);border-color:var(--gold)}
@@ -1039,7 +1039,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       <div class="modal-header">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="planet-canvas-wrap">
-            <canvas id="detailCanvas" class="planet-canvas" width="60" height="60"></canvas>
+            <canvas id="detailCanvas" class="planet-canvas" width="280" height="280"></canvas>
             <button type="button" class="reset-3d-btn" id="detailReset3dBtn" aria-label="Reset 3D view">⟲ Reset View</button>
           </div>
           <div style="min-width:0;">
@@ -1861,7 +1861,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           pts.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])));
           g.stroke();
 
-          // Rise, Transit (Peak), Set markers inside the 24h window
+          // Rise, Transit, Set markers inside the 24h window (single canonical Transit timestamp)
           const markers = [];
           const riseMs = (st.riseDate && Number.isFinite(+st.riseDate) && +st.riseDate >= t0 && +st.riseDate <= t1)
             ? +st.riseDate
@@ -1869,10 +1869,16 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const setMs = (st.setDate && Number.isFinite(+st.setDate) && +st.setDate >= t0 && +st.setDate <= t1)
             ? +st.setDate
             : findCurveCrossing(pts, -1);
-          const peakValid = st.peak && st.peak.time && Number.isFinite(+st.peak.time) && Number.isFinite(st.peak.alt);
-          const peakMs = (peakValid && +st.peak.time >= t0 && +st.peak.time <= t1) ? +st.peak.time : null;
+          const transitRef = (st.transitDate && Number.isFinite(+st.transitDate))
+            ? +st.transitDate
+            : (st.peak && st.peak.time && Number.isFinite(+st.peak.time) ? +st.peak.time : null);
+          const transitAlt = (st.peak && Number.isFinite(st.peak.alt))
+            ? st.peak.alt
+            : (Number.isFinite(st.transitAlt) ? st.transitAlt : null);
           if (riseMs !== null && Number.isFinite(riseMs)) markers.push({ type: "Rise", ms: riseMs, alt: 0, col: "#d7e8d0" });
-          if (peakMs !== null && Number.isFinite(peakMs)) markers.push({ type: "Peak", ms: peakMs, alt: st.peak.alt, col: "#ffd275" });
+          if (transitRef !== null && transitRef >= t0 && transitRef <= t1 && Number.isFinite(transitAlt)) {
+            markers.push({ type: "Transit", ms: transitRef, alt: transitAlt, col: "#ffd275" });
+          }
           if (setMs !== null && Number.isFinite(setMs)) markers.push({ type: "Set", ms: setMs, alt: 0, col: "#ff9c8a" });
 
           // Collision-free label layout reserving Horizon 0° bounding box
@@ -1895,7 +1901,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             const clampedX = Math.max(padL + halfW + 4, Math.min(w - padR - halfW - 4, mx));
             const tiers = m.type === "Set"
               ? [16, -11, 28, -23, 40, -35]
-              : m.type === "Peak"
+              : m.type === "Transit"
                 ? [-12, 16, -24, 28, -36, 40]
                 : [-11, 16, -23, 28, -35, 40];
 
@@ -3105,8 +3111,14 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function repaintVisibleBodyCanvases(targetKey) {
+        const dModal = document.getElementById("detailModal");
+        const isDetailOpen = Boolean(dModal && dModal.classList.contains("open") && state.detailBody === targetKey);
         document.querySelectorAll(`canvas[data-k="${targetKey}"]`).forEach((cv) => {
-          renderBodyCanvas(cv, targetKey);
+          if (cv.id === "detailCanvas" && isDetailOpen && typeof renderDetailPreviewNow === "function") {
+            renderDetailPreviewNow(targetKey);
+          } else {
+            renderBodyCanvas(cv, targetKey);
+          }
         });
       }
 
@@ -3642,7 +3654,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function canRender3D(key) {
-        if (!GL3D.ready || !window.THREE) return false;
+        if (!GL3D.ready || !GL3D.renderer || !window.THREE) return false;
+        try {
+          const gl = GL3D.renderer.getContext && GL3D.renderer.getContext();
+          if (gl && gl.isContextLost && gl.isContextLost()) return false;
+        } catch (_e) { return false; }
         if (!GL3D.tex[key]) return false;
         if (key === "Saturn" && !GL3D.tex.SaturnRing) return false;
         return true;
@@ -3936,16 +3952,23 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           GL3D.bodyMesh.visible = true;
         }
 
-        GL3D.renderer.render(GL3D.scene, GL3D.camera);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const target = Math.round(S * dpr);
-        if (outCanvas.width !== target || outCanvas.height !== target) outCanvas.width = outCanvas.height = target;
-        const g = outCanvas.getContext("2d");
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.drawImage(GL3D.renderer.domElement, 0, 0, S, S);
-        if (key === "Sun" && !isCustom) drawSunScaleMarkers(g, GL3D.sunPxR);
-        if (typeof window.__heliosDismissSplash === "function") window.__heliosDismissSplash();
-        return true;
+        try {
+          GL3D.renderer.render(GL3D.scene, GL3D.camera);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const target = Math.round(S * dpr);
+          if (outCanvas.width !== target || outCanvas.height !== target) outCanvas.width = outCanvas.height = target;
+          const g = outCanvas.getContext("2d");
+          if (!g) return false;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.fillStyle = "#05060a";
+          g.fillRect(0, 0, S, S);
+          g.drawImage(GL3D.renderer.domElement, 0, 0, S, S);
+          if (key === "Sun" && !isCustom) drawSunScaleMarkers(g, GL3D.sunPxR);
+          if (typeof window.__heliosDismissSplash === "function") window.__heliosDismissSplash();
+          return true;
+        } catch (_err) {
+          return false;
+        }
       }
 
       window.addEventListener("helios-three-ready", initThreeEngine);
@@ -4971,12 +4994,17 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         return base;
       }
       function blit(canvas, img) {
+        if (!canvas || !img || !img.width || !img.height) return false;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const target = Math.round(S * dpr);
         if (canvas.width !== target || canvas.height !== target) canvas.width = canvas.height = target;
         const g = canvas.getContext("2d");
+        if (!g) return false;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.fillStyle = "#05060a";
+        g.fillRect(0, 0, S, S);
         g.drawImage(img, 0, 0, S, S);
+        return true;
       }
       function renderBodyCanvas(canvas, key) {
         if (!canvas) return;
@@ -4992,17 +5020,24 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         QUEUE.set(canvas, key);
       }
       function paintNext() {
-        const [canvas, key] = QUEUE.entries().next().value;
+        const first = QUEUE.entries().next();
+        if (first.done) return;
+        const [canvas, key] = first.value;
         QUEUE.delete(canvas);
-        const v = VIEW3D.get(canvas);
-        if (v && !isDefaultView3D(v)) {
-          renderInteractive3D(canvas);
-        } else {
-          const id = artKey(key, 0);
-          ART[id] = ART[id] || artFor(key, 0);
-          if (canvas.dataset.k === key) blit(canvas, ART[id]);
+        try {
+          const v = VIEW3D.get(canvas);
+          if (v && !isDefaultView3D(v)) {
+            renderInteractive3D(canvas);
+          } else {
+            const id = artKey(key, 0);
+            ART[id] = ART[id] || artFor(key, 0);
+            if (canvas.dataset.k === key) blit(canvas, ART[id]);
+          }
+        } catch (_err) {
+          // Keep queue draining even if a single canvas render fails
+        } finally {
+          if (QUEUE.size) setTimeout(paintNext, 0);
         }
-        if (QUEUE.size) setTimeout(paintNext, 0);
       }
       function animateSun() {
         const list = [...document.querySelectorAll('canvas[data-k="Sun"]')].filter(c => c.getClientRects().length);
@@ -6936,7 +6971,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 if (curve[ci][1] < minAlt) minAlt = curve[ci][1];
               }
 
-              // Strictly align Rise, Transit (Peak), Set, and Max Alt to the SAME local 24h day [00:00, 24:00]
+              // Strictly align Rise, Transit, Set, and Max Alt to the SAME local 24h day [00:00, 24:00]
               const inDay = d => d && Number.isFinite(+d) && +d >= dayStartMs && +d <= dayEndMs;
               if (b.orbit) {
                 riseDate = crossing(b, curve, 1);
@@ -6951,9 +6986,8 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 setDate = inDay(setDate) ? setDate : crossing(b, curve, -1);
                 if (inDay(transitDate)) {
                   const exactAlt = altAt(b, +transitDate);
-                  if (Number.isFinite(exactAlt) && exactAlt >= peak.alt) {
-                    peak = { time: transitDate, alt: exactAlt };
-                  }
+                  const baseAlt = Number.isFinite(exactAlt) ? exactAlt : (Number.isFinite(transitAlt) ? transitAlt : peak.alt);
+                  peak = { time: transitDate, alt: baseAlt };
                 } else {
                   const inner = +peak.time - dayStartMs > 60000 && dayEndMs - +peak.time > 60000;
                   transitDate = inner ? peak.time : null;
@@ -6961,11 +6995,13 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 transitAlt = peak.alt;
               }
 
-              // Guarantee peak.alt is always >= every point sampled in today's curve
+              // Guarantee numeric peak.alt >= every sampled curve point WITHOUT altering the canonical transitDate timestamp
+              let maxAlt = Number.isFinite(peak.alt) ? peak.alt : -90;
               for (let ci = 0; ci < curve.length; ci++) {
-                if (curve[ci][1] > peak.alt) peak = { time: new Date(curve[ci][0]), alt: curve[ci][1] };
+                if (curve[ci][1] > maxAlt) maxAlt = curve[ci][1];
               }
-              transitAlt = peak.alt;
+              peak = { time: transitDate || peak.time, alt: maxAlt };
+              transitAlt = maxAlt;
 
               let dayTransitAz = null;
               const azRefTime = transitDate || peak.time;
@@ -7399,7 +7435,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !st.riseDate && !st.setDate;
           const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !st.riseDate && !st.setDate);
           const dayRise = st.riseDate || null;
-          const dayTransit = st.transitDate || null;
+          const dayTransit = st.transitDate || (st.peak && st.peak.time && Number.isFinite(+st.peak.time) ? st.peak.time : null);
           const daySet = st.setDate || null;
 
           ref.rise.textContent = dayRise ? formatTime12h(dayRise, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
@@ -8726,9 +8762,69 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         document.getElementById("locationModal").classList.remove("open");
       }
 
+      let detailPreviewRaf = 0;
+      let detailCanvasRO = null;
+      let detailCanvasLastW = 0;
+
+      function ensureDetailCanvasObserver(dCanvas) {
+        if (!dCanvas || typeof ResizeObserver === "undefined" || dCanvas.dataset.roBound) return;
+        dCanvas.dataset.roBound = "1";
+        detailCanvasRO = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          const w = entry ? Math.round(entry.contentRect.width) : Math.round(dCanvas.getBoundingClientRect().width);
+          if (w > 0 && w !== detailCanvasLastW && state.detailBody) {
+            detailCanvasLastW = w;
+            renderDetailPreviewNow(state.detailBody);
+          } else if (w === 0) {
+            detailCanvasLastW = 0;
+          }
+        });
+        detailCanvasRO.observe(dCanvas);
+      }
+
+      function renderDetailPreviewNow(bodyKey) {
+        const dCanvas = document.getElementById("detailCanvas");
+        if (!dCanvas || !bodyKey) return;
+        const dReset = document.getElementById("detailReset3dBtn");
+        dCanvas.dataset.k = bodyKey;
+        QUEUE.delete(dCanvas);
+        const dv = getView3D(dCanvas);
+        bindInteractive3DCanvas(dCanvas, dReset);
+        ensureDetailCanvasObserver(dCanvas);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const target = Math.round(S * dpr);
+        if (dCanvas.width !== target || dCanvas.height !== target) {
+          dCanvas.width = dCanvas.height = target;
+        }
+        try {
+          let rendered = false;
+          if (canRender3D(bodyKey) && TEXTURE_PATHS[bodyKey]) {
+            rendered = renderThreeToCanvas2D(bodyKey, dCanvas, performance.now() * 0.001, dv);
+          }
+          if (!rendered) {
+            if (dv && !isDefaultView3D(dv)) {
+              drawTransformed2D(dCanvas, bodyKey, dv);
+              rendered = true;
+            } else {
+              const id = artKey(bodyKey, 0);
+              const img = ART[id] || (ART[id] = artFor(bodyKey, 0));
+              rendered = blit(dCanvas, img);
+            }
+          }
+          if (rendered) updateResetBtn3D(dCanvas, dv);
+        } catch (_err) {
+          // Ensure fallback procedural canvas draws even if 3D/cache failed
+          try {
+            const img = artFor(bodyKey, 0);
+            if (img) blit(dCanvas, img);
+          } catch (__e) {}
+        }
+      }
+
       function openDetailModal(bodyKey) {
         state.detailBody = bodyKey;
         const m = BODIES.find(b => b.key === bodyKey);
+        if (!m) return;
         document.getElementById("detailCrumb").innerHTML = `<a data-go="home">Home</a> » ${m.cat === "sun" ? "" : `<a data-go="${m.cat}">${CATS[m.cat]}</a> » `}${m.name}`;
         const dCanvas = document.getElementById("detailCanvas");
         const dReset = document.getElementById("detailReset3dBtn");
@@ -8739,11 +8835,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           updateResetBtn3D(dCanvas, dv);
         }
         bindInteractive3DCanvas(dCanvas, dReset);
-        renderBodyCanvas(dCanvas, bodyKey, {
-          phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
-          phaseFrac: state.liveData.Moon ? state.liveData.Moon.phaseFraction : 1,
-          ringTiltDeg: state.staticData.Saturn ? state.staticData.Saturn.ringTilt : 18
-        });
+        ensureDetailCanvasObserver(dCanvas);
         const jWrap = document.getElementById("detailJupMoonsWrap");
         if (jWrap) {
           const isJup = bodyKey === "Jupiter";
@@ -8752,14 +8844,26 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
           }
         }
+        // Reveal modal FIRST so #detailCanvas and #altGraph have real visible layout dimensions
+        document.getElementById("detailModal").classList.add("open");
+        detailCanvasLastW = Math.round(dCanvas.getBoundingClientRect().width || 0);
+        renderDetailPreviewNow(bodyKey);
         state.lastAltGraphKey = "";
         renderJplCard(bodyKey);
         updateDetailModalUI(false);
-        document.getElementById("detailModal").classList.add("open");
+        if (detailPreviewRaf) cancelAnimationFrame(detailPreviewRaf);
+        detailPreviewRaf = requestAnimationFrame(() => {
+          detailPreviewRaf = 0;
+          if (state.detailBody === bodyKey) {
+            renderDetailPreviewNow(bodyKey);
+            if (state.staticData[bodyKey]) drawAltGraph(state.staticData[bodyKey], bodyKey);
+          }
+        });
       }
 
       function closeDetailModal() {
         closeLocate();
+        if (detailPreviewRaf) { cancelAnimationFrame(detailPreviewRaf); detailPreviewRaf = 0; }
         const dCanvas = document.getElementById("detailCanvas");
         const dv = dCanvas ? VIEW3D.get(dCanvas) : null;
         if (dv && dv.animId) { cancelAnimationFrame(dv.animId); dv.animId = 0; }
