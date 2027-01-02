@@ -34,7 +34,7 @@
 :root{--bg:#141414;--card:#262626;--line:#383838;--gold:#e5a93b;--text-primary:#e8e8e8;--text-muted:#b0b0b0;--above-green:#2ecc71;--below-red:#e74c3c;--navy:#162032}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip}
-body{background:var(--bg);color:var(--text-primary);font:14px/1.45 Roboto,system-ui,sans-serif;padding-bottom:calc(132px + env(safe-area-inset-bottom));overflow-x:clip}
+body{background:var(--bg);color:var(--text-primary);font:14px/1.45 Roboto,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 .mono{font-variant-numeric:tabular-nums}
 a{color:var(--gold);text-decoration:underline;cursor:pointer}
@@ -118,10 +118,12 @@ body:not([data-page=home]):not([data-page=tonight]) .summary-strip{display:none}
 .radar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem}.legend-swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 .inspector-row{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px}
 .inspector-row.selected{color:var(--gold);background:#333}.inspector-row-right{display:flex;gap:10px}.inspector-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.bottom-nav{position:fixed;inset:auto 0 0;z-index:35;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:var(--navy);padding-bottom:env(safe-area-inset-bottom)}
-.nav-btn{background:none;border:0;border-top:2px solid transparent;color:var(--gold);min-height:58px;font-size:.56rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.nav-btn.active{border-color:var(--gold);background:#0004}
-.nav-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.bottom-nav{position:fixed;inset:auto 0 0;z-index:35;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:#0d111a;border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{position:relative;background:none;border:0;color:#8e99ad;min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;transition:color .16s ease,background-color .16s ease}
+.nav-btn:hover{color:#e8e8e8;background:rgba(255,255,255,.03)}
+.nav-btn.active{color:var(--gold);background:rgba(229,169,59,.07)}
+.nav-btn.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;border-radius:0 0 2px 2px;background:var(--gold);box-shadow:0 0 8px rgba(229,169,59,.5)}
+.nav-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #nightBtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#000a;border:1px solid rgba(255,42,42,.55);flex-shrink:0;padding:0;transition:border-color .15s,background-color .15s,box-shadow .15s}
 #nightBtn:hover{border-color:#ff4d4d;background:rgba(255,42,42,.12)}
 #nightBtn[aria-pressed="true"]{border-color:#ff2a2a;background:rgba(255,42,42,.22);box-shadow:0 0 10px rgba(255,42,42,.6)}
@@ -534,6 +536,39 @@ html.night .orrery-swatch-comet{border-top-color:#b34438}
 html.night .orrery-swatch-dwarf{border-top-color:#9e4038}
 html.night .vis-note.circumpolar{color:#be5448;background:rgba(122,38,32,.16);border-color:rgba(162,58,48,.4)}
 html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);border-color:rgba(162,56,44,.4)}
+/* Clean TheSkyLive-style Home Cards & Sleek Bottom Navigation */
+.card-mag-row{font-size:.86rem;color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums}
+.card-mag-row b{color:var(--text-primary);font-weight:700}
+body[data-page="home"] .body-card{background:#181a20;border:1px solid #2b303c;border-radius:10px;padding:14px 12px 12px;gap:10px;transition:border-color .18s ease,box-shadow .18s ease}
+body[data-page="home"] .body-card:hover{border-color:rgba(229,169,59,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+body[data-page="home"] .body-card .card-title-bar{font-size:1.14rem;gap:4px}
+body[data-page="home"] .body-card .card-title-bar a{text-decoration:none;color:var(--text-primary);font-weight:700;letter-spacing:.01em}
+body[data-page="home"] .body-card .card-title-bar a:hover{color:var(--gold)}
+body[data-page="home"] .body-card .sym{min-width:22px;line-height:19px;font-size:.82rem;margin-left:4px;border-width:1.5px;opacity:.88}
+body[data-page="home"] .body-card .vis{background:#05060a;border:0;border-radius:8px;padding:6px}
+body[data-page="home"] .body-card .vis canvas{width:196px;height:196px}
+@media(min-width:720px){body[data-page="home"] .body-card .vis canvas{width:210px;height:210px}}
+body[data-page="home"] .body-card .body-type,
+body[data-page="home"] .body-card [data-role="info"],
+body[data-page="home"] .body-card .hint-3d,
+body[data-page="home"] .body-card .jup-moons-toggle,
+body[data-page="home"] .body-card .jup-moons-panel,
+body[data-page="home"] .body-card .dms-grid,
+body[data-page="home"] .body-card .horizon-pill,
+body[data-page="home"] .body-card .obs-row,
+body[data-page="home"] .body-card .rts-row,
+body[data-page="home"] .body-card .vis-note{display:none!important}
+body[data-page="home"] .body-card .card-mag-row{font-size:.88rem;padding:2px 0 0}
+body[data-page="home"] .body-card .card-links{border-top:1px solid rgba(255,255,255,.07);padding-top:9px;margin-top:2px;gap:10px;font-size:.8rem;color:var(--text-muted)}
+body[data-page="home"] .body-card .card-links a{text-decoration:none;font-weight:500;color:var(--gold);padding:2px 4px;border-radius:4px;transition:background-color .15s ease,color .15s ease}
+body[data-page="home"] .body-card .card-links a:hover{color:#ffd685;background:rgba(229,169,59,.1)}
+html.night .bottom-nav{background:#0e0505;border-top-color:#3e1513}
+html.night .nav-btn{color:#8c3a35}
+html.night .nav-btn:hover{color:#cf5850;background:rgba(160,40,34,.08)}
+html.night .nav-btn.active{color:#e05a50;background:rgba(160,40,34,.14)}
+html.night .nav-btn.active::before{background:#d44c42;box-shadow:0 0 8px rgba(212,76,66,.5)}
+html.night body[data-page="home"] .body-card{background:#140808;border-color:#441816}
+html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(190,68,60,.18)}
 </style>
 </head>
 <body data-page="home">
@@ -902,7 +937,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       </div>
     </section>
   </main>
-<nav class="bottom-nav"><button type="button" class="nav-btn" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9H3z"/></svg>Home</button><button type="button" class="nav-btn" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Search</button><button type="button" class="nav-btn" data-go="planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg>Planets</button><button type="button" class="nav-btn" data-go="comets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="4"/><path d="M9 13L20 3M12 16l9-7M7 11l7-7"/></svg>Comets</button><button type="button" class="nav-btn" data-go="starsdeep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a9 9 0 1 0 7 13A8 8 0 0 1 14 3zM18 4v4M16 6h4"/></svg>Stars &amp; Deep Sky</button><button type="button" class="nav-btn" data-go="radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7"/></svg>Sky Dome Radar</button><button type="button" class="nav-btn" data-go="tonight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M6 18a6 6 0 0 1 12 0M12 4v4M4 9l3 3M20 9l-3 3"/></svg>Tonight’s Sky</button><button type="button" class="nav-btn" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>Export / Settings</button></nav>
+<nav class="bottom-nav" aria-label="Primary navigation"><button type="button" class="nav-btn" data-go="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg></button><button type="button" class="nav-btn" data-go="search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button type="button" class="nav-btn" data-go="planets" aria-label="Planets" title="Planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-22 12 12)"/></svg></button><button type="button" class="nav-btn" data-go="comets" aria-label="Comets" title="Comets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3.6"/><path d="M9.5 13.5L20 3M12 16.2L20.2 9.5M7.2 11.4L14.2 3.8"/></svg></button><button type="button" class="nav-btn" data-go="starsdeep" aria-label="Stars &amp; Deep Sky" title="Stars &amp; Deep Sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5a8.5 8.5 0 1 0 6.5 13A7.5 7.5 0 0 1 14 3.5z"/><path d="M18.5 4.5v3.5M16.75 6.25h3.5"/></svg></button><button type="button" class="nav-btn" data-go="radar" aria-label="Sky Dome Radar" title="Sky Dome Radar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6.6-6.6"/></svg></button><button type="button" class="nav-btn" data-go="tonight" aria-label="Tonight’s Sky" title="Tonight’s Sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18h19M6.5 18a5.5 5.5 0 0 1 11 0M12 4.5v3.5M5 9.5l2.5 2.5M19 9.5L16.5 12"/></svg></button><button type="button" class="nav-btn" data-go="settings" aria-label="Export &amp; Settings" title="Export &amp; Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></svg></button></nav>
 <div id="nightLayer"></div>
 <div class="modal-backdrop" id="searchModal" role="dialog" aria-label="Search objects"><div class="modal"><div class="modal-header"><input class="text-input" id="searchInput" placeholder="Search: Mars, Vega, M31…" autocomplete="off"><button type="button" class="icon-close-btn" id="searchClose" aria-label="Close search">✕</button></div><div id="searchList"></div></div></div>
 <!-- Location Modal (GPS + Manual Decimal/DMS) -->
@@ -2833,11 +2868,31 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         },
         rock: (p,la,lo,L,key) => { let c = mix([86,80,74],[170,162,150],fbm(p,4)); c = craters(c,p,L,CRATERS,.35); return key === "Ceres" && Math.hypot(lo-.4,la-.33) < .06 ? [245,248,255] : c; },
         Sun: (p,la,lo,L,key,z) => {
-          const g = vn(p[0]*34+z,p[1]*34,p[2]*34+z)*.65 + vn(p[0]*70,p[1]*70+z,p[2]*70)*.35;
-          let c = mix([214,96,8],[255,196,62],clamp((g-.5)*1.7+.55));
-          if (p[2] < .7) c = mix(c,[255,240,170], clamp((fbm(p,8)-.6)*5));
-          for (const [a,o,r] of [[14,-22,.085],[17,-13,.045],[-12,28,.065],[-15,35,.03],[8,52,.025]]) { const q = vec(a,o), d = Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])/r + (vn(p[0]*60,p[1]*60,p[2]*60)-.5)*.5; if (d < 1) c = d < .48 ? [52,18,4] : mix([120,48,6],c,clamp((d-.7)*3)); }
-          return c;
+          // White-light / grayscale photosphere granulation + realistic sunspot groups (umbra + penumbra)
+          const gran = vn(p[0]*38+z,p[1]*38,p[2]*38+z)*.58 + vn(p[0]*82,p[1]*82+z,p[2]*82)*.30 + vn(p[0]*145+z,p[1]*145,p[2]*145)*.12;
+          let lum = lerp(194, 246, clamp((gran-.48)*1.9+.52));
+          if (p[2] < .78) {
+            const fac = clamp((fbm(p,9)-.62)*4.2) * (1 - p[2]/.78);
+            lum = lerp(lum, 252, fac * .55);
+          }
+          const spots = [
+            [14,-22,.082],[16,-14,.044],[12,-17,.022],
+            [-15,26,.068],[-17,33,.036],[-12,21,.018],
+            [9,44,.030],[11,48,.016]
+          ];
+          for (const [a,o,r] of spots) {
+            const q = vec(a,o);
+            const warp = (vn(p[0]*55,p[1]*55,p[2]*55)-.5)*.38;
+            const d = Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])/r + warp;
+            if (d < 1.0) {
+              if (d < .46) lum = lerp(24, 52, clamp(d/.46));
+              else {
+                const fib = 0.85 + 0.15 * vn(p[0]*120, p[1]*120, p[2]*120);
+                lum = lerp(88 * fib, lum, clamp((d-.46)/.54));
+              }
+            }
+          }
+          return [lum, lum, lum * 1.005];
         }
       };
 
@@ -2863,13 +2918,23 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             const n = [x/rr, y/rr, Math.sqrt(1-d2)]; zs = n[2]*rr;
             const up = n[1]*cb+n[2]*sb, fw = n[2]*cb-n[1]*sb;
             let c = tex([n[0],up,fw], Math.asin(Math.max(-1,Math.min(1,up))), Math.atan2(n[0],fw), L, key, z), sh;
-            if (key === "Sun") sh = .42+.58*Math.pow(n[2],.55);
-            else {
-              sh = Math.pow(Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),.75)*(.55+.45*Math.pow(n[2],.25))*1.12;
+            if (key === "Sun") {
+              const om = 1 - n[2];
+              sh = Math.max(0.28, 1.0 - 0.48 * om - 0.22 * om * om);
+            } else if (key === "Moon" || key === "Mercury") {
+              const nd = n[0]*L[0]+n[1]*L[1]+n[2]*L[2];
+              const mu0 = Math.max(0, nd), muV = Math.max(0.02, n[2]);
+              const term = clamp((nd + 0.03) / 0.14);
+              const tS = term * term * (3 - 2 * term);
+              const ls = (mu0 / (mu0 + muV * 0.72 + 0.10)) * 1.55;
+              const lam = Math.pow(mu0, 0.9);
+              sh = (ls * 0.58 + lam * 0.42) * tS * 1.12;
+            } else {
+              sh = Math.pow(Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]),.78)*(.58+.42*Math.pow(n[2],.28))*1.12;
               if (ringed) { const nl = cb*L[1]+sb*L[2], t = -(cb*n[1]+sb*n[2])/(nl || 1e-6); if (t > 0 && ring(Math.hypot(n[0]+t*L[0], n[1]+t*L[1], n[2]+t*L[2])) > .2) sh *= .42; }
             }
-            const shine = key === "Moon" ? .09*(1-L[2])/2 : .012, edge = clamp((1-Math.sqrt(d2))*R);
-            for (let k=0;k<3;k++) d[o+k] = lerp(d[o+k], c[k]*Math.max(sh, shine*(k === 2 ? 1.5 : 1)), edge);
+            const shine = key === "Moon" ? .075*(1-L[2])/2 : (key === "Sun" ? 0 : .010), edge = clamp((1-Math.sqrt(d2))*R);
+            for (let k=0;k<3;k++) d[o+k] = lerp(d[o+k], c[k]*Math.max(sh, shine*(k === 2 && key === "Moon" ? 1.45 : 1)), edge);
           }
           if (ringed) {
             const zr = -y*cb/sb, r = Math.hypot(x,y,zr);
@@ -3025,9 +3090,24 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         Pluto: 0.16
       };
       const LIMB_POWER = {
-        Moon: 0.28, Mercury: 0.24, Venus: 0.42, Mars: 0.26,
+        Moon: 0.24, Mercury: 0.22, Venus: 0.40, Mars: 0.25,
         Jupiter: 0.46, Saturn: 0.44, Uranus: 0.40, Neptune: 0.42,
-        Pluto: 0.34
+        Pluto: 0.30
+      };
+      const BUMP_STRENGTH = {
+        Moon: 3.4, Mercury: 2.8, Mars: 1.9, Pluto: 1.4,
+        Jupiter: 0.38, Saturn: 0.22, Venus: 0.24, Uranus: 0.10, Neptune: 0.28
+      };
+      const TEX_STEP = {
+        Moon: [1.0 / 1600.0, 1.0 / 800.0],
+        Mercury: [1.0 / 1600.0, 1.0 / 800.0],
+        Mars: [1.0 / 1600.0, 1.0 / 800.0],
+        Pluto: [1.0 / 1400.0, 1.0 / 700.0],
+        Jupiter: [1.0 / 1024.0, 1.0 / 512.0],
+        Saturn: [1.0 / 1024.0, 1.0 / 512.0],
+        Venus: [1.0 / 1024.0, 1.0 / 512.0],
+        Uranus: [1.0 / 1024.0, 1.0 / 512.0],
+        Neptune: [1.0 / 1024.0, 1.0 / 512.0]
       };
       const RING_INNER = 1.24, RING_OUTER = 2.27;
 
@@ -3206,9 +3286,12 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               uLightDir:     { value: new THREE.Vector3(0, 0, 1) },
               uLocalLightDir:{ value: new THREE.Vector3(0, 0, 1) },
               uIsMoon:       { value: 0.0 },
+              uIsAirless:    { value: 0.0 },
               uIsSaturn:     { value: isSaturn ? 1.0 : 0.0 },
               uEarthshine:   { value: 0.0 },
               uLimbPower:    { value: 0.35 },
+              uBumpStrength: { value: 0.0 },
+              uTexStep:      { value: new THREE.Vector2(1.0 / 1280.0, 1.0 / 640.0) },
               uAtmoTint:     { value: new THREE.Vector3(0.8, 0.85, 1.0) },
               uAtmoStrength: { value: 0.12 },
               uRingInner:    { value: RING_INNER },
@@ -3218,14 +3301,24 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               uniform float uIsSaturn;
               varying vec2 vUv;
               varying vec3 vNormalWorld;
-              varying vec3 vNormalLocal;
+              varying vec3 vTangentWorld;
+              varying vec3 vBitangentWorld;
               varying vec3 vPosLocal;
+              varying float vPoleFade;
               void main() {
                 vUv = uv;
                 // Align Saturn ring-shadow coords with saturnGroup space (mesh is rotated -PI/2 around Y)
                 vPosLocal = uIsSaturn > 0.5 ? vec3(-position.z, position.y, position.x) : position;
-                vNormalLocal = normalize(normal);
-                vNormalWorld = normalize(mat3(modelMatrix) * normal);
+                vec3 nL = normalize(normal);
+                float rxz = length(vec2(nL.x, nL.z));
+                // Analytical equirectangular sphere tangent (+u longitude) & bitangent (+v latitude)
+                vec3 tL = rxz > 0.0005 ? normalize(vec3(nL.z, 0.0, -nL.x)) : vec3(1.0, 0.0, 0.0);
+                vec3 bL = normalize(cross(nL, tL));
+                mat3 nm = mat3(modelMatrix);
+                vNormalWorld = normalize(nm * nL);
+                vTangentWorld = normalize(nm * tL);
+                vBitangentWorld = normalize(nm * bL);
+                vPoleFade = smoothstep(0.03, 0.18, rxz);
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
               }
             `,
@@ -3236,34 +3329,87 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               uniform vec3 uLightDir;
               uniform vec3 uLocalLightDir;
               uniform float uIsMoon;
+              uniform float uIsAirless;
               uniform float uIsSaturn;
               uniform float uEarthshine;
               uniform float uLimbPower;
+              uniform float uBumpStrength;
+              uniform vec2 uTexStep;
               uniform vec3 uAtmoTint;
               uniform float uAtmoStrength;
               uniform float uRingInner;
               uniform float uRingOuter;
               varying vec2 vUv;
               varying vec3 vNormalWorld;
-              varying vec3 vNormalLocal;
+              varying vec3 vTangentWorld;
+              varying vec3 vBitangentWorld;
               varying vec3 vPosLocal;
+              varying float vPoleFade;
+
+              float lumOf(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
               void main() {
-                vec3 N = normalize(vNormalWorld);
+                vec3 Ngeo = normalize(vNormalWorld);
+                vec3 T = normalize(vTangentWorld);
+                vec3 B = normalize(vBitangentWorld);
                 vec3 V = vec3(0.0, 0.0, 1.0);
                 vec3 L = normalize(uLightDir);
 
                 vec3 albedo = texture2D(uMap, vUv).rgb;
-                float ndotl = dot(N, L);
+
+                // Dual-scale tangent-space height-derived bump mapping (crater rims, ridges, cloud relief)
+                float bumpAmp = uBumpStrength * vPoleFade;
+                vec3 N = Ngeo;
+                if (bumpAmp > 0.001) {
+                  float du = uTexStep.x;
+                  float dv = uTexStep.y;
+                  float hL = lumOf(texture2D(uMap, vec2(fract(vUv.x - du), vUv.y)).rgb);
+                  float hR = lumOf(texture2D(uMap, vec2(fract(vUv.x + du), vUv.y)).rgb);
+                  float hD = lumOf(texture2D(uMap, vec2(vUv.x, clamp(vUv.y - dv, 0.002, 0.998))).rgb);
+                  float hU = lumOf(texture2D(uMap, vec2(vUv.x, clamp(vUv.y + dv, 0.002, 0.998))).rgb);
+                  float dU = (hR - hL);
+                  float dV = (hU - hD);
+                  if (uIsAirless > 0.5) {
+                    // Secondary broader slope sample so crater basins & mare borders catch raking sunlight
+                    float du2 = du * 2.6;
+                    float dv2 = dv * 2.6;
+                    float hL2 = lumOf(texture2D(uMap, vec2(fract(vUv.x - du2), vUv.y)).rgb);
+                    float hR2 = lumOf(texture2D(uMap, vec2(fract(vUv.x + du2), vUv.y)).rgb);
+                    float hD2 = lumOf(texture2D(uMap, vec2(vUv.x, clamp(vUv.y - dv2, 0.002, 0.998))).rgb);
+                    float hU2 = lumOf(texture2D(uMap, vec2(vUv.x, clamp(vUv.y + dv2, 0.002, 0.998))).rgb);
+                    dU = dU * 0.62 + (hR2 - hL2) * 0.38;
+                    dV = dV * 0.62 + (hU2 - hD2) * 0.38;
+                  }
+                  N = normalize(Ngeo - T * (dU * bumpAmp) - B * (dV * bumpAmp));
+                }
+
+                float macroDot = dot(Ngeo, L);
+                float microDot = dot(N, L);
+                float muGeo = clamp(dot(Ngeo, V), 0.0, 1.0);
                 float mu = clamp(dot(N, V), 0.0, 1.0);
 
-                // Soft realistic terminator shadow curve
-                float termMask = smoothstep(-0.085, 0.22, ndotl);
-                float diffuse = mix(pow(max(ndotl, 0.0), 0.88), max(ndotl, 0.0), 0.45);
-                float lit = diffuse * termMask * 1.18;
+                float lit = 0.0;
+                if (uIsAirless > 0.5) {
+                  // Crisp airless terminator with Lommel-Seeliger matte regolith scattering
+                  float termMask = smoothstep(-0.022, 0.095, macroDot);
+                  float mu0 = max(microDot, 0.0);
+                  float ls = (mu0 / (mu0 + max(mu, 0.02) * 0.78 + 0.14)) * 1.62;
+                  float lam = pow(max(mu0, 0.0001), 0.90);
+                  float selfSh = smoothstep(-0.06, 0.14, microDot);
+                  // Keep raking relief dramatic near the terminator without darkening the full disk
+                  float reliefBoost = mix(1.0, 0.30 + 0.88 * selfSh, 1.0 - smoothstep(0.18, 0.72, macroDot));
+                  lit = mix(ls, lam, 0.42) * reliefBoost * termMask * 1.14;
+                } else {
+                  // Soft atmospheric terminator + plush cloud/surface bump modulation
+                  float termMask = smoothstep(-0.075, 0.20, macroDot);
+                  float dMacro = mix(pow(max(macroDot, 0.0), 0.88), max(macroDot, 0.0), 0.46);
+                  float dMicro = mix(pow(max(microDot, 0.0), 0.88), max(microDot, 0.0), 0.46);
+                  float diffuse = mix(dMacro, dMicro, 0.72);
+                  lit = diffuse * termMask * 1.18;
+                }
 
-                // Subtle limb darkening
-                float limb = mix(1.0, pow(max(mu, 0.001), uLimbPower), 0.72);
+                // Physical limb darkening
+                float limb = mix(1.0, pow(max(muGeo, 0.001), uLimbPower), uIsAirless > 0.5 ? 0.46 : 0.74);
 
                 // Saturn ring shadow projected onto Saturn's cloud tops
                 if (uIsSaturn > 0.5 && uHasRingMap > 0.5 && abs(uLocalLightDir.y) > 0.005) {
@@ -3282,20 +3428,26 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 }
 
                 // Subtle Earthshine on unlit side of the Moon (plus faint cosmic fill on planets)
-                float earthMask = pow(max(mu, 0.0), 0.55);
+                float earthMask = pow(max(muGeo, 0.0), 0.55);
                 vec3 nightFill = uIsMoon > 0.5
-                  ? albedo * vec3(0.65, 0.78, 1.05) * uEarthshine * earthMask
-                  : albedo * vec3(0.0020, 0.0024, 0.0036);
+                  ? albedo * vec3(0.62, 0.76, 1.05) * uEarthshine * earthMask
+                  : albedo * vec3(0.0016, 0.0020, 0.0030);
 
                 vec3 col = albedo * lit * limb + nightFill;
 
+                // Subtle warm scatter just inside the terminator on atmospheric planets
+                if (uIsAirless < 0.5 && uAtmoStrength > 0.05) {
+                  float termBand = exp(-pow((macroDot - 0.045) / 0.11, 2.0));
+                  col += albedo * vec3(1.0, 0.68, 0.42) * termBand * uAtmoStrength * 0.16;
+                }
+
                 // Subtle atmospheric Fresnel scatter on sunlit limb
-                float fresnel = pow(1.0 - mu, 3.2);
-                float sunFacing = smoothstep(-0.18, 0.45, ndotl);
+                float fresnel = pow(max(1.0 - muGeo, 0.0001), 3.2);
+                float sunFacing = smoothstep(-0.14, 0.42, macroDot);
                 col += uAtmoTint * fresnel * sunFacing * uAtmoStrength;
 
                 // Subtle gentle highlight roll-off + sRGB encode
-                col = col / (vec3(1.0) + col * 0.10);
+                col = col / (vec3(1.0) + col * 0.09);
                 gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
               }
             `
@@ -3399,15 +3551,14 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               uniform float uTime;
               varying vec2 vUv;
               void main() {
+                // Restrained neutral silver-white solar limb veil (no bright orange glare)
                 vec2 p = (vUv - 0.5) * 2.0;
                 float r = length(p);
-                float ang = atan(p.y, p.x);
-                float wave = 0.94 + 0.06 * sin(ang * 7.0 + uTime * 0.8) * cos(ang * 4.0 - uTime * 0.5);
-                float halo = exp(-max(0.0, r - 0.56) * 5.2) * wave;
-                float outer = smoothstep(1.0, 0.62, r);
-                float intensity = halo * outer * 0.88;
-                vec3 col = mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.78, 0.28), smoothstep(0.95, 0.58, r)) * intensity;
-                gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), clamp(intensity, 0.0, 1.0));
+                float halo = exp(-max(0.0, r - 0.62) * 14.0);
+                float outer = 1.0 - smoothstep(0.64, 0.96, r);
+                float intensity = halo * outer * 0.14;
+                vec3 col = vec3(0.88, 0.90, 0.94) * intensity;
+                gl_FragColor = vec4(col, clamp(intensity, 0.0, 1.0));
               }
             `
           });
@@ -3423,8 +3574,10 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             vertexShader: `
               varying vec2 vUv;
               varying vec3 vNormalWorld;
+              varying vec3 vPosLocal;
               void main() {
                 vUv = uv;
+                vPosLocal = normalize(position);
                 vNormalWorld = normalize(mat3(modelMatrix) * normal);
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
               }
@@ -3434,25 +3587,126 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               uniform float uTime;
               varying vec2 vUv;
               varying vec3 vNormalWorld;
+              varying vec3 vPosLocal;
+
+              float hash31(vec3 p) {
+                p = fract(p * 0.1031);
+                p += dot(p, p.yzx + 33.33);
+                return fract((p.x + p.y) * p.z);
+              }
+
+              float noise3(vec3 x) {
+                vec3 i = floor(x);
+                vec3 f = fract(x);
+                f = f * f * (3.0 - 2.0 * f);
+                float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+                float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+                float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+                float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+                float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+                float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+                float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+                float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+                return mix(
+                  mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+                  mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+                  f.z
+                );
+              }
+
+              float fbm3(vec3 p) {
+                float v = 0.0;
+                float a = 0.5;
+                for (int i = 0; i < 3; i++) {
+                  v += a * noise3(p);
+                  p = p * 2.13 + vec3(1.7, 3.1, 2.3);
+                  a *= 0.5;
+                }
+                return v;
+              }
+
+              // Returns (umbra, penumbra) darkening mask for an irregular active-region sunspot
+              vec2 sunSpotMask(vec3 p, vec3 center, float rad) {
+                vec3 c = normalize(center);
+                float dist = length(p - c) / rad;
+                if (dist > 1.8) return vec2(0.0);
+                float warp = (fbm3(p * 18.0 + center * 7.0) - 0.5) * 0.42;
+                float fibril = (noise3(p * 65.0 + center * 13.0) - 0.5) * 0.16;
+                float d = dist + warp;
+                float umbra = 1.0 - smoothstep(0.28, 0.50, d);
+                float penumbra = (1.0 - smoothstep(0.45, 1.05, d + fibril)) * (1.0 - umbra * 0.65);
+                return vec2(umbra, clamp(penumbra, 0.0, 1.0));
+              }
+
               void main() {
                 vec3 N = normalize(vNormalWorld);
                 float mu = clamp(N.z, 0.0, 1.0);
 
-                // Gentle photosphere rotation drift
-                vec2 uv = vec2(fract(vUv.x + uTime * 0.008), vUv.y);
+                // Rotate procedural surface coords in lockstep with uMap drift
+                float ang = -uTime * 0.012566;
+                float cs = cos(ang), sn = sin(ang);
+                vec3 P = normalize(vec3(vPosLocal.x * cs + vPosLocal.z * sn, vPosLocal.y, -vPosLocal.x * sn + vPosLocal.z * cs));
+
+                // Desaturate 2k_sun.jpg into pure white-light continuum luminance
+                vec2 uv = vec2(fract(vUv.x + uTime * 0.002), vUv.y);
                 vec3 tex = texture2D(uMap, uv).rgb;
+                float texLum = dot(tex, vec3(0.299, 0.587, 0.114));
 
-                // Physical Eddington/quadratic solar limb darkening + warm edge reddening
-                float ld = 0.26 + 0.86 * mu - 0.12 * mu * mu;
-                vec3 warmTint = mix(vec3(1.08, 0.44, 0.12), vec3(1.16, 1.04, 0.88), pow(mu, 0.48));
-                vec3 col = tex * ld * warmTint * 1.48;
+                // Fine photospheric convection granulation (multi-scale solar rice-grain texture)
+                float granCoarse = fbm3(P * 14.0);
+                float granFine = noise3(P * 48.0 + vec3(uTime * 0.01, 0.0, 0.0));
+                float granMicro = noise3(P * 105.0);
+                float gran = granCoarse * 0.42 + granFine * 0.36 + granMicro * 0.22;
 
-                // Soft glowing chromosphere rim
-                float rim = pow(1.0 - mu, 4.0);
-                col += vec3(1.0, 0.46, 0.08) * rim * 0.52;
+                // Blend subtle texture structure with clean photosphere continuum
+                float baseLum = mix(0.84, 1.04, clamp((texLum - 0.18) * 1.15, 0.0, 1.0));
+                baseLum *= mix(0.86, 1.08, gran);
 
-                // Gentle highlight roll-off + sRGB encode
-                col = col / (vec3(1.0) + col * 0.22);
+                // Active-region sunspot groups (realistic latitudes +/-12 to +/-24 deg)
+                float umbraMax = 0.0;
+                float penMax = 0.0;
+                vec2 s;
+                // Group 1 (prominent bipolar pair)
+                s = sunSpotMask(P, vec3(-0.34, 0.24, 0.91), 0.088);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                s = sunSpotMask(P, vec3(-0.22, 0.28, 0.93), 0.048);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                s = sunSpotMask(P, vec3(-0.28, 0.21, 0.94), 0.024);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                // Group 2 (southern hemisphere leader + pore)
+                s = sunSpotMask(P, vec3(0.41, -0.27, 0.87), 0.072);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                s = sunSpotMask(P, vec3(0.50, -0.31, 0.81), 0.036);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                // Group 3 (small high-contrast spot near limb)
+                s = sunSpotMask(P, vec3(0.18, 0.36, 0.91), 0.030);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                // Group 4 (far hemisphere so rotating reveals more spots)
+                s = sunSpotMask(P, vec3(-0.46, -0.22, -0.86), 0.078);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+                s = sunSpotMask(P, vec3(0.32, 0.29, -0.90), 0.058);
+                umbraMax = max(umbraMax, s.x); penMax = max(penMax, s.y);
+
+                // Subtle bright faculae near the limb
+                float facMask = smoothstep(0.60, 0.82, granCoarse) * (1.0 - smoothstep(0.20, 0.78, mu));
+                baseLum += facMask * 0.10;
+
+                // Apply penumbra & dark umbra darkening
+                float penTone = 0.42 + 0.14 * granFine;
+                baseLum = mix(baseLum, penTone * baseLum, penMax * 0.86);
+                baseLum = mix(baseLum, 0.075, umbraMax * 0.94);
+
+                // Physical quadratic solar white-light limb darkening (Eddington continuum)
+                float om = 1.0 - mu;
+                float ld = clamp(1.0 - 0.48 * om - 0.22 * om * om, 0.26, 1.0);
+
+                // Pure neutral grayscale / crisp white-light photosphere tint
+                float finalLum = baseLum * ld;
+                vec3 photosphereTint = mix(vec3(0.92, 0.92, 0.935), vec3(0.995, 0.995, 0.99), pow(max(mu, 0.001), 0.45));
+                vec3 col = photosphereTint * finalLum * 0.98;
+
+                // Crisp subtle edge anti-aliasing roll-off + sRGB encode
+                col = col / (vec3(1.0) + col * 0.08);
                 gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(1.0 / 2.2)), 1.0);
               }
             `
@@ -3920,12 +4174,16 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           GL3D.saturnGroup.quaternion.copy(qUser).multiply(qBase);
 
           const lightVec = new THREE.Vector3(L[0], L[1], L[2]).normalize().applyQuaternion(qUser);
+          const sStep = TEX_STEP.Saturn || [1.0 / 1024.0, 1.0 / 512.0];
           GL3D.saturnBodyMat.uniforms.uMap.value = GL3D.tex.Saturn;
           GL3D.saturnBodyMat.uniforms.uLightDir.value.copy(lightVec);
           GL3D.saturnBodyMat.uniforms.uLocalLightDir.value.set(localL[0], localL[1], localL[2]).normalize();
           GL3D.saturnBodyMat.uniforms.uIsMoon.value = 0.0;
+          GL3D.saturnBodyMat.uniforms.uIsAirless.value = 0.0;
           GL3D.saturnBodyMat.uniforms.uEarthshine.value = 0.0;
           GL3D.saturnBodyMat.uniforms.uLimbPower.value = LIMB_POWER.Saturn;
+          GL3D.saturnBodyMat.uniforms.uBumpStrength.value = BUMP_STRENGTH.Saturn || 0.22;
+          GL3D.saturnBodyMat.uniforms.uTexStep.value.set(sStep[0], sStep[1]);
           GL3D.saturnBodyMat.uniforms.uAtmoTint.value.set(...ATMO_TINTS.Saturn);
           GL3D.saturnBodyMat.uniforms.uAtmoStrength.value = ATMO_STRENGTH.Saturn;
           GL3D.saturnRingMat.uniforms.uRingMap.value = GL3D.tex.SaturnRing;
@@ -3934,8 +4192,10 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         } else {
           const L = computeBodyLightVec(key);
           const isMoon = key === "Moon";
-          const earthshine = isMoon ? 0.006 + 0.028 * (1.0 - Math.max(-1.0, Math.min(1.0, L[2]))) * 0.5 : 0.0;
+          const isAirless = isMoon || key === "Mercury";
+          const earthshine = isMoon ? 0.006 + 0.026 * (1.0 - Math.max(-1.0, Math.min(1.0, L[2]))) * 0.5 : 0.0;
           const tint = ATMO_TINTS[key] || [0.8, 0.85, 1.0];
+          const tStep = TEX_STEP[key] || [1.0 / 1280.0, 1.0 / 640.0];
 
           const qBase = new THREE.Quaternion().setFromEuler(new THREE.Euler(isMoon ? 0.06 : 0.05, -Math.PI / 2, 0, "XYZ"));
           GL3D.bodyMesh.scale.setScalar(0.96 * zoom);
@@ -3945,8 +4205,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           GL3D.bodyMat.uniforms.uMap.value = GL3D.tex[key];
           GL3D.bodyMat.uniforms.uLightDir.value.copy(lightVec);
           GL3D.bodyMat.uniforms.uIsMoon.value = isMoon ? 1.0 : 0.0;
+          GL3D.bodyMat.uniforms.uIsAirless.value = isAirless ? 1.0 : 0.0;
           GL3D.bodyMat.uniforms.uEarthshine.value = earthshine;
           GL3D.bodyMat.uniforms.uLimbPower.value = LIMB_POWER[key] || 0.3;
+          GL3D.bodyMat.uniforms.uBumpStrength.value = BUMP_STRENGTH[key] || 0.0;
+          GL3D.bodyMat.uniforms.uTexStep.value.set(tStep[0], tStep[1]);
           GL3D.bodyMat.uniforms.uAtmoTint.value.set(tint[0], tint[1], tint[2]);
           GL3D.bodyMat.uniforms.uAtmoStrength.value = ATMO_STRENGTH[key] || 0.0;
           GL3D.bodyMesh.visible = true;
@@ -4965,7 +5228,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         }
         starfield(g, seed);
         if (key === "Sun") {
-          glow(g,140,140,140,"rgba(255,170,40,.9)","rgba(255,90,0,0)");
+          glow(g,140,140,126,"rgba(220,224,232,.18)","rgba(220,224,232,0)");
           sphere(g,key,100,[0,0,1],0,frame*.45);
           drawSunScaleMarkers(g, 100);
         } else if (meta.cat === "deep") drawDeep(g,key,r);
@@ -7200,14 +7463,14 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 ${isInteractive ? `<div class="hint-3d">Drag to rotate · Pinch/scroll to zoom</div>` : ""}
                 ${jupExtra}
               </div>
-              <div>Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
+              <div class="card-mag-row">Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
               <div class="dms-grid"><div><div class="dms-label">Altitude <span data-role="atrend"></span></div><div class="dms-value" data-role="alt"></div></div>
               <div><div class="dms-label">Azimuth<span class="compass-tag" data-role="compass"></span></div><div class="dms-value" data-role="az"></div></div></div>
               <span class="horizon-pill"></span>
               <div class="obs-row"><span class="obs-badge" data-role="obsbadge"></span><span class="dir-cue" data-role="dircue"></span></div>
               <div class="rts-row rts-4">${[["Rise","rise"],["Transit","transit"],["Set","set"],["Max Alt","peak"]].map(([lbl,k]) => `<div class="rts-col"><span class="metric-label">${lbl}</span>${r(k)}</div>`).join("")}</div>
               <div class="vis-note" data-role="visnote"></div>
-              <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="chart">24h Chart</a></div>`;
+              <div class="card-links"><a data-act="details">Details</a>•<a data-act="map">Sky Map</a>•<a data-act="tracker">Tracker</a></div>`;
             grid.appendChild(el);
             const ref = { el, canvas: el.querySelector(".vis-stage canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
             el.querySelectorAll("[data-role]").forEach(n => ref[n.dataset.role] = n);
@@ -8936,6 +9199,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             state.selectedBody = key;
             if (state.liveData[key] && !state.liveData[key].isAbove && !state.showBelowRadar) $("toggleBelowBtn").click();
             return go("radar");
+          }
+          if (act === "tracker") {
+            if (!state.liveData[key]) return openDetailModal(key);
+            state.detailBody = key;
+            return openLocate();
           }
           openDetailModal(key);
           if (act === "chart") $("altGraph").scrollIntoView({ block: "center" });
