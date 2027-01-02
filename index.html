@@ -1046,6 +1046,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             <h2 class="modal-title" id="detailModalName">--</h2>
             <p class="modal-subtitle" id="detailModalSubtitle">--</p>
             <span class="horizon-pill above" id="detailModalPill" style="margin-top:5px;">● ABOVE THE HORIZON</span>
+            <div class="hint-3d" style="margin-top:4px;">Drag to rotate · Pinch/scroll to zoom</div>
           </div>
         </div>
         <button type="button" class="icon-close-btn" id="closeDetailModalBtn" aria-label="Close detail dialog">
@@ -1348,10 +1349,10 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
       function calcOrbitMag(b, eq) {
         if (!b || !b.orbit || !eq || !(eq.dist > 0) || !(eq.helio > 0)) return null;
-        if (b.orbit.isComet) {
-          return b.orbit.H + 5 * Math.log10(eq.dist) + (b.orbit.K || 10) * Math.log10(eq.helio);
-        }
-        return b.orbit.H + 5 * Math.log10(eq.helio * eq.dist);
+        const m = b.orbit.isComet
+          ? b.orbit.H + 5 * Math.log10(eq.dist) + (b.orbit.K || 10) * Math.log10(eq.helio)
+          : b.orbit.H + 5 * Math.log10(eq.helio * eq.dist);
+        return Number.isFinite(m) ? m : null;
       }
 
       function cometHelio(o, jd) {
@@ -1427,12 +1428,20 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               h = cometHelio(b.orbit, t.tt + 2451545 - lt);
               const E = A.HelioVector(A.Body.Earth, t.AddDays(-lt));
               g = [h[0] - E.x, h[1] - E.y, h[2] - E.z];
-              lt = Math.hypot(...g) / 173.1446;
+              const gDist = Math.hypot(g[0], g[1], g[2]);
+              if (!Number.isFinite(gDist) || gDist <= 0) break;
+              lt = gDist / 173.1446;
             }
             const o = A.ObserverVector(t, state.observer, false);
             const vec = new A.Vector(g[0] - o.x, g[1] - o.y, g[2] - o.z, t);
             const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), vec));
-            return { ra: eq.ra, dec: eq.dec, dist: eq.dist, helio: Math.hypot(...h) };
+            const hDist = Math.hypot(h[0], h[1], h[2]);
+            return {
+              ra: Number.isFinite(eq.ra) ? eq.ra : 0,
+              dec: Number.isFinite(eq.dec) ? eq.dec : 0,
+              dist: Number.isFinite(eq.dist) && eq.dist > 0 ? eq.dist : NaN,
+              helio: Number.isFinite(hDist) && hDist > 0 ? hDist : NaN
+            };
           }
           if (b.star) {
             const c = b.star, yr = (date.getTime() - Date.UTC(2000, 0, 1, 12)) / 3.15576e10;
@@ -1460,29 +1469,42 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function dayCurve(b, start) {
-        const end = +new Date(start.getFullYear(), start.getMonth(), start.getDate()+1), pts = [];
-        for (let t=+start; t<end; t+=600000) pts.push([t, altAt(b,t)]);
-        pts.push([end, altAt(b,end)]);
+        const end = +new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1, 0, 0, 0, 0), pts = [];
+        for (let t = +start; t < end; t += 300000) pts.push([t, altAt(b, t)]);
+        pts.push([end, altAt(b, end)]);
         return pts;
       }
 
       function findPeak(b, pts) {
+        if (!pts || !pts.length) return { time: new Date(), alt: -90 };
         let i = 0;
-        pts.forEach((p,k) => { if (p[1] > pts[i][1]) i = k; });
-        let lo = pts[Math.max(0,i-1)][0], hi = pts[Math.min(pts.length-1,i+1)][0];
-        for (let k=0;k<22;k++) {
-          const m = lo+(hi-lo)/3, n = hi-(hi-lo)/3;
-          if (altAt(b,m) < altAt(b,n)) lo = m; else hi = n;
+        for (let k = 1; k < pts.length; k++) {
+          if (pts[k][1] > pts[i][1]) i = k;
         }
-        return { time:new Date(lo), alt:altAt(b,lo) };
+        let lo = pts[Math.max(0, i - 1)][0], hi = pts[Math.min(pts.length - 1, i + 1)][0];
+        for (let k = 0; k < 22; k++) {
+          const m = lo + (hi - lo) / 3, n = hi - (hi - lo) / 3;
+          if (altAt(b, m) < altAt(b, n)) lo = m; else hi = n;
+        }
+        const mid = (lo + hi) / 2;
+        const midAlt = altAt(b, mid);
+        let bestTime = mid, bestAlt = midAlt;
+        if (pts[i][1] > bestAlt) { bestTime = pts[i][0]; bestAlt = pts[i][1]; }
+        if (pts[0][1] > bestAlt) { bestTime = pts[0][0]; bestAlt = pts[0][1]; }
+        if (pts[pts.length - 1][1] > bestAlt) { bestTime = pts[pts.length - 1][0]; bestAlt = pts[pts.length - 1][1]; }
+        return { time: new Date(bestTime), alt: bestAlt };
       }
 
       function crossing(b, pts, dir) {
-        for (let k=1;k<pts.length;k++) {
-          if ((pts[k-1][1] > 0) === (pts[k][1] > 0) || (pts[k][1] > 0) !== (dir > 0)) continue;
-          let lo = pts[k-1][0], hi = pts[k][0];
-          for (let j=0;j<16;j++) { const m = (lo+hi)/2; if ((altAt(b,m) > 0) === (dir > 0)) hi = m; else lo = m; }
-          return new Date(hi);
+        if (!pts || pts.length < 2) return null;
+        for (let k = 1; k < pts.length; k++) {
+          if ((pts[k - 1][1] > 0) === (pts[k][1] > 0) || (pts[k][1] > 0) !== (dir > 0)) continue;
+          let lo = pts[k - 1][0], hi = pts[k][0];
+          for (let j = 0; j < 16; j++) {
+            const m = (lo + hi) / 2;
+            if ((altAt(b, m) > 0) === (dir > 0)) hi = m; else lo = m;
+          }
+          return new Date((lo + hi) / 2);
         }
         return null;
       }
@@ -1632,7 +1654,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         computeAndRenderDarkSky(obs, dayStart, noon);
       }
 
-      const altGraphState = { bound: false, st: null, bodyKey: null, scrubMs: null };
+      const altGraphState = { bound: false, st: null, bodyKey: null, scrubMs: null, dragging: false, touchActive: false };
 
       function interpolateCurveAlt(pts, tMs) {
         if (!pts || !pts.length) return null;
@@ -1687,25 +1709,58 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const plotW = Math.max(1, rect.width - padL - padR);
           const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padL));
           const t0 = st.curve[0][0], t1 = st.curve[st.curve.length - 1][0];
-          altGraphState.scrubMs = t0 + (relX / plotW) * (t1 - t0);
+          altGraphState.scrubMs = Math.max(t0, Math.min(t1, t0 + (relX / plotW) * (t1 - t0)));
           drawAltGraph(st, altGraphState.bodyKey);
         };
 
-        c.addEventListener("pointerdown", (e) => {
-          try { c.setPointerCapture(e.pointerId); } catch (_err) {}
-          updateScrub(e.clientX);
-        });
-        c.addEventListener("pointermove", (e) => {
-          if (e.pointerType === "touch" && e.buttons === 0) return;
-          updateScrub(e.clientX);
-        });
         const clearScrub = () => {
+          altGraphState.dragging = false;
           if (altGraphState.scrubMs === null) return;
           altGraphState.scrubMs = null;
           if (altGraphState.st) drawAltGraph(altGraphState.st, altGraphState.bodyKey);
         };
-        c.addEventListener("pointerleave", clearScrub);
+
+        c.addEventListener("pointerdown", (e) => {
+          if (altGraphState.touchActive || e.pointerType === "touch") return;
+          altGraphState.dragging = true;
+          try { c.setPointerCapture(e.pointerId); } catch (_err) {}
+          updateScrub(e.clientX);
+        });
+        c.addEventListener("pointermove", (e) => {
+          if (altGraphState.touchActive || e.pointerType === "touch") return;
+          updateScrub(e.clientX);
+        });
+        c.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "touch") return;
+          altGraphState.dragging = false;
+        });
+        c.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "touch" || altGraphState.dragging) return;
+          clearScrub();
+        });
         c.addEventListener("pointercancel", clearScrub);
+
+        c.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches.length) return;
+          altGraphState.touchActive = true;
+          altGraphState.dragging = true;
+          e.preventDefault();
+          updateScrub(e.touches[0].clientX);
+        }, { passive: false });
+        c.addEventListener("touchmove", (e) => {
+          if (!altGraphState.dragging || !e.touches || !e.touches.length) return;
+          e.preventDefault();
+          updateScrub(e.touches[0].clientX);
+        }, { passive: false });
+        const endTouch = () => {
+          altGraphState.touchActive = false;
+          altGraphState.dragging = false;
+        };
+        c.addEventListener("touchend", endTouch);
+        c.addEventListener("touchcancel", () => {
+          altGraphState.touchActive = false;
+          clearScrub();
+        });
       }
 
       function drawAltGraph(st, bodyKeyArg) {
@@ -1717,13 +1772,16 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const bodyKey = bodyKeyArg || state.detailBody;
           if (altGraphState.bodyKey !== bodyKey) {
             altGraphState.scrubMs = null;
+            altGraphState.dragging = false;
           }
           altGraphState.st = st;
           altGraphState.bodyKey = bodyKey;
 
-          const w = c.clientWidth || 420, h = 200, d = Math.min(window.devicePixelRatio || 1, 2);
-          c.width = w * d; c.height = h * d;
-          const g = c.getContext("2d"); g.scale(d, d);
+          const w = Math.max(200, Math.round(c.clientWidth || 420)), h = 200, d = Math.min(window.devicePixelRatio || 1, 2);
+          const targetW = Math.round(w * d), targetH = Math.round(h * d);
+          if (c.width !== targetW || c.height !== targetH) { c.width = targetW; c.height = targetH; }
+          const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+          g.clearRect(0, 0, w, h);
           const padL = 34, padR = 14, padT = 14, padB = 22;
           const plotW = Math.max(10, w - padL - padR);
           const plotH = Math.max(10, h - padT - padB);
@@ -1938,6 +1996,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         radarRowRefs: {},
         pendingParsedLoc: null,
         tickTimer: null,
+        sunAnimTimer: null,
         engineReady: false,
         /* Centralized Time-Warp Simulation State */
         simTimeMs: Date.now(),
@@ -2577,8 +2636,8 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function formatDistance(bodyKey, geoAU) {
+        if (typeof geoAU !== "number" || !Number.isFinite(geoAU) || geoAU <= 0) return "—";
         if (geoAU > 1e4) return `${(geoAU / 63241.077).toLocaleString(undefined,{maximumFractionDigits:1})} ly`;
-        if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         if (bodyKey === "Moon") {
           const km = Math.round(geoAU * AU_TO_KM);
           return `${km.toLocaleString()} km`;
@@ -2587,8 +2646,8 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function formatDistanceLong(bodyKey, geoAU) {
+        if (typeof geoAU !== "number" || !Number.isFinite(geoAU) || geoAU <= 0) return "—";
         if (geoAU > 1e4) return `${(geoAU / 63241.077).toLocaleString(undefined,{maximumFractionDigits:1})} ly`;
-        if (typeof geoAU !== "number" || !Number.isFinite(geoAU)) return "—";
         const km = geoAU * AU_TO_KM;
         if (bodyKey === "Moon") {
           return `${Math.round(km).toLocaleString()} km`;
@@ -3589,16 +3648,19 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         return true;
       }
 
-      /* ---------- Interactive 3D Touch Rotate & Pinch-to-Zoom State ---------- */
+      /* ---------- Interactive 3D & 2D Touch Rotate & Pinch-to-Zoom State ---------- */
       const VIEW3D = new WeakMap();
       function getView3D(canvas) {
         if (!canvas) return null;
         let v = VIEW3D.get(canvas);
         if (!v) {
-          v = { yaw: 0, pitch: 0, zoom: 1, animId: 0, pointers: new Map(), lastPinchDist: 0, resetBtn: null };
+          v = { yaw: 0, pitch: 0, zoom: 1, animId: 0, pointers: new Map(), lastPinchDist: 0, touchPinchDist: 0, touchPrev: null, activeTouch: false, resetBtn: null };
           VIEW3D.set(canvas, v);
         }
         return v;
+      }
+      function getZoomBounds(key) {
+        return (canRender3D(key) && TEXTURE_PATHS[key]) ? { min: 1.0, max: 3.5 } : { min: 0.75, max: 3.5 };
       }
       function isDefaultView3D(v) {
         return !v || (Math.abs(v.yaw) < 0.005 && Math.abs(v.pitch) < 0.005 && Math.abs(v.zoom - 1) < 0.005);
@@ -3612,14 +3674,40 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           v.resetBtn.textContent = `⟲ ${zTxt}Reset View`;
         }
       }
+      function drawTransformed2D(canvas, key, viewState) {
+        const id = artKey(key, 0);
+        const img = ART[id] || (ART[id] = artFor(key, 0));
+        if (!img) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const target = Math.round(S * dpr);
+        if (canvas.width !== target || canvas.height !== target) {
+          canvas.width = canvas.height = target;
+        }
+        const g = canvas.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.fillStyle = "#05060a";
+        g.fillRect(0, 0, S, S);
+        const yaw = viewState ? viewState.yaw : 0;
+        const pitch = viewState ? Math.max(-1.2, Math.min(1.2, viewState.pitch)) : 0;
+        const zoom = viewState ? Math.max(0.75, Math.min(3.5, viewState.zoom)) : 1.0;
+        const tiltY = Math.max(0.72, Math.min(1.0, Math.cos(pitch * 0.55)));
+        g.save();
+        g.translate(S / 2, S / 2);
+        g.rotate(yaw * 0.65);
+        g.scale(zoom, zoom * tiltY);
+        g.drawImage(img, -S / 2, -S / 2, S, S);
+        g.restore();
+      }
       function renderInteractive3D(canvas) {
         const key = canvas && canvas.dataset && canvas.dataset.k;
         if (!key) return;
         const v = getView3D(canvas);
         if (canRender3D(key) && TEXTURE_PATHS[key]) {
           renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
-          updateResetBtn3D(canvas, v);
+        } else {
+          drawTransformed2D(canvas, key, v);
         }
+        updateResetBtn3D(canvas, v);
       }
       function resetView3DSmooth(canvas) {
         const v = getView3D(canvas);
@@ -3662,12 +3750,71 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const pts = [...v.pointers.values()];
           return pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
         };
-        canvas.addEventListener("pointerdown", (e) => {
+        const getTouchPinchDist = (touches) => {
+          if (!touches || touches.length < 2) return 0;
+          return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+        };
+
+        // Explicit touch handlers for reliable mobile two-finger pinch-to-zoom & single-finger drag
+        canvas.addEventListener("touchstart", (e) => {
           const key = canvas.dataset.k;
-          if (!key || !canRender3D(key)) return;
+          if (!key || !e.touches || !e.touches.length) return;
+          if (v.animId) { cancelAnimationFrame(v.animId); v.animId = 0; }
+          v.activeTouch = true;
+          e.stopPropagation();
+          e.preventDefault();
+          if (e.touches.length === 1) {
+            v.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            v.touchPinchDist = 0;
+          } else {
+            v.touchPinchDist = getTouchPinchDist(e.touches);
+            v.touchPrev = null;
+          }
+          canvas.classList.add("dragging");
+        }, { passive: false });
+        canvas.addEventListener("touchmove", (e) => {
+          const key = canvas.dataset.k;
+          if (!key || !v.activeTouch || !e.touches || !e.touches.length) return;
+          e.stopPropagation();
+          e.preventDefault();
+          const b = getZoomBounds(key);
+          if (e.touches.length >= 2) {
+            const dist = getTouchPinchDist(e.touches);
+            if (v.touchPinchDist > 4 && dist > 4) {
+              v.zoom = Math.max(b.min, Math.min(b.max, v.zoom * (dist / v.touchPinchDist)));
+            }
+            v.touchPinchDist = dist;
+          } else if (e.touches.length === 1 && v.touchPrev) {
+            const dx = e.touches[0].clientX - v.touchPrev.x;
+            const dy = e.touches[0].clientY - v.touchPrev.y;
+            v.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            v.yaw += dx * 0.012;
+            v.pitch = Math.max(-1.45, Math.min(1.45, v.pitch + dy * 0.012));
+          }
+          renderInteractive3D(canvas);
+        }, { passive: false });
+        const endTouch = (e) => {
+          if (!e.touches || e.touches.length === 0) {
+            v.activeTouch = false;
+            v.touchPrev = null;
+            v.touchPinchDist = 0;
+            canvas.classList.remove("dragging");
+          } else if (e.touches.length === 1) {
+            v.touchPinchDist = 0;
+            v.touchPrev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        };
+        canvas.addEventListener("touchend", endTouch);
+        canvas.addEventListener("touchcancel", endTouch);
+
+        // Pointer events for desktop drag & mouse/pen pinch fallback
+        canvas.addEventListener("pointerdown", (e) => {
+          if (v.activeTouch || e.pointerType === "touch") return;
+          const key = canvas.dataset.k;
+          if (!key) return;
           if (v.animId) { cancelAnimationFrame(v.animId); v.animId = 0; }
           e.stopPropagation();
-          canvas.setPointerCapture(e.pointerId);
+          try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
           v.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (v.pointers.size === 2) {
             v.lastPinchDist = getPinchDist();
@@ -3675,20 +3822,24 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           canvas.classList.add("dragging");
         });
         canvas.addEventListener("pointermove", (e) => {
+          if (v.activeTouch || e.pointerType === "touch") return;
           if (!v.pointers.has(e.pointerId)) return;
+          const key = canvas.dataset.k;
+          if (!key) return;
           const prev = v.pointers.get(e.pointerId);
           const dx = e.clientX - prev.x;
           const dy = e.clientY - prev.y;
           v.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           e.stopPropagation();
           e.preventDefault();
+          const b = getZoomBounds(key);
           if (v.pointers.size === 1) {
             v.yaw += dx * 0.012;
-            v.pitch += dy * 0.012;
+            v.pitch = Math.max(-1.45, Math.min(1.45, v.pitch + dy * 0.012));
           } else if (v.pointers.size >= 2) {
             const dist = getPinchDist();
             if (v.lastPinchDist > 4 && dist > 4) {
-              v.zoom = Math.max(1.0, Math.min(3.0, v.zoom * (dist / v.lastPinchDist)));
+              v.zoom = Math.max(b.min, Math.min(b.max, v.zoom * (dist / v.lastPinchDist)));
             }
             v.lastPinchDist = dist;
           }
@@ -3697,7 +3848,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         const endPtr = (e) => {
           v.pointers.delete(e.pointerId);
           if (v.pointers.size < 2) v.lastPinchDist = 0;
-          if (v.pointers.size === 0) canvas.classList.remove("dragging");
+          if (v.pointers.size === 0 && !v.activeTouch) canvas.classList.remove("dragging");
         };
         canvas.addEventListener("pointerup", endPtr);
         canvas.addEventListener("pointercancel", endPtr);
@@ -3706,12 +3857,13 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         });
         canvas.addEventListener("wheel", (e) => {
           const key = canvas.dataset.k;
-          if (!key || !canRender3D(key)) return;
+          if (!key) return;
           if (v.animId) { cancelAnimationFrame(v.animId); v.animId = 0; }
           e.preventDefault();
           e.stopPropagation();
+          const b = getZoomBounds(key);
           const factor = e.deltaY < 0 ? 1.12 : 0.89;
-          v.zoom = Math.max(1.0, Math.min(3.0, v.zoom * factor));
+          v.zoom = Math.max(b.min, Math.min(b.max, v.zoom * factor));
           renderInteractive3D(canvas);
         }, { passive: false });
       }
@@ -3722,7 +3874,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
         const yaw = viewState ? viewState.yaw : 0;
         const pitch = viewState ? viewState.pitch : 0;
-        const zoom = viewState ? Math.max(1.0, Math.min(3.0, viewState.zoom)) : 1.0;
+        const zoom = viewState ? Math.max(1.0, Math.min(3.5, viewState.zoom)) : 1.0;
         const isCustom = !isDefaultView3D(viewState);
         const qUser = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "XYZ"));
 
@@ -3785,8 +3937,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         }
 
         GL3D.renderer.render(GL3D.scene, GL3D.camera);
-        if (outCanvas.width !== S) outCanvas.width = outCanvas.height = S;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const target = Math.round(S * dpr);
+        if (outCanvas.width !== target || outCanvas.height !== target) outCanvas.width = outCanvas.height = target;
         const g = outCanvas.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.drawImage(GL3D.renderer.domElement, 0, 0, S, S);
         if (key === "Sun" && !isCustom) drawSunScaleMarkers(g, GL3D.sunPxR);
         if (typeof window.__heliosDismissSplash === "function") window.__heliosDismissSplash();
@@ -4816,19 +4971,22 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         return base;
       }
       function blit(canvas, img) {
-        if (canvas.width !== S) canvas.width = canvas.height = S;
-        canvas.getContext("2d").drawImage(img,0,0);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const target = Math.round(S * dpr);
+        if (canvas.width !== target || canvas.height !== target) canvas.width = canvas.height = target;
+        const g = canvas.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.drawImage(img, 0, 0, S, S);
       }
       function renderBodyCanvas(canvas, key) {
         if (!canvas) return;
         canvas.dataset.k = key;
         const v = VIEW3D.get(canvas);
-        if (v && !isDefaultView3D(v) && canRender3D(key) && TEXTURE_PATHS[key]) {
-          renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
-          updateResetBtn3D(canvas, v);
+        if (v && !isDefaultView3D(v)) {
+          renderInteractive3D(canvas);
           return;
         }
-        const id = artKey(key,0);
+        const id = artKey(key, 0);
         if (ART[id]) return blit(canvas, ART[id]);
         if (!QUEUE.size) setTimeout(paintNext, 0);
         QUEUE.set(canvas, key);
@@ -4837,12 +4995,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         const [canvas, key] = QUEUE.entries().next().value;
         QUEUE.delete(canvas);
         const v = VIEW3D.get(canvas);
-        if (v && !isDefaultView3D(v) && canRender3D(key) && TEXTURE_PATHS[key]) {
-          renderThreeToCanvas2D(key, canvas, performance.now() * 0.001, v);
-          updateResetBtn3D(canvas, v);
+        if (v && !isDefaultView3D(v)) {
+          renderInteractive3D(canvas);
         } else {
-          const id = artKey(key,0);
-          ART[id] = ART[id] || artFor(key,0);
+          const id = artKey(key, 0);
+          ART[id] = ART[id] || artFor(key, 0);
           if (canvas.dataset.k === key) blit(canvas, ART[id]);
         }
         if (QUEUE.size) setTimeout(paintNext, 0);
@@ -4873,7 +5030,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         }
         const t = performance.now()/900, a = Math.floor(t)%3, b = (a+1)%3;
         const [p,q] = [a,b].map(f => ART[artKey("Sun",f)] || (ART[artKey("Sun",f)] = artFor("Sun",f)));
-        list.forEach(c => { blit(c,p); const g = c.getContext("2d"); g.globalAlpha = t%1; g.drawImage(q,0,0); g.globalAlpha = 1; });
+        list.forEach(c => { blit(c, p); const g = c.getContext("2d"); g.globalAlpha = t % 1; g.drawImage(q, 0, 0, S, S); g.globalAlpha = 1; });
       }
 
       /* ---------- 2. Jupiter's 4 Galilean Moons (Live Telescope View) ---------- */
@@ -4948,7 +5105,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
         const g = canvas.getContext("2d");
         g.save();
-        g.scale(dpr, dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, w, h);
 
         // Deep telescope field background
@@ -5177,10 +5334,15 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
       function drawLocate() {
         try {
-          if (!aim.key) return;
+          if (!aim.key) { cancelAnimationFrame(aim.raf); aim.raf = 0; return; }
           const live = state.liveData[aim.key], cv = document.getElementById("locCanvas");
-          if (!live || !cv) return;
-          const g = cv.getContext("2d"), W = 320, H = 320;
+          if (!live || !cv) { cancelAnimationFrame(aim.raf); aim.raf = 0; return; }
+          const W = 320, H = 320, dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          }
+          const g = cv.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
           const b = aim.manual || !aim.basis ? [[Math.cos(aim.az*D2R), -Math.sin(aim.az*D2R), 0], enu(aim.alt+90,aim.az), enu(aim.alt,aim.az)] : aim.basis;
           const t = enu(live.altitude, live.azimuth), x = dot3(t,b[0]), y = dot3(t,b[1]), z = dot3(t,b[2]);
           const sep = Math.acos(Math.max(-1,Math.min(1,z)))/D2R, lock = sep < 5, col = lock ? "#2ecc71" : "#e5a93b";
@@ -5193,7 +5355,9 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const az = (Math.atan2(b[2][0],b[2][1])/D2R+360)%360, alt = Math.asin(Math.max(-1,Math.min(1,b[2][2])))/D2R;
           const st = document.getElementById("locStatus");
           st.textContent = lock ? "TARGET LOCKED" : `${sep.toFixed(0)}° away`; st.style.color = col;
-          document.getElementById("locInfo").textContent = `${aim.manual ? "Drag mode" : "Sensor mode"}. Aim ${az.toFixed(0)}° az, ${alt.toFixed(0)}° alt. Target ${live.azimuth.toFixed(0)}° az, ${live.altitude.toFixed(0)}° alt${live.isAbove ? "" : " (below the horizon)"}.`;
+          const tAz = Number.isFinite(live.azimuth) ? live.azimuth.toFixed(0) : "—";
+          const tAlt = Number.isFinite(live.altitude) ? live.altitude.toFixed(0) : "—";
+          document.getElementById("locInfo").textContent = `${aim.manual ? "Drag mode" : "Sensor mode"}. Aim ${az.toFixed(0)}° az, ${alt.toFixed(0)}° alt. Target ${tAz}° az, ${tAlt}° alt${live.isAbove ? "" : " (below the horizon)"}.`;
           cancelAnimationFrame(aim.raf);
           aim.raf = requestAnimationFrame(drawLocate);
         } catch (_e) {}
@@ -5246,7 +5410,10 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const w = cv.clientWidth;
           if (!w) return;
           const dpr = Math.min(window.devicePixelRatio || 1, 2), g = cv.getContext("2d");
-          cv.width = cv.height = w*dpr; g.scale(dpr,dpr);
+          const px = Math.round(w * dpr);
+          if (cv.width !== px || cv.height !== px) cv.width = cv.height = px;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.clearRect(0, 0, w, w);
           const nowMs = simNowMs();
           if (!orr.paths || Math.abs(nowMs - orr.pathsEpoch) > 30*86400000) orr.paths = orbitPaths();
           // Subtle Milky Way starfield backdrop (keeps orbit lines and labels crisp)
@@ -6183,8 +6350,8 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         if (histBar) histBar.classList.toggle("open", ecState.mode === "historical");
 
         const keyStart = ecState.mode === "upcoming"
-          ? `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}`
-          : (ecState.histMode === "backward" ? `back-${Math.floor(now.getTime() / 86400000)}` : `fwd-${ecState.histDateStr}`);
+          ? `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`
+          : (ecState.histMode === "backward" ? `back-${now.getFullYear()}-${now.getMonth()}-${now.getDate()}` : `fwd-${ecState.histDateStr}`);
         const cacheKey = `${ecState.mode}|${ecState.filter}|${keyStart}|${state.location.lat.toFixed(3)}|${state.location.lon.toFixed(3)}|${state.location.elev}|${refr}`;
 
         if (forceRecompute || ecState.cacheKey !== cacheKey) {
@@ -6405,7 +6572,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         const A = Astronomy;
         const startMs = startDate.getTime();
         const endMs = startMs + 365 * 86400000;
-        const cacheKey = `${Math.floor(startMs / 86400000)}`;
+        const cacheKey = `${startDate.getFullYear()}-${startDate.getMonth()}-${startDate.getDate()}`;
         if (planHighlightsState.cacheKey === cacheKey) return planHighlightsState.items;
 
         const items = [];
@@ -6644,7 +6811,8 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
       function bindExtras() {
         const $ = id => document.getElementById(id);
-        setInterval(animateSun, 150);
+        if (state.sunAnimTimer) { clearInterval(state.sunAnimTimer); state.sunAnimTimer = null; }
+        state.sunAnimTimer = setInterval(animateSun, 150);
         $("locateBtn").onclick = openLocate;
         $("locClose").onclick = closeLocate;
         $("locSensor").onclick = () => { aim.dragged = false; };
@@ -6675,20 +6843,30 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
        * Astronomical Calculations
        * ========================================================= */
       function buildObserver() {
-        state.observer = new Astronomy.Observer(state.location.lat, state.location.lon, state.location.elev || 0);
+        const lat = (Number.isFinite(state.location.lat) && Math.abs(state.location.lat) <= 90) ? state.location.lat : DEFAULT_LOCATION.lat;
+        const lon = (Number.isFinite(state.location.lon) && Math.abs(state.location.lon) <= 180) ? state.location.lon : DEFAULT_LOCATION.lon;
+        const elev = Number.isFinite(state.location.elev) ? state.location.elev : 0;
+        try {
+          state.observer = new Astronomy.Observer(lat, lon, elev);
+        } catch (_e) {
+          state.observer = new Astronomy.Observer(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon, 0);
+        }
       }
 
       function computeStaticDayData(now) {
         try {
           if (!now || isNaN(now.getTime()) || typeof Astronomy === "undefined" || !Astronomy) return;
           const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+          const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+          const dayStartMs = +dayStart, dayEndMs = +dayEnd;
           const cacheKey = `${state.location.lat.toFixed(6)}_${state.location.lon.toFixed(6)}_${now.getFullYear()}-${now.getMonth()}-${now.getDate()}_${state.location.elev}_${state.atmosTempC.toFixed(1)}_${state.atmosPressHpa.toFixed(2)}`;
           if (state.staticCacheKey === cacheKey) return;
 
           state.staticCacheKey = cacheKey;
           const obs = state.observer;
+          const refMode = getRefractionMode();
           const nextStatic = {};
-          const eve = new Date(+dayStart + 43200000);
+          const eve = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), 12, 0, 0, 0);
           const sunAt = (dir, from) => {
             try { return extractAstroDate(Astronomy.SearchAltitude(Astronomy.Body.Sun, obs, dir, from, 1, -6)); }
             catch (_e) { return null; }
@@ -6757,15 +6935,46 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
               for (let ci = 0; ci < curve.length; ci++) {
                 if (curve[ci][1] < minAlt) minAlt = curve[ci][1];
               }
+
+              // Strictly align Rise, Transit (Peak), Set, and Max Alt to the SAME local 24h day [00:00, 24:00]
+              const inDay = d => d && Number.isFinite(+d) && +d >= dayStartMs && +d <= dayEndMs;
               if (b.orbit) {
-                riseDate = crossing(b, curve, 1); setDate = crossing(b, curve, -1);
-                const inner = peak.time - curve[0][0] > 60000 && curve[curve.length-1][0] - peak.time > 60000;
-                transitDate = inner ? peak.time : null; transitAlt = inner ? peak.alt : null;
+                riseDate = crossing(b, curve, 1);
+                setDate = crossing(b, curve, -1);
+                const inner = +peak.time - dayStartMs > 60000 && dayEndMs - +peak.time > 60000;
+                transitDate = inner ? peak.time : null;
+                transitAlt = peak.alt;
                 if (typeof b.orbit.H === "number") { const q = equatorOf(b, now); mag = calcOrbitMag(b, q); }
-              } else if (transitDate) {
-                const exactAlt = altAt(b, +transitDate);
-                transitAlt = exactAlt;
-                peak = { time: transitDate, alt: exactAlt };
+              } else {
+                // Keep exact topocentric crossing inside local day; fall back to 16-step bisection on the 5-min curve
+                riseDate = inDay(riseDate) ? riseDate : crossing(b, curve, 1);
+                setDate = inDay(setDate) ? setDate : crossing(b, curve, -1);
+                if (inDay(transitDate)) {
+                  const exactAlt = altAt(b, +transitDate);
+                  if (Number.isFinite(exactAlt) && exactAlt >= peak.alt) {
+                    peak = { time: transitDate, alt: exactAlt };
+                  }
+                } else {
+                  const inner = +peak.time - dayStartMs > 60000 && dayEndMs - +peak.time > 60000;
+                  transitDate = inner ? peak.time : null;
+                }
+                transitAlt = peak.alt;
+              }
+
+              // Guarantee peak.alt is always >= every point sampled in today's curve
+              for (let ci = 0; ci < curve.length; ci++) {
+                if (curve[ci][1] > peak.alt) peak = { time: new Date(curve[ci][0]), alt: curve[ci][1] };
+              }
+              transitAlt = peak.alt;
+
+              let dayTransitAz = null;
+              const azRefTime = transitDate || peak.time;
+              if (azRefTime && Number.isFinite(+azRefTime)) {
+                try {
+                  const eqT = equatorOf(b, azRefTime);
+                  const horT = calibratedHorizon(azRefTime, obs, eqT.ra, eqT.dec, refMode);
+                  if (Number.isFinite(horT.azimuth)) dayTransitAz = horT.azimuth;
+                } catch (_e) { dayTransitAz = null; }
               }
 
               let mtrend = 0, tonight = -90;
@@ -6782,10 +6991,12 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
                 mtrend, tonight,
                 curve, peak, minAlt,
                 dayStart,
+                dayEndMs,
                 riseDate,
                 setDate,
                 transitDate,
                 transitAlt,
+                dayTransitAz,
                 mag,
                 geoDist,
                 helioDist,
@@ -6940,7 +7151,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             const el = document.createElement("article");
             el.className = "body-card"; el.dataset.body = b.key;
             const r = k => `<span class="metric-val" data-role="${k}">—</span>`;
-            const is3dCapable = Boolean(TEXTURE_PATHS[b.key]);
+            const isInteractive = true;
             const jupExtra = b.key === "Jupiter"
               ? `<button type="button" class="jup-moons-toggle" data-role="jupToggle" aria-expanded="false">Show Moons (Io, Europa, Ganymede, Callisto)</button>
                  <div class="jup-moons-panel" data-role="jupPanel"><canvas class="jup-moons-canvas" data-role="jupCanvas"></canvas><div class="jup-moons-list" data-role="jupList"></div></div>`
@@ -6948,9 +7159,9 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             el.innerHTML = `<h2 class="card-title-bar"><a data-act="details">${b.name}</a><span class="sym">${SYM[b.key] || SYM[cat]}\uFE0E</span><button type="button" class="pin-btn" data-act="pin" aria-label="Pin ${b.name} to watchlist" aria-pressed="false" title="Pin to Watchlist">☆</button></h2>
               <div class="body-type">${b.type}</div>
               <div class="vis">
-                <div class="vis-stage"><canvas></canvas>${is3dCapable ? `<button type="button" class="reset-3d-btn" data-role="reset3d" aria-label="Reset 3D view">⟲ Reset View</button>` : ""}</div>
+                <div class="vis-stage"><canvas></canvas>${isInteractive ? `<button type="button" class="reset-3d-btn" data-role="reset3d" aria-label="Reset view">⟲ Reset View</button>` : ""}</div>
                 <div class="metric-label" data-role="info"></div>
-                ${is3dCapable ? `<div class="hint-3d">Drag to rotate · Pinch/scroll to zoom</div>` : ""}
+                ${isInteractive ? `<div class="hint-3d">Drag to rotate · Pinch/scroll to zoom</div>` : ""}
                 ${jupExtra}
               </div>
               <div>Magnitude: <b data-role="mag"></b> <span data-role="mtrend"></span></div>
@@ -6964,7 +7175,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             grid.appendChild(el);
             const ref = { el, canvas: el.querySelector(".vis-stage canvas"), pill: el.querySelector(".horizon-pill"), pin: el.querySelector(".pin-btn") };
             el.querySelectorAll("[data-role]").forEach(n => ref[n.dataset.role] = n);
-            if (is3dCapable) bindInteractive3DCanvas(ref.canvas, ref.reset3d);
+            if (isInteractive) bindInteractive3DCanvas(ref.canvas, ref.reset3d);
             if (b.key === "Jupiter" && ref.jupToggle) {
               ref.jupToggle.addEventListener("click", (e) => {
                 e.stopPropagation();
@@ -7049,7 +7260,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       function computeForwardOrbitRts(b, startDate) {
         const startMs = startDate.getTime();
         const endMs = startMs + 48 * 3600000;
-        const stepMs = 20 * 60000;
+        const stepMs = 10 * 60000;
         const pts = [];
         for (let t = startMs; t <= endMs; t += stepMs) {
           pts.push([t, altAt(b, t)]);
@@ -7185,15 +7396,21 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           ref.mag.textContent = formatMagnitude(st.mag);
           if (Math.abs(st.mtrend) > 0.001) arrow(ref.mtrend, st.mtrend < 0, st.mtrend < 0 ? "Brightening" : "Fading");
 
-          ref.rise.textContent = rts.rise ? formatTime12h(rts.rise) : "—";
-          ref.transit.textContent = rts.transit ? formatTime12h(rts.transit) : "—";
-          ref.set.textContent = rts.set ? formatTime12h(rts.set) : "—";
+          const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !st.riseDate && !st.setDate;
+          const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !st.riseDate && !st.setDate);
+          const dayRise = st.riseDate || null;
+          const dayTransit = st.transitDate || null;
+          const daySet = st.setDate || null;
+
+          ref.rise.textContent = dayRise ? formatTime12h(dayRise, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
+          ref.transit.textContent = dayTransit ? formatTime12h(dayTransit, st.dayStart) : (rts.transit ? formatTime12h(rts.transit, st.dayStart) : "—");
+          ref.set.textContent = daySet ? formatTime12h(daySet, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
 
           if (ref.visnote) {
-            if (st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !rts.rise) {
+            if (isNeverRises) {
               ref.visnote.className = "vis-note never-rises";
               ref.visnote.textContent = "Never Rises (max alt < 0° at this latitude)";
-            } else if (Number.isFinite(st.minAlt) && st.minAlt > 0 && !rts.set) {
+            } else if (isCircumpolar) {
               ref.visnote.className = "vis-note circumpolar";
               ref.visnote.textContent = "Circumpolar (Always Up)";
             } else {
@@ -7202,7 +7419,10 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
             }
           }
           if (ref.peak) {
-            const pAlt = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
+            let pAlt = (st.peak && Number.isFinite(st.peak.alt)) ? st.peak.alt : (typeof rts.transitAlt === "number" ? rts.transitAlt : null);
+            if (typeof pAlt === "number" && Number.isFinite(live.altitude) && st.dayStart && st.dayEndMs && nowMs >= +st.dayStart && nowMs <= st.dayEndMs && live.altitude > pAlt) {
+              pAlt = live.altitude;
+            }
             ref.peak.textContent = typeof pAlt === "number" ? formatAltDegMin(pAlt) : "—";
             ref.peak.title = typeof pAlt === "number" ? `${pAlt.toFixed(1)}°` : "";
           }
@@ -7321,10 +7541,16 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         document.getElementById("inspectorDist").textContent = formatDistance(meta.key, live.geoDist);
         const now = getSimTime();
         const rts = getNextRts(meta.key, now);
-        document.getElementById("inspectorRiseSet").textContent =
-          `${rts.rise ? formatTime12h(rts.rise, now) : "—"} / ${rts.set ? formatTime12h(rts.set, now) : "—"}`;
+        const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !st.riseDate && !st.setDate;
+        const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !st.riseDate && !st.setDate);
+        const dayRise = st.riseDate || null;
+        const daySet = st.setDate || null;
+        const dayTransit = st.transitDate || (st.peak && st.peak.time && Number.isFinite(+st.peak.time) ? st.peak.time : null);
+        const riseLbl = dayRise ? formatTime12h(dayRise, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
+        const setLbl = daySet ? formatTime12h(daySet, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
+        document.getElementById("inspectorRiseSet").textContent = `${riseLbl} / ${setLbl}`;
         document.getElementById("inspectorTransit").textContent =
-          rts.transit ? formatTime12h(rts.transit, now) : "—";
+          dayTransit ? formatTime12h(dayTransit, st.dayStart) : (rts.transit ? formatTime12h(rts.transit, now) : "—");
 
         renderBodyCanvas(document.getElementById("inspectorCanvas"), meta.key, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
@@ -7337,7 +7563,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           const bl = state.liveData[b.key];
           if (!rowRef || !bl) return;
           rowRef.el.classList.toggle("selected", b.key === state.selectedBody);
-          rowRef.alt.textContent = `${bl.altitude >= 0 ? "+" : ""}${bl.altitude.toFixed(1)}°`;
+          rowRef.alt.textContent = Number.isFinite(bl.altitude) ? `${bl.altitude >= 0 ? "+" : ""}${bl.altitude.toFixed(1)}°` : "—";
           rowRef.alt.style.color = bl.isAbove ? "var(--above-green)" : "var(--below-red)";
           rowRef.dir.textContent = getCompassDir(bl.azimuth);
         });
@@ -7623,16 +7849,23 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         const nowMs = now.getTime();
         const rts = getNextRts(meta.key, now);
 
-        const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !rts.set;
-        const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !rts.rise);
-        document.getElementById("detailRise").textContent = rts.rise ? formatTime12h(rts.rise) : (isCircumpolar ? "Circumpolar (Always Up)" : isNeverRises ? "Never Rises" : "—");
-        document.getElementById("detailTransit").textContent = rts.transit ? formatTime12h(rts.transit) : "—";
-        document.getElementById("detailSet").textContent = rts.set ? formatTime12h(rts.set) : (isCircumpolar ? "Circumpolar (Always Up)" : isNeverRises ? "Never Rises" : "—");
-        const maxAltVal = typeof rts.transitAlt === "number" ? rts.transitAlt : (st.peak ? st.peak.alt : null);
+        const isCircumpolar = Number.isFinite(st.minAlt) && st.minAlt > 0 && !st.riseDate && !st.setDate;
+        const isNeverRises = Boolean(st.peak && Number.isFinite(st.peak.alt) && st.peak.alt < 0 && !st.riseDate && !st.setDate);
+        const dayRise = st.riseDate || null;
+        const dayTransit = st.transitDate || (st.peak && st.peak.time && Number.isFinite(+st.peak.time) ? st.peak.time : null);
+        const daySet = st.setDate || null;
+        document.getElementById("detailRise").textContent = dayRise ? formatTime12h(dayRise, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
+        document.getElementById("detailTransit").textContent = dayTransit ? formatTime12h(dayTransit, st.dayStart) : "—";
+        document.getElementById("detailSet").textContent = daySet ? formatTime12h(daySet, st.dayStart) : (isCircumpolar ? "Circumpolar" : isNeverRises ? "Never Rises" : "—");
+        let maxAltVal = (st.peak && Number.isFinite(st.peak.alt)) ? st.peak.alt : (typeof rts.transitAlt === "number" ? rts.transitAlt : null);
+        if (typeof maxAltVal === "number" && Number.isFinite(live.altitude) && st.dayStart && st.dayEndMs && nowMs >= +st.dayStart && nowMs <= st.dayEndMs && live.altitude > maxAltVal) {
+          maxAltVal = live.altitude;
+        }
         document.getElementById("detailMaxTransitAlt").textContent =
           typeof maxAltVal === "number" ? `${formatAltDegMin(maxAltVal)}` : "—";
+        const tAz = Number.isFinite(st.dayTransitAz) ? st.dayTransitAz : (typeof rts.transitAz === "number" ? rts.transitAz : null);
         document.getElementById("detailTransitAz").textContent =
-          typeof rts.transitAz === "number" ? `${rts.transitAz.toFixed(1)}° ${getCompassDir(rts.transitAz)}` : "—";
+          typeof tAz === "number" ? `${tAz.toFixed(1)}° ${getCompassDir(tAz)}` : "—";
         document.getElementById("detailMag").textContent = formatMagnitude(st.mag);
         document.getElementById("detailGeoDist").textContent = formatDistanceLong(meta.key, live.geoDist);
 
@@ -7983,7 +8216,7 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
         const ctx = canvas.getContext("2d");
         ctx.save();
-        ctx.scale(dpr, dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, size, size);
 
         const cx = size / 2;
@@ -8373,12 +8606,17 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       }
 
       function applyNewLocation(loc) {
+        const validLat = loc && Number.isFinite(loc.lat) && Math.abs(loc.lat) <= 90;
+        const validLon = loc && Number.isFinite(loc.lon) && Math.abs(loc.lon) <= 180;
+        const safeLat = validLat ? loc.lat : DEFAULT_LOCATION.lat;
+        const safeLon = validLon ? loc.lon : DEFAULT_LOCATION.lon;
+        const safeElev = (loc && Number.isFinite(loc.elev)) ? loc.elev : 0;
         state.location = {
-          name: loc.name || formatDecimalCoords(loc.lat, loc.lon),
-          lat: loc.lat,
-          lon: loc.lon,
-          source: loc.source || "manual",
-          elev: Number.isFinite(loc.elev) ? loc.elev : 0
+          name: (loc && loc.name) ? loc.name : formatDecimalCoords(safeLat, safeLon),
+          lat: safeLat,
+          lon: safeLon,
+          source: (loc && loc.source) ? loc.source : "manual",
+          elev: safeElev
         };
         saveLocation(state.location);
         state.hasSavedLocation = true;
@@ -8495,7 +8733,11 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
         const dCanvas = document.getElementById("detailCanvas");
         const dReset = document.getElementById("detailReset3dBtn");
         const dv = getView3D(dCanvas);
-        if (dv) { dv.yaw = 0; dv.pitch = 0; dv.zoom = 1; updateResetBtn3D(dCanvas, dv); }
+        if (dv) {
+          if (dv.animId) { cancelAnimationFrame(dv.animId); dv.animId = 0; }
+          dv.yaw = 0; dv.pitch = 0; dv.zoom = 1; dv.pointers.clear(); dv.activeTouch = false; dv.touchPrev = null; dv.touchPinchDist = 0;
+          updateResetBtn3D(dCanvas, dv);
+        }
         bindInteractive3DCanvas(dCanvas, dReset);
         renderBodyCanvas(dCanvas, bodyKey, {
           phaseDeg: state.liveData.Moon ? state.liveData.Moon.phaseDeg : 180,
@@ -8518,6 +8760,12 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
 
       function closeDetailModal() {
         closeLocate();
+        const dCanvas = document.getElementById("detailCanvas");
+        const dv = dCanvas ? VIEW3D.get(dCanvas) : null;
+        if (dv && dv.animId) { cancelAnimationFrame(dv.animId); dv.animId = 0; }
+        if (state.jplAbort) { try { state.jplAbort.abort(); } catch (_e) {} state.jplAbort = null; }
+        altGraphState.scrubMs = null;
+        altGraphState.dragging = false;
         state.detailBody = null;
         document.getElementById("detailModal").classList.remove("open");
       }
@@ -8525,6 +8773,12 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
       function go(page) {
         closeDetailModal();
         if (page !== "radar" && arState.active) stopArMode();
+        if (page !== "solar" && orr.timer) {
+          clearInterval(orr.timer);
+          orr.timer = null;
+          const playBtn = document.getElementById("play");
+          if (playBtn) playBtn.textContent = "Play";
+        }
         state.page = document.body.dataset.page = page;
         state.view = page === "radar" ? "radar" : "ephemeris";
         document.getElementById("viewEphemeris").classList.toggle("active", !["radar","solar","events"].includes(page));
@@ -8849,10 +9103,40 @@ html.night .vis-note.never-rises{color:#b8493a;background:rgba(122,38,28,.16);bo
           }
         });
 
-        /* Resize redraw for radar and eclipse visualizer canvases */
-        window.addEventListener("resize", () => {
-          if (state.view === "radar") drawSkyDome();
-          if (state.page === "events" && typeof drawEclipseViz === "function") drawEclipseViz();
+        /* Debounced resize & orientationchange redraw for responsive DPR canvases */
+        let resizeRaf = 0;
+        const onViewportResize = () => {
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            if (state.view === "radar") drawSkyDome();
+            if (state.page === "events" && typeof drawEclipseViz === "function") drawEclipseViz();
+            if (state.page === "solar") drawOrrery();
+            if (state.detailBody && state.staticData[state.detailBody]) {
+              drawAltGraph(state.staticData[state.detailBody], state.detailBody);
+              if (state.detailBody === "Jupiter" && state.showJupMoonsDetail) {
+                renderJupiterMoonsView(document.getElementById("detailJupMoonsCanvas"), document.getElementById("detailJupMoonsList"), getSimTime());
+              }
+            }
+            if (state.showJupMoonsCard && state.cardRefs.Jupiter && state.cardRefs.Jupiter.jupCanvas) {
+              renderJupiterMoonsView(state.cardRefs.Jupiter.jupCanvas, state.cardRefs.Jupiter.jupList, getSimTime());
+            }
+          });
+        };
+        window.addEventListener("resize", onViewportResize);
+        window.addEventListener("orientationchange", onViewportResize);
+
+        /* Pause heavy timers when backgrounded; refresh immediately when visible */
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (state.tickTimer) { window.clearInterval(state.tickTimer); state.tickTimer = null; }
+            if (state.sunAnimTimer) { clearInterval(state.sunAnimTimer); state.sunAnimTimer = null; }
+          } else {
+            state.forceSlowUpdate = true;
+            tick();
+            restartTickTimer();
+            if (!state.sunAnimTimer) state.sunAnimTimer = setInterval(animateSun, 150);
+          }
         });
 
         /* Tonight's Sky shortcut to Eclipses module */
