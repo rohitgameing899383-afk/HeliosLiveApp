@@ -2950,18 +2950,62 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
       }
 
       const STARCOL = {
-        Sirius: "#dce8ff",
-        Canopus: "#f7f8ff",
-        "Alpha Centauri": "#ffe7b8",
-        Arcturus: "#ffb469",
-        Vega: "#dce8ff",
-        Capella: "#ffe7b8",
-        Rigel: "#b8d4ff",
-        Procyon: "#f7f8ff",
-        Achernar: "#b8d4ff",
-        Betelgeuse: "#ff8243",
-        Hadar: "#b8d4ff",
-        Altair: "#dce8ff"
+        Sirius: "#cbe0ff",
+        Canopus: "#f3f6ff",
+        "Alpha Centauri": "#ffe7b5",
+        Arcturus: "#ffaa52",
+        Vega: "#cde2ff",
+        Capella: "#ffe7a6",
+        Rigel: "#a8ceff",
+        Procyon: "#fff2d6",
+        Achernar: "#a6ccff",
+        Betelgeuse: "#ff7d36",
+        Hadar: "#9cc4ff",
+        Altair: "#dceaff"
+      };
+      // MK spectral color profiles & binary companion definitions for realistic DSS rendering
+      const STAR_PROFILES = {
+        Sirius: {
+          spectral: "A1V", color: "#cbe0ff", halo: "#78adff", dust: [22, 34, 62],
+          companion: { name: "Sirius B", color: "#e6f2ff", halo: "#8cc4ff", magDiff: 9.8, baseSepPx: 14, paRad: 1.98, minZoomVis: 1.25, label: "Sirius A + B", sizeFactor: 0.24 }
+        },
+        Canopus: {
+          spectral: "A9II", color: "#f3f6ff", halo: "#c8d9ff", dust: [20, 26, 48]
+        },
+        "Alpha Centauri": {
+          spectral: "G2V", color: "#ffe7b5", halo: "#ffca6e", dust: [42, 32, 26],
+          companion: { name: "α Cen B", color: "#ffb259", halo: "#ff8c2b", magDiff: 1.6, baseSepPx: 18, paRad: 0.62, minZoomVis: 0.92, label: "α Cen A + B", sizeFactor: 0.56 }
+        },
+        Arcturus: {
+          spectral: "K1.5III", color: "#ffaa52", halo: "#ff7324", dust: [44, 24, 18]
+        },
+        Vega: {
+          spectral: "A0Va", color: "#cde2ff", halo: "#76adff", dust: [18, 28, 58]
+        },
+        Capella: {
+          spectral: "G8III", color: "#ffe7a6", halo: "#ffc860", dust: [38, 30, 24],
+          companion: { name: "Capella Ab", color: "#fff1cb", halo: "#ffd980", magDiff: 0.9, baseSepPx: 11.5, paRad: -0.95, minZoomVis: 1.32, label: "Capella Aa + Ab", sizeFactor: 0.44 }
+        },
+        Rigel: {
+          spectral: "B8Ia", color: "#a8ceff", halo: "#5b98ff", dust: [16, 28, 64],
+          companion: { name: "Rigel B", color: "#d4e6ff", halo: "#85b6ff", magDiff: 6.6, baseSepPx: 16, paRad: 3.54, minZoomVis: 1.15, label: "Rigel A + B", sizeFactor: 0.30 }
+        },
+        Procyon: {
+          spectral: "F5IV-V", color: "#fff2d6", halo: "#ffda96", dust: [30, 28, 34],
+          companion: { name: "Procyon B", color: "#e8f2ff", halo: "#9fc5ff", magDiff: 10.4, baseSepPx: 13.5, paRad: -1.42, minZoomVis: 1.38, label: "Procyon A + B", sizeFactor: 0.22 }
+        },
+        Achernar: {
+          spectral: "B6Vep", color: "#a6ccff", halo: "#5a97ff", dust: [16, 26, 58]
+        },
+        Betelgeuse: {
+          spectral: "M1-M2Ia", color: "#ff7d36", halo: "#e64215", dust: [52, 20, 14]
+        },
+        Hadar: {
+          spectral: "B1III", color: "#9cc4ff", halo: "#4f8cff", dust: [18, 28, 66]
+        },
+        Altair: {
+          spectral: "A7V", color: "#dceaff", halo: "#8eb9ff", dust: [24, 30, 50]
+        }
       };
 
       function drawDeep(g, key, r) {
@@ -3945,9 +3989,6 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
       }
       function drawTransformed2D(canvas, key, viewState) {
-        const id = artKey(key, 0);
-        const img = ART[id] || (ART[id] = artFor(key, 0));
-        if (!img) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const target = Math.round(S * dpr);
         if (canvas.width !== target || canvas.height !== target) {
@@ -3955,6 +3996,16 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
         const g = canvas.getContext("2d");
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const meta = BODIES.find(b => b.key === key);
+        // Live crisp vector/canvas re-render for stars so zooming stays sharp & resolves binaries
+        if (meta && meta.cat === "stars") {
+          const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+          drawRealisticStar(g, key, meta, seededRand(seed), viewState);
+          return;
+        }
+        const id = artKey(key, 0);
+        const img = ART[id] || (ART[id] = artFor(key, 0));
+        if (!img) return;
         g.fillStyle = "#05060a";
         g.fillRect(0, 0, S, S);
         const yaw = viewState ? viewState.yaw : 0;
@@ -4385,170 +4436,338 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
       }
 
-      function drawRealisticStar(g, key, meta, r) {
-        const cx = 140, cy = 140;
-        const hex = STARCOL[key] || "#dce8ff";
-        const [sr, sg, sb] = hexToRgbTuple(hex);
-        const mag = meta && meta.star && Number.isFinite(meta.star.mag) ? meta.star.mag : 0.2;
-        // Scale core intensity, halo reach, and diffraction spikes across Sirius (-1.46) to Altair (+0.76)
-        const bNorm = clamp((0.9 - mag) / 2.36);
-        const scale = 0.62 + 0.44 * bNorm;
-        const coreR = 3.0 + 2.0 * bNorm;
-        const midR = 12.0 + 6.0 * bNorm;
-        const outerR = 48.0 + 27.0 * bNorm;
+      const STAR_GRAIN_TILE = (() => {
+        try {
+          const sz = 96;
+          const c = document.createElement("canvas");
+          c.width = c.height = sz;
+          const cg = c.getContext("2d");
+          if (!cg) return null;
+          const img = cg.createImageData(sz, sz);
+          const d = img.data;
+          const rng = seededRand(9187);
+          for (let i = 0; i < sz * sz; i++) {
+            const v = Math.floor(rng() * rng() * 255);
+            const o = i * 4;
+            d[o] = v;
+            d[o + 1] = Math.min(255, Math.round(v * 1.03));
+            d[o + 2] = Math.min(255, Math.round(v * 1.12));
+            d[o + 3] = Math.floor(4 + rng() * 9);
+          }
+          cg.putImageData(img, 0, 0);
+          return c;
+        } catch (_e) {
+          return null;
+        }
+      })();
+      const STAR_FIELDS_CACHE = new Map();
 
-        // 1. Deep-space background with subtle radial depth (not a flat black box)
+      function getStarFieldCache(key, r) {
+        if (STAR_FIELDS_CACHE.has(key)) return STAR_FIELDS_CACHE.get(key);
+        // Realistic blackbody stellar color distribution (faint K/M + F/G + rarer B/A blue-white)
+        const fieldTints = [
+          [156, 198, 255], // B/A blue-white
+          [194, 218, 255], // A ice-white
+          [228, 236, 255], // A/F cool white
+          [248, 249, 255], // F neutral white
+          [255, 244, 224], // G warm white
+          [255, 224, 182], // K pale amber
+          [255, 198, 152]  // M soft peach
+        ];
+        const field = [];
+        const total = 260;
+        for (let i = 0; i < total; i++) {
+          const sx = r() * S;
+          const sy = r() * S;
+          const magRand = Math.pow(r(), 3.2); // power-law luminosity: many faint, few bright
+          const radius = 0.34 + magRand * 1.42;
+          const alpha = 0.10 + Math.pow(magRand, 0.72) * 0.86;
+          const tint = fieldTints[Math.floor(r() * fieldTints.length)];
+          field.push({ x: sx, y: sy, r: radius, a: alpha, t: tint, m: magRand });
+        }
+        // Subtle off-center dust cloud offsets unique to each star's sky patch
+        const dustClouds = [
+          { x: S * (0.18 + r() * 0.64), y: S * (0.18 + r() * 0.64), rad: S * (0.42 + r() * 0.25), a: 0.22 },
+          { x: S * (0.12 + r() * 0.76), y: S * (0.12 + r() * 0.76), rad: S * (0.34 + r() * 0.22), a: 0.16 },
+          { x: S * (0.20 + r() * 0.60), y: S * (0.20 + r() * 0.60), rad: S * (0.28 + r() * 0.18), a: 0.12 }
+        ];
+        const entry = { field, dustClouds };
+        STAR_FIELDS_CACHE.set(key, entry);
+        return entry;
+      }
+
+      function drawRealisticStar(g, key, meta, r, viewState) {
+        const cx = S * 0.5, cy = S * 0.5;
+        const prof = STAR_PROFILES[key] || {
+          spectral: "", color: STARCOL[key] || "#dce8ff", halo: "#8cbaff", dust: [20, 28, 48]
+        };
+        const [sr, sg, sb] = hexToRgbTuple(prof.color);
+        const [hr, hg, hb] = hexToRgbTuple(prof.halo);
+        const [dr, dg, db] = prof.dust || [20, 28, 48];
+        const mag = meta && meta.star && Number.isFinite(meta.star.mag) ? meta.star.mag : 0.2;
+
+        const yaw = viewState ? (viewState.yaw || 0) : 0;
+        const pitch = viewState ? Math.max(-1.2, Math.min(1.2, viewState.pitch || 0)) : 0;
+        const zoom = viewState ? Math.max(0.75, Math.min(3.5, viewState.zoom || 1.0)) : 1.0;
+        const tiltY = Math.max(0.78, Math.min(1.0, Math.cos(pitch * 0.45)));
+
+        // Scale intensity, halo, and spikes from Sirius (-1.46) to Altair (+0.76)
+        const bNorm = clamp((0.9 - mag) / 2.36);
+        const zoomBoost = 0.88 + Math.min(1.35, zoom) * 0.12;
+        const scale = (0.68 + 0.42 * bNorm) * zoomBoost;
+        const coreR = (2.15 + 1.35 * bNorm) * Math.pow(zoom, 0.08);
+        const midR = (11.5 + 5.8 * bNorm) * Math.pow(zoom, 0.14);
+        const outerR = (54.0 + 30.0 * bNorm) * Math.pow(zoom, 0.18);
+
+        // 1. Subtle deep-space astrophotography background gradient (never flat #000)
         g.save();
         g.globalCompositeOperation = "source-over";
-        g.fillStyle = "#020308";
+        const baseGrad = g.createLinearGradient(0, 0, S, S);
+        baseGrad.addColorStop(0, "#020309");
+        baseGrad.addColorStop(0.5, "#050711");
+        baseGrad.addColorStop(1, "#010206");
+        g.fillStyle = baseGrad;
         g.fillRect(0, 0, S, S);
-        const bgDepth = g.createRadialGradient(cx, cy, 8, cx, cy, S * 0.72);
-        bgDepth.addColorStop(0, `rgba(${Math.round(sr * 0.08 + 8)},${Math.round(sg * 0.08 + 10)},${Math.round(sb * 0.1 + 18)},0.55)`);
-        bgDepth.addColorStop(0.55, "rgba(6,9,18,0.28)");
+
+        const cached = getStarFieldCache(key, r);
+
+        // Very subtle galactic dust haze tinted to each star's sky patch
+        for (const cl of cached.dustClouds) {
+          const px = ((cl.x - yaw * 18) % S + S) % S;
+          const py = ((cl.y + pitch * 14) % S + S) % S;
+          const cg = g.createRadialGradient(px, py, 0, px, py, cl.rad);
+          cg.addColorStop(0, `rgba(${dr},${dg},${db},${cl.a.toFixed(3)})`);
+          cg.addColorStop(0.52, `rgba(${Math.round(dr * 0.55)},${Math.round(dg * 0.55)},${Math.round(db * 0.62)},${(cl.a * 0.42).toFixed(3)})`);
+          cg.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = cg;
+          g.fillRect(0, 0, S, S);
+        }
+
+        // Gentle sky-scattering ambient gradient centered behind the target star
+        const bgDepth = g.createRadialGradient(cx, cy, 4, cx, cy, S * 0.72);
+        bgDepth.addColorStop(0, `rgba(${Math.round(hr * 0.11 + 8)},${Math.round(hg * 0.11 + 10)},${Math.round(hb * 0.13 + 18)},0.58)`);
+        bgDepth.addColorStop(0.45, `rgba(${Math.round(hr * 0.04 + 5)},${Math.round(hg * 0.04 + 7)},${Math.round(hb * 0.06 + 14)},0.30)`);
         bgDepth.addColorStop(1, "rgba(0,0,0,0)");
         g.fillStyle = bgDepth;
         g.fillRect(0, 0, S, S);
 
-        // 2. Natural ~160 faint pinpoint background field stars with blackbody tints
-        const fieldTints = [
-          [184, 212, 255], // blue-white
-          [220, 232, 255], // ice-white
-          [246, 247, 255], // neutral white
-          [255, 241, 216], // warm white
-          [255, 212, 160]  // pale amber
-        ];
-        for (let i = 0; i < 160; i++) {
-          const sx = r() * S;
-          const sy = r() * S;
-          const magRand = Math.pow(r(), 2.8);
-          const radius = 0.42 + magRand * 1.15;
-          const alpha = 0.14 + magRand * 0.72;
-          const tint = fieldTints[Math.floor(r() * fieldTints.length)];
-          if (magRand > 0.62) {
-            const hR = radius * 3.8;
+        // Subtle DSS sky-plate sensor grain
+        if (STAR_GRAIN_TILE) {
+          const pat = g.createPattern(STAR_GRAIN_TILE, "repeat");
+          if (pat) {
+            g.fillStyle = pat;
+            g.fillRect(0, 0, S, S);
+          }
+        }
+
+        // Helper for crisp tapered diffraction spikes (used on primary + bright companions + top field stars)
+        const drawTaperedSpike = (ox, oy, angle, len, baseW, tipW, colorStops) => {
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          const nx = -dy, ny = dx;
+          const bHalf = baseW * 0.5, tHalf = tipW * 0.5;
+          const sgGrad = g.createLinearGradient(ox, oy, ox + dx * len, oy + dy * len);
+          for (const [stop, col] of colorStops) sgGrad.addColorStop(stop, col);
+          g.fillStyle = sgGrad;
+          g.beginPath();
+          g.moveTo(ox + nx * bHalf, oy + ny * bHalf);
+          g.lineTo(ox + dx * len + nx * tHalf, oy + dy * len + ny * tHalf);
+          g.lineTo(ox + dx * len - nx * tHalf, oy + dy * len - ny * tHalf);
+          g.lineTo(ox - nx * bHalf, oy - ny * bHalf);
+          g.closePath();
+          g.fill();
+        };
+
+        // 2. Rich ~260 background field stars (varied size, faintness, blackbody tint, parallax pan/zoom)
+        const panX = yaw * 46;
+        const panY = -pitch * 42;
+        const starSizeScale = Math.pow(zoom, 0.2);
+        const wrap = (v, lim) => ((v % lim) + lim) % lim;
+
+        for (let i = 0; i < cached.field.length; i++) {
+          const fs = cached.field[i];
+          const depthFactor = 0.65 + fs.m * 0.65;
+          const basePx = wrap(fs.x - panX * depthFactor, S);
+          const basePy = wrap(fs.y - panY * depthFactor, S);
+          const sx = cx + (basePx - cx) * zoom;
+          const sy = cy + (basePy - cy) * zoom * (0.94 + 0.06 * tiltY);
+          if (sx < -10 || sx > S + 10 || sy < -10 || sy > S + 10) continue;
+
+          const rad = fs.r * starSizeScale;
+          const [tr, tg, tb] = fs.t;
+          const fa = fs.a;
+
+          if (fs.m > 0.50) {
+            const hR = rad * (3.2 + fs.m * 2.4);
             const fg = g.createRadialGradient(sx, sy, 0, sx, sy, hR);
-            fg.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},${(alpha * 0.42).toFixed(3)})`);
-            fg.addColorStop(1, `rgba(${tint[0]},${tint[1]},${tint[2]},0)`);
+            fg.addColorStop(0, `rgba(${tr},${tg},${tb},${(fa * 0.44).toFixed(3)})`);
+            fg.addColorStop(0.45, `rgba(${tr},${tg},${tb},${(fa * 0.12).toFixed(3)})`);
+            fg.addColorStop(1, `rgba(${tr},${tg},${tb},0)`);
             g.fillStyle = fg;
             g.beginPath();
             g.arc(sx, sy, hR, 0, Math.PI * 2);
             g.fill();
           }
-          g.fillStyle = `rgba(${tint[0]},${tint[1]},${tint[2]},${alpha.toFixed(3)})`;
+          // Subtle 4-point mini glint on the very brightest few background field stars
+          if (fs.m > 0.85) {
+            const miniLen = 5.5 + fs.m * 5.0 * Math.pow(zoom, 0.25);
+            for (let k = 0; k < 4; k++) {
+              drawTaperedSpike(sx, sy, k * (Math.PI / 2), miniLen, 0.65, 0.08, [
+                [0, `rgba(255,255,255,${(fa * 0.45).toFixed(3)})`],
+                [0.45, `rgba(${tr},${tg},${tb},${(fa * 0.18).toFixed(3)})`],
+                [1, `rgba(${tr},${tg},${tb},0)`]
+              ]);
+            }
+          }
+          g.fillStyle = `rgba(${tr},${tg},${tb},${fa.toFixed(3)})`;
           g.beginPath();
-          g.arc(sx, sy, radius, 0, Math.PI * 2);
+          g.arc(sx, sy, rad, 0, Math.PI * 2);
           g.fill();
+          if (fs.m > 0.65) {
+            g.fillStyle = `rgba(255,255,255,${Math.min(1, fa * 0.92).toFixed(3)})`;
+            g.beginPath();
+            g.arc(sx, sy, Math.max(0.42, rad * 0.52), 0, Math.PI * 2);
+            g.fill();
+          }
         }
 
-        // 3. Additive exponential PSF scattering halo + spectral tint + pinpoint white-hot core
-        g.globalCompositeOperation = "lighter";
+        // Helper to draw a realistic telescopic star PSF (halo + collar + 4-point spikes + pinpoint core)
+        const drawStarOptics = (ox, oy, cRgb, hRgb, sCoreR, sMidR, sOuterR, sScale, spikeLen, spikeW, alphaMul, showChromatic) => {
+          const [cr, cg, cb] = cRgb;
+          const [or, og, ob] = hRgb;
+          const effScale = sScale * alphaMul;
 
-        // Outer atmospheric scattering halo (zero hard edge)
-        const outerGrad = g.createRadialGradient(cx, cy, 0, cx, cy, outerR);
-        outerGrad.addColorStop(0.0,  `rgba(${sr},${sg},${sb},${(0.24 * scale).toFixed(3)})`);
-        outerGrad.addColorStop(0.18, `rgba(${sr},${sg},${sb},${(0.13 * scale).toFixed(3)})`);
-        outerGrad.addColorStop(0.42, `rgba(${sr},${sg},${sb},${(0.048 * scale).toFixed(3)})`);
-        outerGrad.addColorStop(0.70, `rgba(${sr},${sg},${sb},${(0.014 * scale).toFixed(3)})`);
-        outerGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
-        g.fillStyle = outerGrad;
-        g.beginPath();
-        g.arc(cx, cy, outerR, 0, Math.PI * 2);
-        g.fill();
-
-        // Intermediate Airy / optical wing falloff
-        const wingR = midR * 2.05;
-        const wingGrad = g.createRadialGradient(cx, cy, 0, cx, cy, wingR);
-        wingGrad.addColorStop(0.0,  `rgba(${sr},${sg},${sb},${(0.55 * scale).toFixed(3)})`);
-        wingGrad.addColorStop(0.28, `rgba(${sr},${sg},${sb},${(0.26 * scale).toFixed(3)})`);
-        wingGrad.addColorStop(0.62, `rgba(${sr},${sg},${sb},${(0.065 * scale).toFixed(3)})`);
-        wingGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
-        g.fillStyle = wingGrad;
-        g.beginPath();
-        g.arc(cx, cy, wingR, 0, Math.PI * 2);
-        g.fill();
-
-        // Saturated spectral tint collar (12..18px)
-        const specGrad = g.createRadialGradient(cx, cy, 0, cx, cy, midR);
-        specGrad.addColorStop(0.0,  `rgba(255,255,255,${Math.min(1, 0.92 * scale).toFixed(3)})`);
-        specGrad.addColorStop(0.24, `rgba(${Math.min(255, Math.round(sr * 0.7 + 76))},${Math.min(255, Math.round(sg * 0.7 + 76))},${Math.min(255, Math.round(sb * 0.7 + 76))},${(0.78 * scale).toFixed(3)})`);
-        specGrad.addColorStop(0.55, `rgba(${sr},${sg},${sb},${(0.32 * scale).toFixed(3)})`);
-        specGrad.addColorStop(1.0,  `rgba(${sr},${sg},${sb},0)`);
-        g.fillStyle = specGrad;
-        g.beginPath();
-        g.arc(cx, cy, midR, 0, Math.PI * 2);
-        g.fill();
-
-        // 4. Razor-sharp tapered telescope diffraction spikes
-        const drawTaperedSpike = (angle, len, baseW, tipW, colorStops) => {
-          const dx = Math.cos(angle), dy = Math.sin(angle);
-          const nx = -dy, ny = dx;
-          const bHalf = baseW * 0.5, tHalf = tipW * 0.5;
-          const sgGrad = g.createLinearGradient(cx, cy, cx + dx * len, cy + dy * len);
-          for (const [stop, col] of colorStops) sgGrad.addColorStop(stop, col);
-          g.fillStyle = sgGrad;
+          // Wide atmospheric / optical scattering halo (soft exponential falloff)
+          const outerGrad = g.createRadialGradient(ox, oy, 0, ox, oy, sOuterR);
+          outerGrad.addColorStop(0.0,  `rgba(${or},${og},${ob},${(0.28 * effScale).toFixed(3)})`);
+          outerGrad.addColorStop(0.16, `rgba(${or},${og},${ob},${(0.16 * effScale).toFixed(3)})`);
+          outerGrad.addColorStop(0.38, `rgba(${or},${og},${ob},${(0.058 * effScale).toFixed(3)})`);
+          outerGrad.addColorStop(0.68, `rgba(${or},${og},${ob},${(0.016 * effScale).toFixed(3)})`);
+          outerGrad.addColorStop(1.0,  `rgba(${or},${og},${ob},0)`);
+          g.fillStyle = outerGrad;
           g.beginPath();
-          g.moveTo(cx + nx * bHalf, cy + ny * bHalf);
-          g.lineTo(cx + dx * len + nx * tHalf, cy + dy * len + ny * tHalf);
-          g.lineTo(cx + dx * len - nx * tHalf, cy + dy * len - ny * tHalf);
-          g.lineTo(cx - nx * bHalf, cy - ny * bHalf);
-          g.closePath();
+          g.arc(ox, oy, sOuterR, 0, Math.PI * 2);
+          g.fill();
+
+          // Intermediate Airy / Moffat optical wing
+          const wingR = sMidR * 2.15;
+          const wingGrad = g.createRadialGradient(ox, oy, 0, ox, oy, wingR);
+          wingGrad.addColorStop(0.0,  `rgba(${cr},${cg},${cb},${(0.58 * effScale).toFixed(3)})`);
+          wingGrad.addColorStop(0.26, `rgba(${or},${og},${ob},${(0.28 * effScale).toFixed(3)})`);
+          wingGrad.addColorStop(0.60, `rgba(${or},${og},${ob},${(0.072 * effScale).toFixed(3)})`);
+          wingGrad.addColorStop(1.0,  `rgba(${or},${og},${ob},0)`);
+          g.fillStyle = wingGrad;
+          g.beginPath();
+          g.arc(ox, oy, wingR, 0, Math.PI * 2);
+          g.fill();
+
+          // Crisp saturated spectral collar
+          const specGrad = g.createRadialGradient(ox, oy, 0, ox, oy, sMidR);
+          specGrad.addColorStop(0.0,  `rgba(255,255,255,${Math.min(1, 0.96 * effScale).toFixed(3)})`);
+          specGrad.addColorStop(0.22, `rgba(${Math.min(255, Math.round(cr * 0.72 + 72))},${Math.min(255, Math.round(cg * 0.72 + 72))},${Math.min(255, Math.round(cb * 0.72 + 72))},${Math.min(1, 0.80 * effScale).toFixed(3)})`);
+          specGrad.addColorStop(0.52, `rgba(${cr},${cg},${cb},${(0.36 * effScale).toFixed(3)})`);
+          specGrad.addColorStop(1.0,  `rgba(${or},${og},${ob},0)`);
+          g.fillStyle = specGrad;
+          g.beginPath();
+          g.arc(ox, oy, sMidR, 0, Math.PI * 2);
+          g.fill();
+
+          // Subtle chromatic dispersion fringe hugging inner third of primary 4-point spikes
+          if (showChromatic && spikeLen > 24) {
+            const dispLen = spikeLen * 0.30;
+            for (let i = 0; i < 4; i++) {
+              const ang = i * (Math.PI / 2);
+              drawTaperedSpike(ox, oy, ang - 0.009, dispLen, 0.85, 0.10, [
+                [0.0, `rgba(110,185,255,${(0.18 * effScale).toFixed(3)})`],
+                [0.45, `rgba(110,185,255,${(0.06 * effScale).toFixed(3)})`],
+                [1.0, "rgba(110,185,255,0)"]
+              ]);
+              drawTaperedSpike(ox, oy, ang + 0.009, dispLen * 0.92, 0.85, 0.10, [
+                [0.0, `rgba(255,186,115,${(0.14 * effScale).toFixed(3)})`],
+                [0.45, `rgba(255,162,90,${(0.05 * effScale).toFixed(3)})`],
+                [1.0, "rgba(255,162,90,0)"]
+              ]);
+            }
+          }
+
+          // Clean 4-point telescope diffraction spikes (outer spectral feather + crisp white core)
+          if (spikeLen > 4) {
+            for (let i = 0; i < 4; i++) {
+              const ang = i * (Math.PI / 2);
+              // Soft spectral bloom flanking each vane spike
+              drawTaperedSpike(ox, oy, ang, spikeLen * 0.94, spikeW * 2.5, 0.30, [
+                [0.0, `rgba(${cr},${cg},${cb},${Math.min(1, 0.36 * effScale).toFixed(3)})`],
+                [0.24, `rgba(${or},${og},${ob},${(0.16 * effScale).toFixed(3)})`],
+                [0.65, `rgba(${or},${og},${ob},${(0.045 * effScale).toFixed(3)})`],
+                [1.0, `rgba(${or},${og},${ob},0)`]
+              ]);
+              // Razor-sharp inner white optical spike needle
+              drawTaperedSpike(ox, oy, ang, spikeLen, spikeW, 0.14, [
+                [0.0, `rgba(255,255,255,${Math.min(1, 0.98 * effScale).toFixed(3)})`],
+                [0.14, `rgba(255,255,255,${Math.min(1, 0.72 * effScale).toFixed(3)})`],
+                [0.40, `rgba(${cr},${cg},${cb},${(0.32 * effScale).toFixed(3)})`],
+                [0.74, `rgba(${or},${og},${ob},${(0.075 * effScale).toFixed(3)})`],
+                [1.0, `rgba(${or},${og},${ob},0)`]
+              ]);
+            }
+          }
+
+          // Pinpoint white-hot Airy disk core on top of the spike cross
+          const coreGrad = g.createRadialGradient(ox, oy, 0, ox, oy, sCoreR * 2.1);
+          coreGrad.addColorStop(0.0,  `rgba(255,255,255,${Math.min(1, alphaMul).toFixed(3)})`);
+          coreGrad.addColorStop(0.36, `rgba(255,255,255,${(0.95 * alphaMul).toFixed(3)})`);
+          coreGrad.addColorStop(0.68, `rgba(${cr},${cg},${cb},${(0.58 * alphaMul).toFixed(3)})`);
+          coreGrad.addColorStop(1.0,  `rgba(${or},${og},${ob},0)`);
+          g.fillStyle = coreGrad;
+          g.beginPath();
+          g.arc(ox, oy, sCoreR * 2.1, 0, Math.PI * 2);
           g.fill();
         };
 
-        const priLen = 78 + 56 * bNorm;
-        const secLen = priLen * 0.44;
-        const priBaseW = 1.15 + 0.30 * bNorm;
-        const secBaseW = 0.65 + 0.18 * bNorm;
+        // 3. Render main star optics in additive light mode
+        g.globalCompositeOperation = "lighter";
+        const priSpikeLen = (74 + 50 * bNorm) * Math.pow(zoom, 0.16);
+        const priSpikeW = 1.05 + 0.30 * bNorm;
+        drawStarOptics(cx, cy, [sr, sg, sb], [hr, hg, hb], coreR, midR, outerR, scale, priSpikeLen, priSpikeW, 1.0, true);
 
-        // Subtle chromatic dispersion hints hugging the primary spider-vane spikes near core
-        for (let i = 0; i < 4; i++) {
-          const ang = i * (Math.PI / 2);
-          const dispLen = priLen * 0.34;
-          drawTaperedSpike(ang - 0.012, dispLen, 0.9, 0.15, [
-            [0.0, `rgba(110,185,255,${(0.20 * scale).toFixed(3)})`],
-            [0.45, `rgba(110,185,255,${(0.08 * scale).toFixed(3)})`],
-            [1.0, "rgba(110,185,255,0)"]
-          ]);
-          drawTaperedSpike(ang + 0.012, dispLen * 0.92, 0.9, 0.15, [
-            [0.0, `rgba(255,190,120,${(0.16 * scale).toFixed(3)})`],
-            [0.45, `rgba(255,170,100,${(0.06 * scale).toFixed(3)})`],
-            [1.0, "rgba(255,170,100,0)"]
-          ]);
+        // 4. Binary star companion (subtly visible nearby & cleanly resolving as zoom increases)
+        let resolvedBinaryLabel = "";
+        let binaryLabelAlpha = 0;
+        if (prof.companion) {
+          const comp = prof.companion;
+          const sepPx = comp.baseSepPx * (0.72 + Math.max(0, zoom - 0.75) * 1.28);
+          const pa = comp.paRad + yaw * 0.65;
+          const bx = cx + Math.cos(pa) * sepPx;
+          const by = cy + Math.sin(pa) * sepPx * tiltY;
+          const visT = clamp((zoom - (comp.minZoomVis - 0.25)) / 0.55);
+          // Even at zoom=1, close-magnitude pairs like Alpha Centauri B glow subtly at the halo edge
+          const baseHint = comp.magDiff < 2.2 ? 0.42 : (comp.magDiff < 7 ? 0.12 : 0.0);
+          const compAlpha = clamp(Math.max(baseHint, visT * 0.96));
+          if (compAlpha > 0.03) {
+            const [cr, cg, cb] = hexToRgbTuple(comp.color);
+            const [chr, chg, chb] = hexToRgbTuple(comp.halo);
+            const sf = comp.sizeFactor || 0.35;
+            const cCoreR = Math.max(0.95, coreR * (0.34 + sf * 0.44));
+            const cMidR = Math.max(3.8, midR * (0.28 + sf * 0.46));
+            const cOuterR = Math.max(10.0, outerR * (0.24 + sf * 0.42));
+            const cSpikeLen = sf >= 0.3 ? (16 + 26 * sf) * Math.pow(zoom, 0.2) : 0;
+            const cSpikeW = 0.55 + sf * 0.42;
+            drawStarOptics(bx, by, [cr, cg, cb], [chr, chg, chb], cCoreR, cMidR, cOuterR, 0.58 + sf * 0.38, cSpikeLen, cSpikeW, compAlpha, false);
+          }
+          if (zoom >= Math.max(1.30, comp.minZoomVis + 0.14)) {
+            resolvedBinaryLabel = comp.label;
+            binaryLabelAlpha = clamp((zoom - Math.max(1.30, comp.minZoomVis + 0.14)) / 0.45) * 0.62;
+          }
         }
 
-        // 4 subtle secondary diagonal spikes (45° offset)
-        for (let i = 0; i < 4; i++) {
-          const ang = Math.PI / 4 + i * (Math.PI / 2);
-          drawTaperedSpike(ang, secLen, secBaseW, 0.15, [
-            [0.0, `rgba(255,255,255,${(0.42 * scale).toFixed(3)})`],
-            [0.2, `rgba(${sr},${sg},${sb},${(0.26 * scale).toFixed(3)})`],
-            [0.65, `rgba(${sr},${sg},${sb},${(0.06 * scale).toFixed(3)})`],
-            [1.0, `rgba(${sr},${sg},${sb},0)`]
-          ]);
+        // Whisper-subtle corner optical readout when a binary pair is resolved via zoom
+        if (resolvedBinaryLabel && binaryLabelAlpha > 0.05) {
+          g.globalCompositeOperation = "source-over";
+          g.font = "500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          g.textAlign = "left";
+          g.textBaseline = "bottom";
+          g.fillStyle = `rgba(214,226,246,${binaryLabelAlpha.toFixed(3)})`;
+          g.fillText(resolvedBinaryLabel, 10, S - 9);
         }
-
-        // 4 primary razor-sharp spider-vane spikes (1.4px center -> 0.2px tip)
-        for (let i = 0; i < 4; i++) {
-          const ang = i * (Math.PI / 2);
-          drawTaperedSpike(ang, priLen, priBaseW, 0.2, [
-            [0.0, `rgba(255,255,255,${Math.min(1, 0.96 * scale).toFixed(3)})`],
-            [0.12, `rgba(255,255,255,${(0.68 * scale).toFixed(3)})`],
-            [0.36, `rgba(${sr},${sg},${sb},${(0.32 * scale).toFixed(3)})`],
-            [0.72, `rgba(${sr},${sg},${sb},${(0.075 * scale).toFixed(3)})`],
-            [1.0, `rgba(${sr},${sg},${sb},0)`]
-          ]);
-        }
-
-        // Final pinpoint white-hot core on top of spike intersection
-        const coreGrad = g.createRadialGradient(cx, cy, 0, cx, cy, coreR * 1.9);
-        coreGrad.addColorStop(0.0, "rgba(255,255,255,1)");
-        coreGrad.addColorStop(0.42, "rgba(255,255,255,0.96)");
-        coreGrad.addColorStop(0.72, `rgba(${sr},${sg},${sb},0.55)`);
-        coreGrad.addColorStop(1.0, `rgba(${sr},${sg},${sb},0)`);
-        g.fillStyle = coreGrad;
-        g.beginPath();
-        g.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2);
-        g.fill();
 
         g.restore();
       }
@@ -5223,7 +5442,10 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         }
         const g = cv.getContext("2d"), seed = [...key].reduce((a,c) => a*31+c.charCodeAt(0), 7), r = seededRand(seed);
         if (meta.cat === "stars") {
-          drawRealisticStar(g, key, meta, r);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cv.width = cv.height = Math.round(S * dpr);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawRealisticStar(g, key, meta, r, null);
           return cv;
         }
         starfield(g, seed);
