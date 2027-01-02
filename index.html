@@ -3997,10 +3997,15 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
         const g = canvas.getContext("2d");
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         const meta = BODIES.find(b => b.key === key);
-        // Live crisp vector/canvas re-render for stars so zooming stays sharp & resolves binaries
+        // Live crisp vector/canvas re-render for stars & comets so zooming stays sharp
         if (meta && meta.cat === "stars") {
           const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
           drawRealisticStar(g, key, meta, seededRand(seed), viewState);
+          return;
+        }
+        if (meta && meta.cat === "comets") {
+          const seed = [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+          drawCometCinematic(g, key, state.liveData[key] || {}, seededRand(seed), viewState);
           return;
         }
         const id = artKey(key, 0);
@@ -4287,146 +4292,392 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
 
       window.addEventListener("helios-three-ready", initThreeEngine);
 
-      /* ---------- Cinematic comet renderer (2D Canvas): live heliocentric r-AU scaling ---------- */
+      /* ---------- Universal astrophotography comet renderer (2D Canvas): real-time r-AU physics ---------- */
       const COMET_SIG = {
-        Halley:      { core: ["#e6f4ff", "#a8d8ff", "#4a86c8"], gas: [100, 190, 255], dustLen: 1.00, ionLen: 1.05, fan: 1.00, curve: 1,  ion: ["#5ce1e6", "#3b82f6"] },
-        Encke:       { core: ["#eafff7", "#a7f3d0", "#2dd4bf"], gas: [52, 211, 153],  dustLen: 0.42, ionLen: 1.20, fan: 0.55, curve: -1, ion: ["#5ce1e6", "#22d3ee"] },
-        "C/2023 A3": { core: ["#fffdf5", "#fff2cc", "#ffd275"], gas: [255, 214, 130], dustLen: 1.35, ionLen: 0.90, fan: 1.70, curve: 1,  ion: ["#7dd3fc", "#3b82f6"] },
-        "45P":       { core: ["#ebfff9", "#99f6e4", "#14b8a6"], gas: [45, 212, 191],  dustLen: 0.55, ionLen: 0.95, fan: 0.65, curve: 1,  ion: ["#67e8f9", "#0ea5e9"] },
-        "104P":      { core: ["#f0fffd", "#b5f5ec", "#2ca5a0"], gas: [94, 234, 212],  dustLen: 0.72, ionLen: 0.78, fan: 0.85, curve: -1, ion: ["#7dd3fc", "#0284c7"] },
-        "7P":        { core: ["#fff9eb", "#f7deb4", "#c99755"], gas: [240, 200, 135], dustLen: 0.85, ionLen: 0.68, fan: 1.05, curve: 1,  ion: ["#93c5fd", "#3b82f6"] },
-        "12P":       { core: ["#e8fbff", "#8ee3ff", "#2563eb"], gas: [72, 202, 228],  dustLen: 0.95, ionLen: 1.30, fan: 1.15, curve: -1, ion: ["#38bdf8", "#22d3ee"] },
-        "67P":       { core: ["#fff5e6", "#e8d2b0", "#9c7a54"], gas: [218, 185, 138], dustLen: 0.82, ionLen: 0.60, fan: 1.10, curve: 1,  ion: ["#93c5fd", "#60a5fa"] },
-        "55P":       { core: ["#eef4ff", "#bfd4ff", "#5c7cfa"], gas: [130, 170, 255], dustLen: 0.70, ionLen: 1.12, fan: 0.72, curve: -1, ion: ["#a5b4fc", "#3b82f6"] },
-        "109P":      { core: ["#f2f7ff", "#c7dcff", "#3b68d6"], gas: [120, 178, 255], dustLen: 1.18, ionLen: 1.16, fan: 1.25, curve: 1,  ion: ["#60a5fa", "#2563eb"] },
-        "C/2020 F3": { core: ["#fffef4", "#ffeaad", "#f59e0b"], gas: [255, 206, 108], dustLen: 1.48, ionLen: 1.05, fan: 1.85, curve: -1, ion: ["#38bdf8", "#1d4ed8"] }
+        Halley:      { dustLen: 1.02, ionLen: 1.08, fan: 1.00, curve: 1,  dustBias: 1.00, ionBias: 1.05, comaScale: 1.00 },
+        Encke:       { dustLen: 0.62, ionLen: 1.15, fan: 0.72, curve: -1, dustBias: 0.72, ionBias: 1.10, comaScale: 0.96 },
+        "C/2023 A3": { dustLen: 1.24, ionLen: 0.96, fan: 1.28, curve: 1,  dustBias: 1.22, ionBias: 0.96, comaScale: 1.04 },
+        "45P":       { dustLen: 0.72, ionLen: 1.02, fan: 0.80, curve: 1,  dustBias: 0.80, ionBias: 1.02, comaScale: 1.06 },
+        "104P":      { dustLen: 0.80, ionLen: 0.92, fan: 0.88, curve: -1, dustBias: 0.88, ionBias: 0.95, comaScale: 1.02 },
+        "7P":        { dustLen: 0.92, ionLen: 0.86, fan: 1.06, curve: 1,  dustBias: 1.04, ionBias: 0.88, comaScale: 0.96 },
+        "12P":       { dustLen: 0.98, ionLen: 1.22, fan: 1.02, curve: -1, dustBias: 0.98, ionBias: 1.18, comaScale: 1.10 },
+        "67P":       { dustLen: 0.90, ionLen: 0.82, fan: 1.10, curve: 1,  dustBias: 1.06, ionBias: 0.84, comaScale: 0.92 },
+        "55P":       { dustLen: 0.82, ionLen: 1.10, fan: 0.84, curve: -1, dustBias: 0.86, ionBias: 1.08, comaScale: 0.96 },
+        "109P":      { dustLen: 1.12, ionLen: 1.12, fan: 1.14, curve: 1,  dustBias: 1.10, ionBias: 1.08, comaScale: 1.04 },
+        "C/2020 F3": { dustLen: 1.28, ionLen: 1.06, fan: 1.32, curve: -1, dustBias: 1.26, ionBias: 1.04, comaScale: 1.06 }
       };
-      const COMET_SIG_DEFAULT = { core: ["#e6f4ff", "#a8d8ff", "#4a86c8"], gas: [100, 190, 255], dustLen: 0.9, ionLen: 1.0, fan: 1.0, curve: 1, ion: ["#5ce1e6", "#3b82f6"] };
+      const COMET_SIG_DEFAULT = { dustLen: 0.95, ionLen: 1.00, fan: 1.00, curve: 1, dustBias: 1.00, ionBias: 1.00, comaScale: 1.00 };
       const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`; };
+      const COMET_BG_CACHE = new Map();
 
-      function drawCometCinematic(g, key, live, rand) {
+      function getCometFieldCache(key, rand) {
+        if (COMET_BG_CACHE.has(key)) return COMET_BG_CACHE.get(key);
+        const tints = [
+          [166, 204, 255],
+          [202, 224, 255],
+          [236, 242, 255],
+          [250, 250, 255],
+          [255, 245, 226],
+          [255, 226, 188],
+          [255, 202, 160]
+        ];
+        const field = [];
+        for (let i = 0; i < 195; i++) {
+          const sx = rand() * S;
+          const sy = rand() * S;
+          const magRand = Math.pow(rand(), 3.25);
+          const radius = 0.30 + magRand * 1.28;
+          const alpha = 0.09 + Math.pow(magRand, 0.76) * 0.80;
+          const tint = tints[Math.floor(rand() * tints.length)];
+          field.push({ x: sx, y: sy, r: radius, a: alpha, t: tint, m: magRand });
+        }
+        const dustClouds = [
+          { x: S * (0.16 + rand() * 0.68), y: S * (0.16 + rand() * 0.68), rad: S * (0.44 + rand() * 0.24), a: 0.14 },
+          { x: S * (0.14 + rand() * 0.72), y: S * (0.14 + rand() * 0.72), rad: S * (0.34 + rand() * 0.22), a: 0.10 }
+        ];
+        // Pre-seed organic dust puffs & ion filament variations unique to this comet
+        const dustSeeds = [];
+        for (let i = 0; i < 42; i++) {
+          dustSeeds.push({
+            j1: (rand() - 0.5) * 2,
+            j2: (rand() - 0.5) * 2,
+            sz: 0.82 + rand() * 0.42,
+            al: 0.74 + rand() * 0.48
+          });
+        }
+        const ionFilaments = [];
+        for (let i = 0; i < 6; i++) {
+          const f = i / 5 - 0.5;
+          ionFilaments.push({
+            ang: f * 0.10 + (rand() - 0.5) * 0.018,
+            lenMul: 0.68 + rand() * 0.34,
+            wMul: 0.72 + rand() * 0.65,
+            aMul: 0.60 + rand() * 0.65,
+            phase: rand() * Math.PI * 2,
+            wiggle: (rand() - 0.5) * 3.8
+          });
+        }
+        const entry = { field, dustClouds, dustSeeds, ionFilaments };
+        COMET_BG_CACHE.set(key, entry);
+        return entry;
+      }
+
+      function drawCometCinematic(g, key, live, rand, viewState) {
         const sig = COMET_SIG[key] || COMET_SIG_DEFAULT;
-        const sun = state.liveData.Sun;
-        let pa = 0;
-        if (sun && live.ra !== undefined) { const da = (sun.ra - live.ra) * 15 * D2R, ds = sun.dec * D2R, dc = live.dec * D2R; pa = Math.atan2(Math.sin(da) * Math.cos(ds), Math.cos(dc) * Math.sin(ds) - Math.sin(dc) * Math.cos(ds) * Math.cos(da)) + Math.PI; }
-        const rAU = Number.isFinite(live.helioDist) ? live.helioDist : 2;
-        const t = clamp((3.2 - rAU) / 2.6);
-        const act = t * t * (3 - 2 * t);
-        const flare = clamp((1.05 - rAU) / 0.75);
-        const icy = [100, 190, 255], gas = sig.gas;
-        const gr = Math.round(lerp(icy[0], gas[0], act)), gg = Math.round(lerp(icy[1], gas[1], act)), gb = Math.round(lerp(icy[2], gas[2], act));
-        const Rn = 26 + 6 * (1 - act);
+        const safeLive = live || {};
+        const sun = state.liveData && state.liveData.Sun ? state.liveData.Sun : null;
+        const rng = typeof rand === "function"
+          ? rand
+          : seededRand([...String(key || "comet")].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+        const cached = getCometFieldCache(key, rng);
+        const sstep = (e0, e1, x) => {
+          const u = clamp((x - e0) / (e1 - e0));
+          return u * u * (3 - 2 * u);
+        };
 
+        const cx = S * 0.5, cy = S * 0.5;
+        const yaw = viewState ? (viewState.yaw || 0) : 0;
+        const pitch = viewState ? Math.max(-1.2, Math.min(1.2, viewState.pitch || 0)) : 0;
+        const zoom = viewState ? Math.max(0.75, Math.min(3.5, viewState.zoom || 1.0)) : 1.0;
+        const tiltY = Math.max(0.62, Math.min(1.0, Math.cos(pitch * 0.58)));
+
+        // Compute real anti-solar position angle so ion tail always points away from the Sun
+        let pa = -0.58;
+        if (sun && Number.isFinite(safeLive.ra) && Number.isFinite(safeLive.dec) && Number.isFinite(sun.ra) && Number.isFinite(sun.dec)) {
+          const da = (sun.ra - safeLive.ra) * 15 * D2R;
+          const ds = sun.dec * D2R;
+          const dc = safeLive.dec * D2R;
+          pa = Math.atan2(
+            Math.sin(da) * Math.cos(ds),
+            Math.cos(dc) * Math.sin(ds) - Math.sin(dc) * Math.cos(ds) * Math.cos(da)
+          ) + Math.PI;
+        }
+        const antiSunAngle = Math.atan2(-Math.cos(pa), -Math.sin(pa)) + yaw * 0.65;
+
+        // Real heliocentric distance r in AU (with safe fallback)
+        const rawR = Number.isFinite(safeLive.helioDist) && safeLive.helioDist > 0
+          ? safeLive.helioDist
+          : (Number.isFinite(safeLive.r) && safeLive.r > 0 ? safeLive.r : NaN);
+        const rAU = Number.isFinite(rawR) ? rawR : 3.5;
+
+        // Distance-driven physical activity regimes:
+        // > 5 AU: tiny faint icy nucleus + minimal misty haze, STRICTLY NO tail
+        // 3 - 4.8 AU: growing subtle coma, barely-perceptible nascent plume
+        // < 3 AU: luminous green-cyan C2/CN coma + dual realistic tails sweeping away from Sun
+        const farHaze = sstep(8.2, 4.9, rAU);
+        const comaAct = rAU >= 4.9
+          ? 0.06 + 0.16 * farHaze
+          : clamp(0.22 + 0.78 * sstep(4.9, 0.45, rAU));
+        const tailAct = rAU >= 4.8
+          ? 0
+          : clamp(0.08 * sstep(4.8, 3.0, rAU) + 0.92 * sstep(3.15, 0.45, rAU));
+        const flare = rAU >= 1.25 ? 0 : sstep(1.25, 0.35, rAU);
+
+        // 1. Subtle DSS-style deep-space background gradient & cosmic sky grain
         g.save();
-        g.translate(140, 140);
-        g.rotate(Math.atan2(-Math.cos(pa), -Math.sin(pa)));
-        g.translate(-48, 0);
+        g.globalCompositeOperation = "source-over";
+        const baseGrad = g.createLinearGradient(0, 0, S, S);
+        baseGrad.addColorStop(0, "#02040a");
+        baseGrad.addColorStop(0.5, "#050813");
+        baseGrad.addColorStop(1, "#010207");
+        g.fillStyle = baseGrad;
+        g.fillRect(0, 0, S, S);
 
-        g.globalCompositeOperation = "lighter";
-        const comaR = Rn * (2.2 + 2.6 * act);
-        const haloA = 0.28 + 0.30 * act;
-        glow(g, 0, 0, comaR * 1.5, `rgba(${gr},${gg},${gb},${(haloA * 0.45).toFixed(3)})`, `rgba(${gr},${gg},${gb},0)`);
-        glow(g, 0, 0, comaR, `rgba(${gr},${gg},${gb},${haloA.toFixed(3)})`, `rgba(${gr},${gg},${gb},0)`);
-        glow(g, 0, 0, comaR * 0.55, `rgba(${Math.min(255, gr + 60)},${Math.min(255, gg + 45)},${Math.min(255, gb + 40)},${(haloA * 0.8).toFixed(3)})`, `rgba(${gr},${gg},${gb},0)`);
-
-        const Li = Math.min(188, (52 + 200 * act + 30 * flare) * sig.ionLen);
-        const wIon = (2.5 + 7 * act) * (key === "Encke" ? 0.6 : 1);
-        const wig = (rand() - 0.5) * 6;
-        const ionGrad = g.createLinearGradient(0, 0, Li, 0);
-        ionGrad.addColorStop(0, hexA(sig.ion[0], 0.10 + 0.50 * act));
-        ionGrad.addColorStop(0.45, hexA(sig.ion[1], 0.08 + 0.30 * act));
-        ionGrad.addColorStop(1, hexA(sig.ion[1], 0));
-        g.fillStyle = ionGrad;
-        g.beginPath();
-        g.moveTo(4, -wIon * 0.5);
-        g.quadraticCurveTo(Li * 0.5, wig - wIon * (0.5 + 1.6 * act), Li, wig * 1.6 - wIon * 0.15);
-        g.lineTo(Li, wig * 1.6 + wIon * 0.15);
-        g.quadraticCurveTo(Li * 0.5, wig + wIon * (0.5 + 1.6 * act), 4, wIon * 0.5);
-        g.closePath();
-        g.fill();
-
-        const nStr = act > 0.05 ? 8 : 3;
-        for (let i = 0; i < nStr; i++) {
-          const f = i / (nStr - 1) - 0.5;
-          const ang = f * (0.05 + 0.16 * act) + (rand() - 0.5) * 0.03;
-          const len = Li * (0.7 + rand() * 0.3);
-          const ex = Math.cos(ang) * len, ey = Math.sin(ang) * len + wig * (len / Li);
-          const aS = (act > 0.05 ? 0.06 + 0.24 * act : 0.05) * (0.6 + rand() * 0.6);
-          const sg = g.createLinearGradient(0, 0, ex, ey);
-          sg.addColorStop(0, hexA(sig.ion[0], aS));
-          sg.addColorStop(0.6, hexA(sig.ion[1], aS * 0.55));
-          sg.addColorStop(1, hexA(sig.ion[1], 0));
-          g.strokeStyle = sg; g.lineWidth = 0.7 + rand() * 0.8;
-          g.beginPath(); g.moveTo(3, f * wIon);
-          g.quadraticCurveTo(ex * 0.5, ey * 0.5 + (rand() - 0.5) * 5, ex, ey);
-          g.stroke();
+        for (const cl of cached.dustClouds) {
+          const px = ((cl.x - yaw * 16) % S + S) % S;
+          const py = ((cl.y + pitch * 12) % S + S) % S;
+          const cg = g.createRadialGradient(px, py, 0, px, py, cl.rad);
+          cg.addColorStop(0, `rgba(22,34,58,${cl.a.toFixed(3)})`);
+          cg.addColorStop(0.55, `rgba(12,20,38,${(cl.a * 0.42).toFixed(3)})`);
+          cg.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = cg;
+          g.fillRect(0, 0, S, S);
         }
 
-        if (act > 0.02) {
-          const Ld = Math.min(185, (30 + 165 * act + 26 * flare) * sig.dustLen);
-          const Wd = Math.min(84, (10 + 52 * act) * sig.fan);
-          const cv = sig.curve * (14 + 30 * act);
-          for (let j = 0; j < 4; j++) {
-            const off = (j / 3 - 0.5) * Wd;
-            const dg = g.createLinearGradient(0, 0, Ld, cv + off);
-            dg.addColorStop(0, `rgba(255,242,204,${(0.10 + 0.26 * act).toFixed(3)})`);
-            dg.addColorStop(0.5, `rgba(255,190,85,${(0.07 + 0.18 * act).toFixed(3)})`);
-            dg.addColorStop(1, "rgba(255,190,85,0)");
-            g.fillStyle = dg;
-            const w0 = 3 + j * 1.2, wT = Wd * (0.14 + 0.08 * j);
+        if (typeof STAR_GRAIN_TILE !== "undefined" && STAR_GRAIN_TILE) {
+          g.globalAlpha = 0.62;
+          g.fillStyle = g.createPattern(STAR_GRAIN_TILE, "repeat") || "transparent";
+          g.fillRect(0, 0, S, S);
+          g.globalAlpha = 1;
+        }
+
+        // Rich varied blackbody field stars with smooth zoom & parallax
+        const starZoom = 1 + (zoom - 1) * 0.28;
+        const rotCos = Math.cos(yaw * 0.12), rotSin = Math.sin(yaw * 0.12);
+        for (let i = 0; i < cached.field.length; i++) {
+          const st = cached.field[i];
+          const ox = (st.x - cx) * starZoom;
+          const oy = (st.y - cy) * starZoom;
+          const sx = cx + ox * rotCos - oy * rotSin;
+          const sy = cy + (ox * rotSin + oy * rotCos) * (0.9 + 0.1 * tiltY) + pitch * 6;
+          if (sx < -6 || sx > S + 6 || sy < -6 || sy > S + 6) continue;
+          const [tr, tg, tb] = st.t;
+          if (st.m > 0.66) {
+            const hr = st.r * (3.2 + st.m * 2.2);
+            const hg = g.createRadialGradient(sx, sy, 0, sx, sy, hr);
+            hg.addColorStop(0, `rgba(${tr},${tg},${tb},${(st.a * 0.26).toFixed(3)})`);
+            hg.addColorStop(1, `rgba(${tr},${tg},${tb},0)`);
+            g.fillStyle = hg;
             g.beginPath();
-            g.moveTo(2, -w0);
-            g.quadraticCurveTo(Ld * 0.45, cv * 0.5 + off * 0.4 - wT * 0.5, Ld, cv + off - wT);
-            g.lineTo(Ld, cv + off + wT);
-            g.quadraticCurveTo(Ld * 0.45, cv * 0.5 + off * 0.4 + wT * 0.5, 2, w0);
-            g.closePath();
+            g.arc(sx, sy, hr, 0, Math.PI * 2);
             g.fill();
           }
-          for (let i = 0; i < 90; i++) {
-            const tt = Math.pow(rand(), 1.5);
-            const x = tt * Ld, y = cv * tt * tt + (rand() - 0.5) * (4 + tt * Wd * 1.2);
-            g.fillStyle = `rgba(255,242,204,${((0.05 + 0.20 * act) * (1 - tt)).toFixed(3)})`;
-            g.beginPath(); g.arc(x, y, 0.8 + tt * 3.2, 0, 7); g.fill();
+          g.fillStyle = `rgba(${tr},${tg},${tb},${st.a.toFixed(3)})`;
+          g.beginPath();
+          g.arc(sx, sy, st.r, 0, Math.PI * 2);
+          g.fill();
+          if (st.m > 0.90) {
+            const sl = st.r * 5.2;
+            g.strokeStyle = `rgba(${tr},${tg},${tb},${(st.a * 0.24).toFixed(3)})`;
+            g.lineWidth = 0.55;
+            g.beginPath();
+            g.moveTo(sx - sl, sy); g.lineTo(sx + sl, sy);
+            g.moveTo(sx, sy - sl); g.lineTo(sx, sy + sl);
+            g.stroke();
           }
         }
 
-        if (flare > 0.02) {
-          glow(g, 0, 0, Rn * 3, `rgba(255,244,214,${(0.22 * flare).toFixed(3)})`, "rgba(255,214,130,0)");
-          const sp = g.createLinearGradient(0, 0, -26 * flare, 0);
-          sp.addColorStop(0, `rgba(255,247,224,${(0.30 * flare).toFixed(3)})`);
-          sp.addColorStop(1, "rgba(255,247,224,0)");
-          g.strokeStyle = sp; g.lineWidth = 2;
-          g.beginPath(); g.moveTo(0, 0); g.lineTo(-26 * flare, 0); g.stroke();
+        // 2. Transform into comet anti-solar frame (tail grows cleanly along +x)
+        const headShift = tailAct > 0.005 ? Math.min(72, 68 * tailAct) : 0;
+        const viewScale = Math.pow(zoom, 0.72);
+        g.save();
+        g.translate(cx, cy);
+        g.scale(viewScale, viewScale * (0.92 + 0.08 * tiltY));
+        g.rotate(antiSunAngle);
+        g.translate(-headShift, 0);
+        g.scale(1, tiltY);
+        g.globalCompositeOperation = "lighter";
+
+        // 3. Dual realistic tails (STRICTLY skipped when rAU >= 4.8 AU / tailAct === 0)
+        if (tailAct > 0.005) {
+          // A. Soft, diffused, slightly curved white-golden DUST TAIL
+          const dustLen = Math.min(182, (28 + 148 * tailAct + 24 * flare) * sig.dustLen);
+          const dustFan = Math.min(62, (12 + 40 * tailAct) * sig.fan);
+          const dustCurve = sig.curve * (10 + 34 * tailAct) * (0.92 + 0.14 * sig.fan);
+          const dustStrength = clamp((0.18 + 0.82 * tailAct) * sig.dustBias, 0, 1.35);
+
+          // Wide soft milky dust plume built from overlapping radial-gradient puffs (zero hard edges)
+          const outerSteps = 26;
+          for (let i = 0; i < outerSteps; i++) {
+            const u = (i + 0.35) / outerSteps;
+            const sd = cached.dustSeeds[i];
+            const px = 2 + u * dustLen;
+            const py = dustCurve * Math.pow(u, 1.65) + sd.j1 * (1.2 + u * dustFan * 0.24);
+            const pr = (7 + Math.pow(u, 0.78) * dustFan * 0.76) * sd.sz;
+            const fade = Math.pow(1 - u, 1.38) * (0.35 + 0.65 * sstep(0, 0.14, u));
+            const alpha = (0.048 + 0.068 * tailAct) * dustStrength * fade * sd.al;
+            if (alpha < 0.004) continue;
+            const rC = Math.round(lerp(255, 232, u));
+            const gC = Math.round(lerp(244, 174, u));
+            const bC = Math.round(lerp(212, 92, u));
+            const pg = g.createRadialGradient(px, py, 0, px, py, pr);
+            pg.addColorStop(0, `rgba(${rC},${gC},${bC},${alpha.toFixed(3)})`);
+            pg.addColorStop(0.42, `rgba(${rC},${Math.max(0, gC - 16)},${Math.max(0, bC - 26)},${(alpha * 0.50).toFixed(3)})`);
+            pg.addColorStop(1, "rgba(220,162,78,0)");
+            g.fillStyle = pg;
+            g.beginPath();
+            g.arc(px, py, pr, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // Secondary tighter inner dust spine for subtle photographic grain-sorting depth
+          const innerSteps = 18;
+          for (let i = 0; i < innerSteps; i++) {
+            const u = i / innerSteps;
+            const sd = cached.dustSeeds[(i + 20) % cached.dustSeeds.length];
+            const px = 1 + u * dustLen * 0.86;
+            const py = dustCurve * 0.82 * Math.pow(u, 1.55) + sd.j2 * (0.8 + u * dustFan * 0.11);
+            const pr = (4.5 + Math.pow(u, 0.82) * dustFan * 0.42) * sd.sz;
+            const fade = Math.pow(1 - u, 1.55);
+            const alpha = (0.042 + 0.062 * tailAct) * dustStrength * fade * sd.al;
+            if (alpha < 0.004) continue;
+            const pg = g.createRadialGradient(px, py, 0, px, py, pr);
+            pg.addColorStop(0, `rgba(255,248,226,${alpha.toFixed(3)})`);
+            pg.addColorStop(0.45, `rgba(255,216,142,${(alpha * 0.44).toFixed(3)})`);
+            pg.addColorStop(1, "rgba(240,180,96,0)");
+            g.fillStyle = pg;
+            g.beginPath();
+            g.arc(px, py, pr, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // B. Straight, narrow, wispy bluish ION (PLASMA) TAIL oriented away from the Sun
+          const ionLen = Math.min(202, (36 + 158 * tailAct + 26 * flare) * sig.ionLen);
+          const ionStrength = clamp((0.20 + 0.80 * tailAct) * sig.ionBias, 0, 1.35);
+
+          // Soft ambient outer plasma envelope built from overlapping blurred puffs
+          const ionPuffs = 22;
+          for (let i = 0; i < ionPuffs; i++) {
+            const u = (i + 0.25) / ionPuffs;
+            const px = 3 + u * ionLen;
+            const pr = 5.5 + u * (10 + 13 * tailAct);
+            const fade = Math.pow(1 - u, 1.25) * (0.4 + 0.6 * sstep(0, 0.10, u));
+            const alpha = (0.040 + 0.062 * tailAct) * ionStrength * fade;
+            if (alpha < 0.004) continue;
+            const ig = g.createRadialGradient(px, 0, 0, px, 0, pr);
+            ig.addColorStop(0, `rgba(116,220,255,${alpha.toFixed(3)})`);
+            ig.addColorStop(0.48, `rgba(59,138,246,${(alpha * 0.50).toFixed(3)})`);
+            ig.addColorStop(1, "rgba(30,64,175,0)");
+            g.fillStyle = ig;
+            g.beginPath();
+            g.arc(px, 0, pr, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // Feathered wispy ion filaments (soft tapered gradients, zero harsh laser lines)
+          for (let i = 0; i < cached.ionFilaments.length; i++) {
+            const fl = cached.ionFilaments[i];
+            const fLen = ionLen * fl.lenMul;
+            const cosA = Math.cos(fl.ang), sinA = Math.sin(fl.ang);
+            const wBase = (1.6 + 2.2 * tailAct) * fl.wMul;
+            const wMid = (2.8 + 4.4 * tailAct) * fl.wMul;
+            const steps = 16;
+            const filA = (0.045 + 0.075 * tailAct) * ionStrength * fl.aMul;
+            for (let s = 0; s < steps; s++) {
+              const u = s / steps;
+              const dist = 4 + u * fLen;
+              const sway = Math.sin(u * Math.PI * 2.1 + fl.phase) * fl.wiggle * u;
+              const fx = dist * cosA - sway * sinA;
+              const fy = dist * sinA + sway * cosA;
+              const rx = (6 + 10 * u) * fl.wMul;
+              const ry = (wBase * (1 - u) + wMid * u) * 1.15;
+              const fade = Math.pow(1 - u, 1.32);
+              const al = filA * fade;
+              if (al < 0.004) continue;
+              g.save();
+              g.translate(fx, fy);
+              g.rotate(fl.ang);
+              g.scale(rx, ry);
+              const fg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+              fg.addColorStop(0, `rgba(148,236,255,${al.toFixed(3)})`);
+              fg.addColorStop(0.5, `rgba(68,162,255,${(al * 0.45).toFixed(3)})`);
+              fg.addColorStop(1, "rgba(37,99,235,0)");
+              g.fillStyle = fg;
+              g.beginPath();
+              g.arc(0, 0, 1, 0, Math.PI * 2);
+              g.fill();
+              g.restore();
+            }
+          }
         }
 
-        g.globalCompositeOperation = "source-over";
-        const core = g.createRadialGradient(-Rn * 0.3, -Rn * 0.3, Rn * 0.1, 0, 0, Rn);
-        core.addColorStop(0, sig.core[0]);
-        core.addColorStop(0.5, sig.core[1]);
-        core.addColorStop(0.88, sig.core[2]);
-        core.addColorStop(1, hexA(sig.core[2], 0));
-        g.fillStyle = core;
-        g.beginPath(); g.arc(0, 0, Rn, 0, 7); g.fill();
-        for (let i = 0; i < 9; i++) {
-          const a0 = rand() * Math.PI * 2, d0 = rand() * Rn * 0.62, sz = Rn * (0.16 + rand() * 0.3);
-          const x0 = Math.cos(a0) * d0, y0 = Math.sin(a0) * d0;
-          g.fillStyle = `rgba(230,244,255,${(0.08 + rand() * 0.16).toFixed(3)})`;
-          g.strokeStyle = "rgba(230,244,255,0.22)";
-          g.lineWidth = 0.6;
+        // 4. Luminous green-cyan C2/CN coma (smooth foggy radial gradient around pinpoint core)
+        const comaBaseR = rAU >= 4.9
+          ? (8.5 + 9.0 * farHaze) * sig.comaScale
+          : (15.5 + 42.0 * comaAct + 10.0 * flare) * sig.comaScale;
+
+        // Subtle green-cyan gas color mixes cleanly from faint icy blue-grey haze beyond 5 AU
+        const greenBlend = rAU >= 4.9 ? 0 : sstep(4.9, 2.2, rAU);
+        const cR = Math.round(lerp(182, 74, greenBlend));
+        const cG = Math.round(lerp(208, 240, greenBlend));
+        const cB = Math.round(lerp(236, 198, greenBlend));
+        const outerA = rAU >= 4.9 ? (0.10 + 0.14 * farHaze) : (0.18 + 0.30 * comaAct);
+        const innerA = rAU >= 4.9 ? (0.18 + 0.22 * farHaze) : (0.34 + 0.44 * comaAct);
+
+        // Outer diffused misty envelope
+        const gOuter = g.createRadialGradient(0, 0, 0, 0, 0, comaBaseR * 1.48);
+        gOuter.addColorStop(0, `rgba(${cR},${cG},${cB},${(outerA * 0.56).toFixed(3)})`);
+        gOuter.addColorStop(0.38, `rgba(${Math.max(0, cR - 22)},${Math.max(0, cG - 18)},${Math.min(255, cB + 8)},${(outerA * 0.34).toFixed(3)})`);
+        gOuter.addColorStop(0.72, `rgba(${Math.max(0, cR - 30)},${Math.max(0, cG - 32)},${Math.min(255, cB + 14)},${(outerA * 0.11).toFixed(3)})`);
+        gOuter.addColorStop(1, "rgba(28,150,148,0)");
+        g.fillStyle = gOuter;
+        g.beginPath();
+        g.arc(0, 0, comaBaseR * 1.48, 0, Math.PI * 2);
+        g.fill();
+
+        // Main green-cyan fluorescent coma
+        const gMid = g.createRadialGradient(0, 0, 0, 0, 0, comaBaseR * 0.86);
+        gMid.addColorStop(0, `rgba(218,255,244,${(innerA * 0.92).toFixed(3)})`);
+        gMid.addColorStop(0.24, `rgba(${Math.min(255, cR + 34)},${Math.min(255, cG + 12)},${Math.min(255, cB + 14)},${(innerA * 0.62).toFixed(3)})`);
+        gMid.addColorStop(0.58, `rgba(${cR},${cG},${cB},${(innerA * 0.25).toFixed(3)})`);
+        gMid.addColorStop(1, "rgba(40,196,178,0)");
+        g.fillStyle = gMid;
+        g.beginPath();
+        g.arc(0, 0, comaBaseR * 0.86, 0, Math.PI * 2);
+        g.fill();
+
+        // Subtle sunward bow-shock glow during strong perihelion activity (< 1.25 AU)
+        if (flare > 0.04) {
+          const bow = g.createRadialGradient(-comaBaseR * 0.18, 0, 0, -comaBaseR * 0.14, 0, comaBaseR * 0.56);
+          bow.addColorStop(0, `rgba(255,248,224,${(0.24 * flare).toFixed(3)})`);
+          bow.addColorStop(0.5, `rgba(182,255,232,${(0.14 * flare).toFixed(3)})`);
+          bow.addColorStop(1, "rgba(72,224,192,0)");
+          g.fillStyle = bow;
           g.beginPath();
-          g.moveTo(x0, y0 - sz);
-          g.lineTo(x0 + sz * 0.8, y0);
-          g.lineTo(x0, y0 + sz * 0.7);
-          g.lineTo(x0 - sz * 0.7, y0 + sz * 0.2);
-          g.closePath();
-          g.fill(); g.stroke();
+          g.arc(-comaBaseR * 0.14, 0, comaBaseR * 0.56, 0, Math.PI * 2);
+          g.fill();
         }
-        for (let i = 0; i < 3; i++) {
-          const a0 = rand() * Math.PI * 2, d0 = rand() * Rn * 0.5;
-          glow(g, Math.cos(a0) * d0, Math.sin(a0) * d0, 2 + rand() * 2, "rgba(255,255,255,0.85)", "rgba(255,255,255,0)");
-        }
-        g.globalCompositeOperation = "lighter";
-        glow(g, 0, 0, Rn * 0.9, hexA(sig.core[0], 0.5), hexA(sig.core[1], 0));
+
+        // 5. Condensed false nucleus & razor-sharp pinpoint bright core
+        const coreR = rAU >= 4.9
+          ? (1.35 + 0.55 * farHaze)
+          : (1.95 + 1.85 * comaAct + 0.85 * flare);
+        const condensedR = coreR * (rAU >= 4.9 ? 2.4 : (3.4 + 1.4 * comaAct));
+        const gCond = g.createRadialGradient(0, 0, 0, 0, 0, condensedR);
+        gCond.addColorStop(0, "rgba(255,255,255,1)");
+        gCond.addColorStop(0.32, rAU >= 4.9 ? "rgba(222,236,255,0.72)" : "rgba(228,255,248,0.88)");
+        gCond.addColorStop(0.7, rAU >= 4.9 ? "rgba(162,196,238,0.22)" : "rgba(86,238,200,0.34)");
+        gCond.addColorStop(1, "rgba(64,220,192,0)");
+        g.fillStyle = gCond;
+        g.beginPath();
+        g.arc(0, 0, condensedR, 0, Math.PI * 2);
+        g.fill();
+
+        // Crisp pinpoint nucleus dot
+        g.globalCompositeOperation = "source-over";
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.arc(0, 0, coreR * 0.72, 0, Math.PI * 2);
+        g.fill();
+
+        g.restore();
+
+        // Gentle deep-space edge vignette matching telescope plate aesthetics
+        const vig = g.createRadialGradient(cx, cy, S * 0.34, cx, cy, S * 0.72);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(0,2,8,0.44)");
+        g.fillStyle = vig;
+        g.fillRect(0, 0, S, S);
         g.restore();
       }
 
@@ -5448,13 +5699,19 @@ html.night body[data-page="home"] .body-card .card-links{border-top-color:rgba(1
           drawRealisticStar(g, key, meta, r, null);
           return cv;
         }
+        if (meta.cat === "comets") {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cv.width = cv.height = Math.round(S * dpr);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawCometCinematic(g, key, live, r, null);
+          return cv;
+        }
         starfield(g, seed);
         if (key === "Sun") {
           glow(g,140,140,126,"rgba(220,224,232,.18)","rgba(220,224,232,0)");
           sphere(g,key,100,[0,0,1],0,frame*.45);
           drawSunScaleMarkers(g, 100);
         } else if (meta.cat === "deep") drawDeep(g,key,r);
-        else if (meta.cat === "comets") drawCometCinematic(g, key, live, r);
         else if (meta.cat === "asteroids") {
           const L = computeBodyLightVec(key);
           drawRealisticAsteroid(g, key, meta, L);
